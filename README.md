@@ -13,8 +13,8 @@ Nawa is a subscription-based SaaS platform designed to centralize and automate e
 ## 🛠️ Technical Stack
 
 - **Backend**: FastAPI (Python)
-- **Database**: MongoDB  (NoSQL) with Motor async driver
-- **AI**: OpenAI api (Function Calling)
+- **Database**: MongoDB (NoSQL) with Motor async driver
+- **AI**: OpenAI API (Function Calling)
 - **Deployment**: Docker-ready, hosted on VPS
 - **Integrations**: Meta Graph API, Telegram Bot API
 
@@ -32,29 +32,63 @@ graph TD
     TelegramBot -->|Push| Owner((Business Owner))
 ```
 
-## 📂 Project Structure (Planned)
+## 📂 Project Structure
 
 ```text
 Nawa/
 ├── backend/            # FastAPI Application
 │   ├── app/
-│   │   ├── routers/    # Auth, Products, Orders, Chat
+│   │   ├── core/       # Config, Database, Security
 │   │   ├── models/     # Pydantic/MongoDB Schemas
-│   │   ├── services/   # AI Logic, Tools, Integrations
-│   │   └── main.py
-├── frontend/           # Next.js / Vite Dashboard
-├── .github/            # CI/CD Workflows
-├── docker-compose.yml
+│   │   ├── routers/    # API Endpoints
+│   │   └── main.py     # Entry point
+├── frontend/           # Next.js Dashboard
+├── docs/               # Documentation & Plans
+├── .gitignore          # Git configuration
 └── README.md
 ```
 
 ## 🚀 Getting Started
 
-*(Documentation for installation and setup will be added as implementation progresses.)*
+### Prerequisites
 
----
+- Python 3.9+
+- Node.js 18+
+- MongoDB (Local or Atlas)
 
-**Status**: 🏗️ Development Phase (MVP)
-**Version**: 0.1.0
+### Backend Setup
 
+1. Navigate to the backend directory:
+   ```bash
+   cd backend
+   ```
+2. Create settings file:
+   Create a `.env` file in `backend/app` (or rely on default `config.py` for dev).
 
+3. Create virtual environment and install dependencies:
+   ```bash
+   python -m venv venv
+   .\venv\Scripts\activate
+   pip install -r requirements.txt
+   ```
+4. Run the server:
+   ```bash
+   uvicorn app.main:app --reload
+   ```
+   Access docs at `http://localhost:8000/docs`.
+
+### Frontend Setup
+
+1. Navigate to the frontend directory:
+   ```bash
+   cd frontend
+   ```
+2. Install dependencies:
+   ```bash
+   npm install
+   ```
+3. Run the development server:
+   ```bash
+   npm run dev
+   ```
+   Access the app at `http://localhost:3000`.
