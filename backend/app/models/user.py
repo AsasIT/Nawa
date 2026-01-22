@@ -1,24 +1,29 @@
-from pydantic import BaseModel, EmailStr, Field, ConfigDict
-from typing import Optional
-from bson import ObjectId
+from beanie import Document
+from pydantic import EmailStr, Field, ConfigDict
+from typing import Optional, List, Dict, Any
+from datetime import datetime
 from app.models.common import PyObjectId
 
-class UserBase(BaseModel):
+class User(Document):
     email: EmailStr
+    hashed_password: str
     full_name: Optional[str] = None
     is_active: bool = True
     is_superuser: bool = False
+    created_at: datetime = Field(default_factory=datetime.utcnow)
+    check_social_accounts: List[Dict[str, Any]] = []
 
-class UserCreate(UserBase):
-    password: str
-
-class UserInDB(UserBase):
-    hashed_password: str
-
-class User(UserInDB):
-    id: Optional[PyObjectId] = Field(default_factory=PyObjectId, alias="_id")
+    class Settings:
+        name = "users"
 
     model_config = ConfigDict(
         populate_by_name=True,
         arbitrary_types_allowed=True,
+        json_schema_extra={
+            "example": {
+                "email": "user@example.com",
+                "full_name": "John Doe",
+                "is_active": True,
+            }
+        }
     )

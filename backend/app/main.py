@@ -1,6 +1,8 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from beanie import init_beanie
 from app.core.database import db
+from app.models import User, Product, Order
 from app.routers import auth, products, chat, orders
 
 app = FastAPI(title="Nawa API")
@@ -16,6 +18,7 @@ app.add_middleware(
 @app.on_event("startup")
 async def startup():
     db.connect()
+    await init_beanie(database=db.get_db(), document_models=[User, Product, Order])
 
 @app.on_event("shutdown")
 async def shutdown():
