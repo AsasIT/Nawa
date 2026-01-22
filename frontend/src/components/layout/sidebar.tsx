@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { LayoutDashboard, ShoppingBag, Truck, Users, Settings, Package, Menu, LogOut } from "lucide-react"
+import { LayoutDashboard, ShoppingBag, Truck, Users, Settings, Package, Menu, LogOut, MessageSquare } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { removeToken } from "@/lib/auth"
 import { Button } from "@/components/ui/button"
@@ -31,6 +31,12 @@ const routes = [
         label: "Orders",
         icon: ShoppingBag,
         href: "/orders",
+        color: "text-violet-500",
+    },
+    {
+        label: "Chat",
+        icon: MessageSquare,
+        href: "/chat",
         color: "text-violet-500",
     },
     {

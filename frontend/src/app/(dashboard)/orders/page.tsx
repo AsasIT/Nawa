@@ -23,6 +23,16 @@ import {
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 
+
+import { OrderDetails } from "@/components/orders/order-details"
+
+interface OrderItem {
+    product_id: string;
+    variant_sku?: string;
+    quantity: number;
+    price: number;
+}
+
 interface Order {
     _id: string;
     customer_info: {
@@ -30,9 +40,11 @@ interface Order {
         phone: string;
         address: string;
     };
+    items: OrderItem[];
     total_amount: number;
     status: string;
     created_at: string;
+    note?: string;
 }
 
 export default function OrdersPage() {
@@ -41,6 +53,10 @@ export default function OrdersPage() {
     const [refuseOpen, setRefuseOpen] = useState(false);
     const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null);
     const [refusalReason, setRefusalReason] = useState("");
+
+    // Order Details Sheet State
+    const [detailsOpen, setDetailsOpen] = useState(false);
+    const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
 
     const fetchOrders = () => {
         setLoading(true);
@@ -67,6 +83,7 @@ export default function OrdersPage() {
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ status: "approved" }),
             });
+            setDetailsOpen(false); // Close details if open
             fetchOrders();
         } catch (error) {
             console.error("Failed to approve order", error);
@@ -79,6 +96,11 @@ export default function OrdersPage() {
         setRefuseOpen(true);
     }
 
+    const openDetails = (order: Order) => {
+        setSelectedOrder(order);
+        setDetailsOpen(true);
+    }
+
     const handleRefuse = async () => {
         if (!selectedOrderId) return;
         try {
@@ -88,6 +110,7 @@ export default function OrdersPage() {
                 body: JSON.stringify({ status: "refused", reason: refusalReason }),
             });
             setRefuseOpen(false);
+            setDetailsOpen(false); // Close details if open
             fetchOrders();
         } catch (error) {
             console.error("Failed to refuse order", error);
@@ -101,6 +124,11 @@ export default function OrdersPage() {
             case "shipped": return "bg-blue-500 hover:bg-blue-600";
             default: return "bg-secondary text-secondary-foreground hover:bg-secondary/80";
         }
+    }
+
+    // Proxy functions for the sheet to use
+    const onRefuseFromSheet = (id: string) => {
+        openRefuseDialog(id);
     }
 
     return (
@@ -144,15 +172,15 @@ export default function OrdersPage() {
                                     <TableCell className="text-right space-x-2">
                                         {order.status === "pending" && (
                                             <>
-                                                <Button size="sm" variant="outline" className="h-8 w-8 p-0 text-green-600 border-green-200 hover:bg-green-50" onClick={() => handleApprove(order._id)}>
+                                                <Button size="sm" variant="outline" className="h-8 w-8 p-0 text-green-600 border-green-200 hover:bg-green-50" onClick={(e) => { e.stopPropagation(); handleApprove(order._id); }}>
                                                     <Check className="h-4 w-4" />
                                                 </Button>
-                                                <Button size="sm" variant="outline" className="h-8 w-8 p-0 text-red-600 border-red-200 hover:bg-red-50" onClick={() => openRefuseDialog(order._id)}>
+                                                <Button size="sm" variant="outline" className="h-8 w-8 p-0 text-red-600 border-red-200 hover:bg-red-50" onClick={(e) => { e.stopPropagation(); openRefuseDialog(order._id); }}>
                                                     <X className="h-4 w-4" />
                                                 </Button>
                                             </>
                                         )}
-                                        <Button size="sm" variant="ghost" className="h-8 w-8 p-0">
+                                        <Button size="sm" variant="ghost" className="h-8 w-8 p-0" onClick={() => openDetails(order)}>
                                             <Eye className="h-4 w-4" />
                                         </Button>
                                     </TableCell>
@@ -186,6 +214,14 @@ export default function OrdersPage() {
                     </DialogFooter>
                 </DialogContent>
             </Dialog>
+
+            <OrderDetails
+                order={selectedOrder}
+                open={detailsOpen}
+                onOpenChange={setDetailsOpen}
+                onApprove={handleApprove}
+                onRefuse={onRefuseFromSheet}
+            />
         </div>
     )
 }

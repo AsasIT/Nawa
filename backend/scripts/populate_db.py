@@ -51,22 +51,38 @@ async def populate():
         print("Sample Product already exists.")
 
     # Create Order
-    if product:
-        existing_orders = await Order.find_all().count()
-        if existing_orders == 0:
+    # Create Orders (Bulk for Dashboard)
+    existing_orders = await Order.find_all().count()
+    if existing_orders < 5:
+        from datetime import datetime, timedelta
+        import random
+        
+        print("Seeding robust order data...")
+        users = [
+            {"name": "Alice Smith", "email": "alice@example.com", "phone": "+123456"},
+            {"name": "Bob Jones", "email": "bob@example.com", "phone": "+987654"},
+            {"name": "Charlie Day", "email": "charlie@example.com", "phone": "+555555"},
+        ]
+        
+        for i in range(20):
+            # diverse dates for chart
+            days_ago = random.randint(0, 30)
+            created_at = datetime.utcnow() - timedelta(days=days_ago)
+            user = random.choice(users)
+            amount = random.randint(20, 150) + 0.99
+            
             order = Order(
-                customer_info={"name": "Alice Customer", "phone": "+123456789"},
-                items=[
-                    {"product_id": str(product.id), "quantity": 2, "price": 25.0}
-                ],
-                total_amount=50.0,
+                customer_info=user,
+                items=[{"product_id": str(product.id), "quantity": 1, "price": float(amount)}],
+                total_amount=float(amount),
                 status="pending",
-                source="Instagram"
+                source=random.choice(["Facebook", "Instagram", "WhatsApp"]),
+                created_at=created_at
             )
             await order.insert()
-            print("Created sample Order.")
-        else:
-            print("Orders already exist.")
+        print(f"Created 20 sample orders for dashboard.")
+    else:
+        print("Orders already exist, skipping seed.")
 
 if __name__ == "__main__":
     asyncio.run(populate())
