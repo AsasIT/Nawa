@@ -36,3 +36,13 @@ class Product(Document):
             }
         }
     )
+
+class ProductCreate(BaseModel):
+    name: str
+    description: Optional[str] = None
+    price: float
+    cost_price: Optional[float] = None
+    stock_quantity: int = 0
+    images: List[str] = []
+    variants: List[Variant] = []
+    category: Optional[str] = None

@@ -27,3 +27,15 @@ class User(Document):
             }
         }
     )
+
+from pydantic import BaseModel
+
+class UserCreate(BaseModel):
+    email: EmailStr
+    password: str
+    full_name: Optional[str] = None
+    is_active: bool = True
+    is_superuser: bool = False
+
+class UserInDB(User):
+    pass

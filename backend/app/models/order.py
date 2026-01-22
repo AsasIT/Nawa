@@ -34,3 +34,11 @@ class Order(Document):
             }
         }
     )
+
+class OrderCreate(BaseModel):
+    customer_info: Dict[str, Any]
+    items: List[OrderItem]
+    total_amount: float
+    source: Optional[str] = None
+    note: Optional[str] = None
+    status: str = "pending"
