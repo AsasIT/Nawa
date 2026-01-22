@@ -2,10 +2,22 @@
 
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { LayoutDashboard, ShoppingBag, Truck, Users, Settings, Package, Menu } from "lucide-react"
+import { LayoutDashboard, ShoppingBag, Truck, Users, Settings, Package, Menu, LogOut } from "lucide-react"
 import { cn } from "@/lib/utils"
+import { removeToken } from "@/lib/auth"
 import { Button } from "@/components/ui/button"
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet"
+import {
+    AlertDialog,
+    AlertDialogAction,
+    AlertDialogCancel,
+    AlertDialogContent,
+    AlertDialogDescription,
+    AlertDialogFooter,
+    AlertDialogHeader,
+    AlertDialogTitle,
+    AlertDialogTrigger,
+} from "@/components/ui/alert-dialog"
 import { useState } from "react"
 
 const routes = [
@@ -75,7 +87,38 @@ export function Sidebar({ className }: SidebarProps) {
                     ))}
                 </div>
             </div>
-            {/* Bottom Section (e.g., User Profile or Logout) could go here */}
+            <div className="px-3 py-2 border-t border-slate-800">
+                <AlertDialog>
+                    <AlertDialogTrigger asChild>
+                        <button className="text-sm group flex p-3 w-full justify-start font-medium cursor-pointer text-zinc-400 hover:text-white hover:bg-white/10 rounded-lg transition">
+                            <div className="flex items-center flex-1">
+                                <LogOut className="h-5 w-5 mr-3 text-red-500" />
+                                Logout
+                            </div>
+                        </button>
+                    </AlertDialogTrigger>
+                    <AlertDialogContent className="bg-slate-900 border-slate-800 text-white">
+                        <AlertDialogHeader>
+                            <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+                            <AlertDialogDescription className="text-slate-400">
+                                This will sign you out of your account. You will need to login again to access the dashboard.
+                            </AlertDialogDescription>
+                        </AlertDialogHeader>
+                        <AlertDialogFooter>
+                            <AlertDialogCancel className="bg-transparent border-slate-700 hover:bg-slate-800 text-white hover:text-white">Cancel</AlertDialogCancel>
+                            <AlertDialogAction
+                                onClick={() => {
+                                    removeToken();
+                                    window.location.href = "/login";
+                                }}
+                                className="bg-red-500 hover:bg-red-600 text-white border-0"
+                            >
+                                Continue
+                            </AlertDialogAction>
+                        </AlertDialogFooter>
+                    </AlertDialogContent>
+                </AlertDialog>
+            </div>
         </div>
     );
 }

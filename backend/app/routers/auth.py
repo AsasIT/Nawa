@@ -36,3 +36,21 @@ async def login(form_data: OAuth2PasswordRequestForm = Depends()):
         subject=user.email, expires_delta=access_token_expires
     )
     return {"access_token": access_token, "token_type": "bearer"}
+
+@router.post("/register", response_model=User)
+async def register(user_in: UserCreate):
+    # Check if user already exists
+    if await db.get_db().users.find_one({"email": user_in.email}):
+        raise HTTPException(
+            status_code=400,
+            detail="The user with this username already exists in the system.",
+        )
+    
+    user_data = user_in.dict()
+    hashed_password = get_password_hash(user_data.pop("password"))
+    db_user = UserInDB(**user_data, hashed_password=hashed_password)
+    
+    new_user = await db.get_db().users.insert_one(db_user.dict(by_alias=True))
+    created_user = await db.get_db().users.find_one({"_id": new_user.inserted_id})
+    
+    return User(**created_user)
