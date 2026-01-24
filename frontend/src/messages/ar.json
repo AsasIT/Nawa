@@ -1,0 +1,209 @@
+{
+    "Sidebar": {
+        "dashboard": "لوحة التحكم",
+        "orders": "الطلبات",
+        "chat": "المحادثات",
+        "products": "المنتجات",
+        "customers": "العملاء",
+        "settings": "الإعدادات",
+        "logout": "تسجيل الخروج",
+        "logoutDialog": {
+            "title": "هل أنت متأكد تماماً؟",
+            "description": "سيؤدي هذا إلى تسجيل الخروج من حسابك.",
+            "cancel": "إلغاء",
+            "confirm": "متابعة"
+        },
+        "storeName": "متجر نواة"
+    },
+    "Auth": {
+        "title": "تسجيل الدخول إلى نواة",
+        "subtitle": "أدخل البريد الإلكتروني وكلمة المرور للوصول إلى لوحة التحكم",
+        "emailLabel": "البريد الإلكتروني",
+        "emailPlaceholder": "name@example.com",
+        "passwordLabel": "كلمة المرور",
+        "loginButton": "تسجيل الدخول",
+        "loggingIn": "جاري الدخول...",
+        "footerText": "ليس لديك حساب؟",
+        "registerLink": "سجل مجاناً"
+    },
+    "Customers": {
+        "title": "العملاء",
+        "subtitle": "إدارة قاعدة عملائك."
+    },
+    "Dashboard": {
+        "title": "لوحة التحكم",
+        "subtitle": "نظرة عامة على أداء متجرك.",
+        "loading": "جاري تحميل لوحة التحكم...",
+        "liveUpdates": "تحديث مباشر",
+        "totalRevenue": "إجمالي الإيرادات",
+        "customers": "العملاء",
+        "sales": "المبيعات",
+        "activeChats": "المحادثات النشطة",
+        "fromLastMonth": "عن الشهر الماضي",
+        "recentSales": "أحدث المبيعات",
+        "revenueOverview": "نظرة عامة على الإيرادات",
+        "sinceLastHour": "منذ آخر ساعة",
+        "salesTotal": "لقد حققت {count} مبيعات إجمالاً.",
+        "revenueDescription": "أداء إيراداتك اليومية للعام الحالي."
+    },
+    "Products": {
+        "title": "المنتجات",
+        "addProduct": "إضافة منتج",
+        "columns": {
+            "image": "صورة",
+            "name": "الاسم",
+            "category": "التصنيف",
+            "stock": "المخزون",
+            "price": "السعر"
+        },
+        "form": {
+            "title": "إنشاء منتج جديد",
+            "subtitle": "املأ التفاصيل أدناه. الحقول المطلوبة مشار إليها بـ *",
+            "basicInfo": "المعلومات الأساسية",
+            "pricing": "التسعير",
+            "inventory": "المخزون والخيارات",
+            "media": "الوسائط",
+            "identification": "التعريف",
+            "save": "حفظ المنتج",
+            "saving": "جاري الحفظ...",
+            "cancel": "إلغاء",
+            "addVariant": "إضافة خيار للقائمة",
+            "addFirstVariant": "إضافة خيارات (اختياري)",
+            "fields": {
+                "name": "اسم المنتج *",
+                "category": "التصنيف",
+                "supplier": "المورد",
+                "isService": "هذه خدمة (بدون مخزون)",
+                "salePrice": "سعر البيع (ر.س) *",
+                "costPrice": "سعر التكلفة (ر.س)",
+                "taxRate": "معدل الضريبة",
+                "totalQuantity": "الكمية الإجمالية",
+                "minQuantity": "الحد الأدنى للكمية",
+                "autoTrack": "تتبع المخزون تلقائيًا",
+                "description": "الوصف",
+                "imageURL": "رابط الصورة",
+                "barcode": "الباركود",
+                "sku": "رمز الصنف / SKU",
+                "itemType": "نوع الصنف"
+            },
+            "placeholders": {
+                "name": "مثال: قميص قطني فاخر",
+                "selectCategory": "اختر التصنيف",
+                "selectSupplier": "اختر المورد",
+                "selectType": "اختر النوع",
+                "none": "لا يوجد",
+                "scanBarcode": "مسح الباركود...",
+                "enterDescription": "أدخل وصف المنتج بالكامل..."
+            }
+        },
+        "loading": "جاري التحميل...",
+        "noProducts": "لا توجد منتجات."
+    },
+    "Orders": {
+        "title": "الطلبات",
+        "loading": "جاري التحميل...",
+        "noOrders": "لا توجد طلبات.",
+        "columns": {
+            "customer": "العميل",
+            "date": "التاريخ",
+            "total": "الإجمالي",
+            "status": "الحالة",
+            "actions": "الإجراءات"
+        },
+        "status": {
+            "pending": "قيد الانتظار",
+            "approved": "مقبول",
+            "refused": "مرفوض",
+            "shipped": "تم الشحن"
+        },
+        "actions": {
+            "approve": "قبول",
+            "refuse": "رفض",
+            "details": "التفاصيل"
+        },
+        "details": {
+            "title": "تفاصيل الطلب",
+            "placedOn": "تم الطلب في",
+            "approve": "قبول الطلب",
+            "refuse": "رفض الطلب",
+            "customerInfo": "معلومات العميل",
+            "name": "الاسم:",
+            "phone": "الهاتف:",
+            "address": "العنوان:",
+            "items": "المنتجات المطلوبة",
+            "item": "المنتج",
+            "qty": "الكمية",
+            "price": "السعر",
+            "paymentSummary": "ملخص الدفع",
+            "totalAmount": "المبلغ الإجمالي",
+            "refusalReason": "سبب الرفض:"
+        },
+        "dialog": {
+            "refuseTitle": "رفض الطلب",
+            "refuseDescription": "يرجى تقديم سبب لرفض هذا الطلب. سيتم إرساله إلى العميل.",
+            "reasonLabel": "السبب",
+            "reasonPlaceholder": "نفذت الكمية...",
+            "cancel": "إلغاء",
+            "confirmRefuse": "رفض الطلب"
+        }
+    },
+    "Settings": {
+        "title": "الإعدادات",
+        "subtitle": "إدارة إعدادات متجرك والتطبيقات المتصلة.",
+        "items": {
+            "channels": {
+                "title": "قنوات التواصل",
+                "description": "ربط حسابات التواصل الاجتماعي (واتساب، انستجرام، فيسبوك)."
+            },
+            "account": {
+                "title": "الحساب",
+                "description": "إدارة إعدادات الحساب وتفضيلاتك."
+            },
+            "security": {
+                "title": "الأمان",
+                "description": "إعداد المصادقة الثنائية وكلمة المرور."
+            },
+            "billing": {
+                "title": "الفوترة والباقة",
+                "description": "إدارة اشتراكك وتفاصيل الفواتير."
+            }
+        }
+    },
+    "Chat": {
+        "title": "صندوق الوارد",
+        "search": "بحث في الرسائل...",
+        "loading": "جاري تحميل المحادثات...",
+        "select": "اختر محادثة للبدء",
+        "typeReply": "اكتب ردك هنا..."
+    },
+    "Channels": {
+        "title": "قنوات التواصل",
+        "subtitle": "توصيل قنوات الاتصال الخاصة بك إلى صندوق الوارد الموحد.",
+        "connect": "ربط",
+        "disconnect": "إلغاء الربط",
+        "connected": "متصل",
+        "metaCard": {
+            "title": "تفعيل Meta Business",
+            "description": "لاستخدام واتساب للأعمال ورسائل انستجرام، يجب توثيق مدير أعمال ميتا الخاص بك. يرجى التأكد من إكمال عملية التحقق في",
+            "link": "Meta Business Suite"
+        },
+        "platforms": {
+            "facebook": {
+                "name": "صفحة فيسبوك",
+                "description": "اربط صفحة فيسبوك لاستقبال الرسائل والتعليقات."
+            },
+            "instagram": {
+                "name": "انستجرام للأعمال",
+                "description": "اربط حساب انستجرام للأعمال لاستقبال الرسائل المباشرة والردود على القصص."
+            },
+            "whatsapp": {
+                "name": "واتساب للأعمال",
+                "description": "اربط رقم واتساب للأعمال الخاص بك."
+            },
+            "tiktok": {
+                "name": "متجر تيك توك",
+                "description": "اربط متجر تيك توك لاستقبال رسائل الطلبات."
+            }
+        }
+    }
+}

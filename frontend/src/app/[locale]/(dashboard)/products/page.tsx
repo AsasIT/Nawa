@@ -24,8 +24,10 @@ interface Product {
 }
 
 import { ProductForm } from "@/components/products/product-form"
+import { useTranslations } from "next-intl"
 
 export default function ProductsPage() {
+    const t = useTranslations('Products');
     const [products, setProducts] = useState<Product[]>([]);
     const [loading, setLoading] = useState(true);
 
@@ -50,7 +52,7 @@ export default function ProductsPage() {
     return (
         <div className="flex-1 space-y-4">
             <div className="flex items-center justify-between">
-                <h2 className="text-3xl font-bold tracking-tight">Products</h2>
+                <h2 className="text-3xl font-bold tracking-tight">{t('title')}</h2>
                 <ProductForm onProductCreated={fetchProducts} />
             </div>
 
@@ -58,24 +60,24 @@ export default function ProductsPage() {
                 <Table>
                     <TableHeader>
                         <TableRow>
-                            <TableHead className="w-[80px]">Image</TableHead>
-                            <TableHead>Name</TableHead>
-                            <TableHead>Category</TableHead>
-                            <TableHead>Stock</TableHead>
-                            <TableHead className="text-right">Price</TableHead>
+                            <TableHead className="w-[80px] text-start">{t('columns.image')}</TableHead>
+                            <TableHead className="text-start">{t('columns.name')}</TableHead>
+                            <TableHead className="text-start">{t('columns.category')}</TableHead>
+                            <TableHead className="text-start">{t('columns.stock')}</TableHead>
+                            <TableHead className="text-end">{t('columns.price')}</TableHead>
                         </TableRow>
                     </TableHeader>
                     <TableBody>
                         {loading ? (
                             <TableRow>
                                 <TableCell colSpan={5} className="h-24 text-center">
-                                    Loading...
+                                    {t('loading')}
                                 </TableCell>
                             </TableRow>
                         ) : products.length === 0 ? (
                             <TableRow>
                                 <TableCell colSpan={5} className="h-24 text-center">
-                                    No products found.
+                                    {t('noProducts')}
                                 </TableCell>
                             </TableRow>
                         ) : (
@@ -108,7 +110,7 @@ export default function ProductsPage() {
                                             )}
                                         </div>
                                     </TableCell>
-                                    <TableCell className="text-right font-medium">
+                                    <TableCell className="text-end font-medium">
                                         {product.price.toLocaleString()} SAR
                                     </TableCell>
                                 </TableRow>

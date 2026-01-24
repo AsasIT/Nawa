@@ -27,6 +27,7 @@ import {
     TableRow,
 } from "@/components/ui/table"
 import { Separator } from "@/components/ui/separator"
+import { useTranslations } from "next-intl"
 
 interface Variant {
     size: string;
@@ -40,6 +41,7 @@ interface ProductFormProps {
 }
 
 export function ProductForm({ onProductCreated }: ProductFormProps) {
+    const t = useTranslations('Products.form');
     const [open, setOpen] = useState(false)
     const [loading, setLoading] = useState(false)
     const [formData, setFormData] = useState({
@@ -143,34 +145,35 @@ export function ProductForm({ onProductCreated }: ProductFormProps) {
         <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger asChild>
                 <Button>
-                    <Plus className="mr-2 h-4 w-4" /> Add Product
+                    <Plus className="mr-2 h-4 w-4 rtl:ml-2 rtl:mr-0" /> {t('subtitle').includes('*') ? t('save').replace('Save Product', 'Add Product') : 'Add Product'} {/* Fallback logic or direct string */}
+                    {useTranslations('Products').raw('addProduct')}
                 </Button>
             </DialogTrigger>
             <DialogContent className="max-w-6xl max-h-[90vh] overflow-y-auto w-full">
                 <DialogHeader className="flex flex-row items-center justify-between border-b pb-4">
-                    <div>
-                        <DialogTitle className="text-xl">Create New Product</DialogTitle>
-                        <DialogDescription>Fill in the details below. Required fields are marked with *</DialogDescription>
+                    <div className="text-start">
+                        <DialogTitle className="text-xl">{t('title')}</DialogTitle>
+                        <DialogDescription>{t('subtitle')}</DialogDescription>
                     </div>
                 </DialogHeader>
 
-                <form onSubmit={handleSubmit} className="space-y-8 pt-6 px-2">
+                <form onSubmit={handleSubmit} className="space-y-8 pt-6 px-2 text-start">
                     <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
                         {/* LEFT COLUMN: Main Info */}
                         <div className="lg:col-span-2 space-y-8">
 
                             {/* SECTION: Basic Info */}
                             <div className="space-y-4">
-                                <h3 className="text-lg font-semibold tracking-tight">Basic Information</h3>
+                                <h3 className="text-lg font-semibold tracking-tight">{t('basicInfo')}</h3>
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                     <div className="space-y-2 col-span-2">
-                                        <Label htmlFor="name">Product Name *</Label>
-                                        <Input id="name" value={formData.name} onChange={e => handleChange("name", e.target.value)} required placeholder="e.g. Premium Cotton T-Shirt" />
+                                        <Label htmlFor="name">{t('fields.name')}</Label>
+                                        <Input id="name" value={formData.name} onChange={e => handleChange("name", e.target.value)} required placeholder={t('placeholders.name')} />
                                     </div>
                                     <div className="space-y-2">
-                                        <Label>Category</Label>
+                                        <Label>{t('fields.category')}</Label>
                                         <Select value={formData.category} onValueChange={v => handleChange("category", v)}>
-                                            <SelectTrigger><SelectValue placeholder="Select Category" /></SelectTrigger>
+                                            <SelectTrigger><SelectValue placeholder={t('placeholders.selectCategory')} /></SelectTrigger>
                                             <SelectContent>
                                                 <SelectItem value="clothing">Clothing</SelectItem>
                                                 <SelectItem value="electronics">Electronics</SelectItem>
@@ -179,18 +182,18 @@ export function ProductForm({ onProductCreated }: ProductFormProps) {
                                         </Select>
                                     </div>
                                     <div className="space-y-2">
-                                        <Label>Supplier</Label>
+                                        <Label>{t('fields.supplier')}</Label>
                                         <Select value={formData.supplier} onValueChange={v => handleChange("supplier", v)}>
-                                            <SelectTrigger><SelectValue placeholder="Select Supplier" /></SelectTrigger>
+                                            <SelectTrigger><SelectValue placeholder={t('placeholders.selectSupplier')} /></SelectTrigger>
                                             <SelectContent>
                                                 <SelectItem value="supplier1">Acme Corp</SelectItem>
                                                 <SelectItem value="supplier2">Global Supplies</SelectItem>
                                             </SelectContent>
                                         </Select>
                                     </div>
-                                    <div className="flex items-center space-x-2 pt-8">
+                                    <div className="flex items-center space-x-2 pt-8 rtl:space-x-reverse">
                                         <Switch checked={formData.is_service} onCheckedChange={c => handleChange("is_service", c)} />
-                                        <Label>This is a Service (No Stock)</Label>
+                                        <Label>{t('fields.isService')}</Label>
                                     </div>
                                 </div>
                             </div>
@@ -199,22 +202,22 @@ export function ProductForm({ onProductCreated }: ProductFormProps) {
 
                             {/* SECTION: Pricing */}
                             <div className="space-y-4">
-                                <h3 className="text-lg font-semibold tracking-tight">Pricing</h3>
+                                <h3 className="text-lg font-semibold tracking-tight">{t('pricing')}</h3>
                                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                                     <div className="space-y-2">
-                                        <Label>Sale Price (SAR) *</Label>
+                                        <Label>{t('fields.salePrice')}</Label>
                                         <Input type="number" value={formData.price} onChange={e => handleChange("price", e.target.value)} required placeholder="0.00" />
                                     </div>
                                     <div className="space-y-2">
-                                        <Label>Cost Price (SAR)</Label>
+                                        <Label>{t('fields.costPrice')}</Label>
                                         <Input type="number" value={formData.cost_price} onChange={e => handleChange("cost_price", e.target.value)} placeholder="0.00" />
                                     </div>
                                     <div className="space-y-2">
-                                        <Label>Tax Rate</Label>
+                                        <Label>{t('fields.taxRate')}</Label>
                                         <Select value={formData.tax_rate} onValueChange={v => handleChange("tax_rate", v)}>
-                                            <SelectTrigger><SelectValue placeholder="None" /></SelectTrigger>
+                                            <SelectTrigger><SelectValue placeholder={t('placeholders.none')} /></SelectTrigger>
                                             <SelectContent>
-                                                <SelectItem value="none">None</SelectItem>
+                                                <SelectItem value="none">{t('placeholders.none')}</SelectItem>
                                                 <SelectItem value="vat15">VAT 15%</SelectItem>
                                             </SelectContent>
                                         </Select>
@@ -226,13 +229,12 @@ export function ProductForm({ onProductCreated }: ProductFormProps) {
 
                             {/* SECTION: Inventory & Variants */}
                             <div className="space-y-4">
-                                <h3 className="text-lg font-semibold tracking-tight">Inventory & Variants</h3>
+                                <h3 className="text-lg font-semibold tracking-tight">{t('inventory')}</h3>
 
                                 <div className="p-4 border rounded-lg bg-slate-50 space-y-4">
-                                    <div className="font-medium text-sm text-slate-500 mb-2">ADD VARIANTS (OPTIONAL)</div>
+                                    <div className="font-medium text-sm text-slate-500 mb-2">{t('addFirstVariant')}</div>
 
                                     {/* Input Row for New Variant */}
-                                    {/* Input Row for New Variant - VERTICAL LAYOUT */}
                                     <div className="grid grid-cols-2 gap-4 items-end bg-white p-3 border rounded-md">
                                         <div className="space-y-1">
                                             <Label className="text-xs font-medium">Size</Label>
@@ -243,16 +245,16 @@ export function ProductForm({ onProductCreated }: ProductFormProps) {
                                             <Input placeholder="e.g. Red" value={newVariant.color} onChange={e => setNewVariant({ ...newVariant, color: e.target.value })} />
                                         </div>
                                         <div className="space-y-1">
-                                            <Label className="text-xs font-medium">Stock Quantity</Label>
+                                            <Label className="text-xs font-medium">Stock</Label>
                                             <Input type="number" placeholder="0" value={newVariant.stock} onChange={e => setNewVariant({ ...newVariant, stock: e.target.value })} />
                                         </div>
                                         <div className="space-y-1">
-                                            <Label className="text-xs font-medium">SKU (Optional)</Label>
-                                            <Input placeholder="Product Code" value={newVariant.sku} onChange={e => setNewVariant({ ...newVariant, sku: e.target.value })} />
+                                            <Label className="text-xs font-medium">SKU</Label>
+                                            <Input placeholder="Code" value={newVariant.sku} onChange={e => setNewVariant({ ...newVariant, sku: e.target.value })} />
                                         </div>
                                         <div className="col-span-2 pt-2">
                                             <Button type="button" onClick={handleAddVariant} className="w-full bg-slate-900 border-2 border-slate-900 hover:bg-white hover:text-slate-900 transition-colors">
-                                                <Plus className="mr-2 h-4 w-4" /> Add Variant to List
+                                                <Plus className="mr-2 h-4 w-4 rtl:ml-2 rtl:mr-0" /> {t('addVariant')}
                                             </Button>
                                         </div>
                                     </div>
@@ -263,10 +265,10 @@ export function ProductForm({ onProductCreated }: ProductFormProps) {
                                             <Table>
                                                 <TableHeader>
                                                     <TableRow>
-                                                        <TableHead>Size</TableHead>
-                                                        <TableHead>Color</TableHead>
-                                                        <TableHead>Stock</TableHead>
-                                                        <TableHead>SKU</TableHead>
+                                                        <TableHead className="text-start">Size</TableHead>
+                                                        <TableHead className="text-start">Color</TableHead>
+                                                        <TableHead className="text-start">Stock</TableHead>
+                                                        <TableHead className="text-start">SKU</TableHead>
                                                         <TableHead className="w-[50px]"></TableHead>
                                                     </TableRow>
                                                 </TableHeader>
@@ -293,7 +295,7 @@ export function ProductForm({ onProductCreated }: ProductFormProps) {
                                 {/* General Inventory Fallback */}
                                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-4">
                                     <div className="space-y-2">
-                                        <Label>Total Quantity</Label>
+                                        <Label>{t('fields.totalQuantity')}</Label>
                                         <Input
                                             type="number"
                                             value={variants.length > 0 ? variants.reduce((acc, v) => acc + (parseInt(v.stock) || 0), 0) : formData.quantity}
@@ -305,12 +307,12 @@ export function ProductForm({ onProductCreated }: ProductFormProps) {
                                         {variants.length > 0 && <p className="text-[10px] text-muted-foreground">Calculated from variants</p>}
                                     </div>
                                     <div className="space-y-2">
-                                        <Label>Min Quantity</Label>
+                                        <Label>{t('fields.minQuantity')}</Label>
                                         <Input type="number" value={formData.min_quantity} onChange={e => handleChange("min_quantity", e.target.value)} />
                                     </div>
-                                    <div className="flex items-center space-x-2 pt-8">
+                                    <div className="flex items-center space-x-2 pt-8 rtl:space-x-reverse">
                                         <Checkbox checked={formData.auto_track_inventory} onCheckedChange={c => handleChange("auto_track_inventory", c === true)} />
-                                        <Label>Auto-Track Stock</Label>
+                                        <Label>{t('fields.autoTrack')}</Label>
                                     </div>
                                 </div>
                             </div>
@@ -319,8 +321,8 @@ export function ProductForm({ onProductCreated }: ProductFormProps) {
 
                             {/* SECTION: Description */}
                             <div className="space-y-2">
-                                <Label>Description</Label>
-                                <Textarea value={formData.description} onChange={e => handleChange("description", e.target.value)} className="min-h-[100px]" placeholder="Enter full product description..." />
+                                <Label>{t('fields.description')}</Label>
+                                <Textarea value={formData.description} onChange={e => handleChange("description", e.target.value)} className="min-h-[100px]" placeholder={t('placeholders.enterDescription')} />
                             </div>
                         </div>
 
@@ -328,9 +330,9 @@ export function ProductForm({ onProductCreated }: ProductFormProps) {
                         <div className="space-y-8">
                             {/* SECTION: Media */}
                             <div className="space-y-4">
-                                <h3 className="text-lg font-semibold tracking-tight">Media</h3>
+                                <h3 className="text-lg font-semibold tracking-tight">{t('media')}</h3>
                                 <div className="border-2 border-dashed rounded-lg p-6 flex flex-col items-center justify-center text-center hover:bg-slate-50 transition-colors">
-                                    <Label className="block mb-4 font-medium w-full text-left">Image URL</Label>
+                                    <Label className="block mb-4 font-medium w-full text-start">{t('fields.imageURL')}</Label>
                                     <Input
                                         placeholder="https://..."
                                         value={formData.image}
@@ -353,20 +355,20 @@ export function ProductForm({ onProductCreated }: ProductFormProps) {
 
                             {/* SECTION: Codes */}
                             <div className="space-y-4">
-                                <h3 className="text-lg font-semibold tracking-tight">Identification</h3>
+                                <h3 className="text-lg font-semibold tracking-tight">{t('identification')}</h3>
                                 <div className="space-y-4">
                                     <div className="space-y-2">
-                                        <Label>Barcode</Label>
-                                        <Input value={formData.barcode} onChange={e => handleChange("barcode", e.target.value)} placeholder="Scan barcode..." />
+                                        <Label>{t('fields.barcode')}</Label>
+                                        <Input value={formData.barcode} onChange={e => handleChange("barcode", e.target.value)} placeholder={t('placeholders.scanBarcode')} />
                                     </div>
                                     <div className="space-y-2">
-                                        <Label>Item Code / SKU</Label>
+                                        <Label>{t('fields.sku')}</Label>
                                         <Input value={formData.item_code} onChange={e => handleChange("item_code", e.target.value)} />
                                     </div>
                                     <div className="space-y-2">
-                                        <Label>Item Type</Label>
+                                        <Label>{t('fields.itemType')}</Label>
                                         <Select value={formData.item_type} onValueChange={v => handleChange("item_type", v)}>
-                                            <SelectTrigger><SelectValue placeholder="Select Type" /></SelectTrigger>
+                                            <SelectTrigger><SelectValue placeholder={t('placeholders.selectType')} /></SelectTrigger>
                                             <SelectContent>
                                                 <SelectItem value="inventory">Inventory</SelectItem>
                                                 <SelectItem value="non_inventory">Non-Inventory</SelectItem>
@@ -378,12 +380,12 @@ export function ProductForm({ onProductCreated }: ProductFormProps) {
                         </div>
                     </div>
 
-                    <DialogFooter className="sticky bottom-0 bg-white/80 backdrop-blur-sm pt-4 border-t mt-8 pb-2">
+                    <DialogFooter className="sticky bottom-0 bg-white/80 backdrop-blur-sm pt-4 border-t mt-8 pb-2 rtl:grid rtl:grid-cols-2 rtl:gap-4 lg:rtl:block">
                         <Button type="button" variant="outline" onClick={() => setOpen(false)}>
-                            Cancel
+                            {t('cancel')}
                         </Button>
                         <Button type="submit" disabled={loading} className="min-w-[120px]">
-                            {loading ? "Saving..." : "Save Product"}
+                            {loading ? t('saving') : t('save')}
                         </Button>
                     </DialogFooter>
                 </form>

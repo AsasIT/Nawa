@@ -1,0 +1,209 @@
+{
+  "Sidebar": {
+    "dashboard": "Dashboard",
+    "orders": "Orders",
+    "chat": "Chat",
+    "products": "Products",
+    "customers": "Customers",
+    "settings": "Settings",
+    "logout": "Logout",
+    "logoutDialog": {
+      "title": "Are you absolutely sure?",
+      "description": "This will sign you out of your account.",
+      "cancel": "Cancel",
+      "confirm": "Continue"
+    },
+    "storeName": "Nawa Store"
+  },
+  "Auth": {
+    "title": "Sign in to Nawa",
+    "subtitle": "Enter your email and password to access the command center",
+    "emailLabel": "Email",
+    "emailPlaceholder": "name@example.com",
+    "passwordLabel": "Password",
+    "loginButton": "Sign In",
+    "loggingIn": "Signing in...",
+    "footerText": "Don't have an account?",
+    "registerLink": "Register for free"
+  },
+  "Customers": {
+    "title": "Customers",
+    "subtitle": "Manage your customer base."
+  },
+  "Dashboard": {
+    "title": "Dashboard",
+    "subtitle": "Overview of your store's performance.",
+    "loading": "Loading dashboard...",
+    "liveUpdates": "Live Updates",
+    "totalRevenue": "Total Revenue",
+    "customers": "Customers",
+    "sales": "Sales",
+    "activeChats": "Active Chats",
+    "fromLastMonth": "from last month",
+    "recentSales": "Recent Sales",
+    "revenueOverview": "Revenue Overview",
+    "sinceLastHour": "since last hour",
+    "salesTotal": "You made {count} sales total.",
+    "revenueDescription": "Your daily revenue performance for the current year."
+  },
+  "Products": {
+    "title": "Products",
+    "addProduct": "Add Product",
+    "columns": {
+      "image": "Image",
+      "name": "Name",
+      "category": "Category",
+      "stock": "Stock",
+      "price": "Price"
+    },
+    "form": {
+      "title": "Create New Product",
+      "subtitle": "Fill in the details below. Required fields are marked with *",
+      "basicInfo": "Basic Information",
+      "pricing": "Pricing",
+      "inventory": "Inventory & Variants",
+      "media": "Media",
+      "identification": "Identification",
+      "save": "Save Product",
+      "saving": "Saving...",
+      "cancel": "Cancel",
+      "addVariant": "Add Variant to List",
+      "addFirstVariant": "ADD VARIANTS (OPTIONAL)",
+      "fields": {
+        "name": "Product Name *",
+        "category": "Category",
+        "supplier": "Supplier",
+        "isService": "This is a Service (No Stock)",
+        "salePrice": "Sale Price (SAR) *",
+        "costPrice": "Cost Price (SAR)",
+        "taxRate": "Tax Rate",
+        "totalQuantity": "Total Quantity",
+        "minQuantity": "Min Quantity",
+        "autoTrack": "Auto-Track Stock",
+        "description": "Description",
+        "imageURL": "Image URL",
+        "barcode": "Barcode",
+        "sku": "Item Code / SKU",
+        "itemType": "Item Type"
+      },
+      "placeholders": {
+        "name": "e.g. Premium Cotton T-Shirt",
+        "selectCategory": "Select Category",
+        "selectSupplier": "Select Supplier",
+        "selectType": "Select Type",
+        "none": "None",
+        "scanBarcode": "Scan barcode...",
+        "enterDescription": "Enter full product description..."
+      }
+    },
+    "loading": "Loading...",
+    "noProducts": "No products found."
+  },
+  "Orders": {
+    "title": "Orders",
+    "loading": "Loading...",
+    "noOrders": "No orders found.",
+    "columns": {
+      "customer": "Customer",
+      "date": "Date",
+      "total": "Total",
+      "status": "Status",
+      "actions": "Actions"
+    },
+    "status": {
+      "pending": "Pending",
+      "approved": "Approved",
+      "refused": "Refused",
+      "shipped": "Shipped"
+    },
+    "actions": {
+      "approve": "Approve",
+      "refuse": "Refuse",
+      "details": "View Details"
+    },
+    "details": {
+      "title": "Order Details",
+      "placedOn": "Placed on",
+      "approve": "Approve Order",
+      "refuse": "Refuse Order",
+      "customerInfo": "Customer Information",
+      "name": "Name:",
+      "phone": "Phone:",
+      "address": "Address:",
+      "items": "Order Items",
+      "item": "Item",
+      "qty": "Qty",
+      "price": "Price",
+      "paymentSummary": "Payment Summary",
+      "totalAmount": "Total Amount",
+      "refusalReason": "Refusal Reason:"
+    },
+    "dialog": {
+      "refuseTitle": "Refuse Order",
+      "refuseDescription": "Please provide a reason for refusing this order. This will be sent to the customer.",
+      "reasonLabel": "Reason",
+      "reasonPlaceholder": "Out of stock...",
+      "cancel": "Cancel",
+      "confirmRefuse": "Refuse Order"
+    }
+  },
+  "Settings": {
+    "title": "Settings",
+    "subtitle": "Manage your store settings and integrations.",
+    "items": {
+      "channels": {
+        "title": "Channels",
+        "description": "Connect your social media accounts (WhatsApp, Instagram, Facebook)."
+      },
+      "account": {
+        "title": "Account",
+        "description": "Manage your account settings and preferences."
+      },
+      "security": {
+        "title": "Security",
+        "description": "Configure two-factor authentication and password."
+      },
+      "billing": {
+        "title": "Billing",
+        "description": "Manage your subscription and billing details."
+      }
+    }
+  },
+  "Chat": {
+    "title": "Inbox",
+    "search": "Search messages...",
+    "loading": "Loading chats...",
+    "select": "Select a conversation to start chatting",
+    "typeReply": "Type your reply..."
+  },
+  "Channels": {
+    "title": "Channels",
+    "subtitle": "Connect your communication channels to the Unified Inbox.",
+    "connect": "Connect",
+    "disconnect": "Disconnect",
+    "connected": "Connected",
+    "metaCard": {
+      "title": "Meta Business Verification",
+      "description": "To use the WhatsApp Business API and Instagram Messaging, your Meta Business Manager must be verified. Please ensure you have completed the verification process in your",
+      "link": "Meta Business Suite"
+    },
+    "platforms": {
+      "facebook": {
+        "name": "Facebook Page",
+        "description": "Connect your Facebook Page to receive messages and comments."
+      },
+      "instagram": {
+        "name": "Instagram Business",
+        "description": "Connect your Instagram Business account for DMs and story replies."
+      },
+      "whatsapp": {
+        "name": "WhatsApp Business",
+        "description": "Connect your WhatsApp Business API number."
+      },
+      "tiktok": {
+        "name": "TikTok Shop",
+        "description": "Connect your TikTok Shop for order messages."
+      }
+    }
+  }
+}

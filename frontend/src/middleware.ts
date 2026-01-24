@@ -1,34 +1,17 @@
-import { NextResponse } from 'next/server';
-import type { NextRequest } from 'next/server';
+import createMiddleware from 'next-intl/middleware';
 
-export function middleware(request: NextRequest) {
-    const token = request.cookies.get('token')?.value;
-    const isAuthPage = request.nextUrl.pathname.startsWith('/login') || request.nextUrl.pathname.startsWith('/register');
+export default createMiddleware({
+    // A list of all locales that are supported
+    locales: ['en', 'ar'],
 
-    // If user is authenticated and tries to access auth pages, redirect to dashboard
-    if (token && isAuthPage) {
-        return NextResponse.redirect(new URL('/dashboard', request.url));
-    }
-
-    // If user is NOT authenticated and tries to access protected pages, redirect to login
-    if (!token && !isAuthPage && request.nextUrl.pathname !== '/') {
-        // Excluding root '/' if it's public (but we redirect root to dashboard in page.tsx, so it's fine)
-        // Actually root redirects to /dashboard, so that will be caught here.
-        return NextResponse.redirect(new URL('/login', request.url));
-    }
-
-    return NextResponse.next();
-}
+    // Used when no locale matches
+    defaultLocale: 'en'
+});
 
 export const config = {
-    matcher: [
-        /*
-         * Match all request paths except for the ones starting with:
-         * - api (API routes)
-         * - _next/static (static files)
-         * - _next/image (image optimization files)
-         * - favicon.ico (favicon file)
-         */
-        '/((?!api|_next/static|_next/image|favicon.ico).*)',
-    ],
+    // Match only internationalized pathnames
+    // Match all pathnames except for
+    // - … if they start with `/api`, `/_next` or `/_vercel`
+    // - … the ones containing a dot (e.g. `favicon.ico`)
+    matcher: ['/((?!api|_next|_vercel|.*\\..*).*)']
 };

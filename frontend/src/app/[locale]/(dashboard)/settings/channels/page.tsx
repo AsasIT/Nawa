@@ -5,44 +5,46 @@ import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Facebook, Instagram, Video, MessageCircle, Check, ExternalLink } from "lucide-react"
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
+import { useTranslations } from "next-intl"
 
 interface Channel {
     id: string;
-    name: string;
+    nameKey: string;
     platform: "facebook" | "instagram" | "whatsapp" | "tiktok";
     connected: boolean;
-    description: string;
+    descriptionKey: string;
 }
 
 export default function ChannelsPage() {
+    const t = useTranslations('Channels');
     const [channels, setChannels] = useState<Channel[]>([
         {
             id: "1",
-            name: "Facebook Page",
+            nameKey: "facebook.name",
             platform: "facebook",
             connected: true,
-            description: "Connect your Facebook Page to receive messages and comments."
+            descriptionKey: "facebook.description"
         },
         {
             id: "2",
-            name: "Instagram Business",
+            nameKey: "instagram.name",
             platform: "instagram",
             connected: false,
-            description: "Connect your Instagram Business account for DMs and story replies."
+            descriptionKey: "instagram.description"
         },
         {
             id: "3",
-            name: "WhatsApp Business",
+            nameKey: "whatsapp.name",
             platform: "whatsapp",
             connected: false,
-            description: "Connect your WhatsApp Business API number."
+            descriptionKey: "whatsapp.description"
         },
         {
             id: "4",
-            name: "TikTok Shop",
+            nameKey: "tiktok.name",
             platform: "tiktok",
             connected: false,
-            description: "Connect your TikTok Shop for order messages."
+            descriptionKey: "tiktok.description"
         }
     ])
 
@@ -69,9 +71,9 @@ export default function ChannelsPage() {
     return (
         <div className="space-y-6">
             <div className="space-y-2">
-                <h2 className="text-3xl font-bold tracking-tight">Channels</h2>
+                <h2 className="text-3xl font-bold tracking-tight">{t('title')}</h2>
                 <p className="text-muted-foreground">
-                    Connect your communication channels to the Unified Inbox.
+                    {t('subtitle')}
                 </p>
             </div>
 
@@ -79,9 +81,9 @@ export default function ChannelsPage() {
                 {channels.map((channel) => (
                     <Card key={channel.id} className="relative overflow-hidden">
                         {channel.connected && (
-                            <div className="absolute top-0 right-0 p-4">
+                            <div className="absolute top-0 right-0 rtl:right-auto rtl:left-0 p-4">
                                 <Badge variant="default" className="bg-green-100 text-green-800 hover:bg-green-100 dark:bg-green-900/30 dark:text-green-400">
-                                    <Check className="h-3 w-3 mr-1" /> Connected
+                                    <Check className="h-3 w-3 mr-1 rtl:ml-1 rtl:mr-0" /> {t('connected')}
                                 </Badge>
                             </div>
                         )}
@@ -90,13 +92,13 @@ export default function ChannelsPage() {
                                 {getIcon(channel.platform)}
                             </div>
                             <div>
-                                <CardTitle className="text-lg">{channel.name}</CardTitle>
+                                <CardTitle className="text-lg">{t(`platforms.${channel.nameKey}` as any)}</CardTitle>
                                 <CardDescription className="capitalize">{channel.platform}</CardDescription>
                             </div>
                         </CardHeader>
                         <CardContent>
                             <p className="text-sm text-muted-foreground">
-                                {channel.description}
+                                {t(`platforms.${channel.descriptionKey}` as any)}
                             </p>
                         </CardContent>
                         <CardFooter>
@@ -106,11 +108,11 @@ export default function ChannelsPage() {
                                 onClick={() => handleConnect(channel.id)}
                             >
                                 {channel.connected ? (
-                                    "Disconnect"
+                                    t('disconnect')
                                 ) : (
                                     <>
-                                        Connect {channel.name}
-                                        <ExternalLink className="ml-2 h-4 w-4" />
+                                        {t('connect')} {t(`platforms.${channel.nameKey}` as any)}
+                                        <ExternalLink className="ml-2 h-4 w-4 rtl:ml-0 rtl:mr-2" />
                                     </>
                                 )}
                             </Button>
@@ -121,12 +123,11 @@ export default function ChannelsPage() {
 
             <Card className="bg-blue-50 dark:bg-blue-900/10 border-blue-200 dark:border-blue-900">
                 <CardHeader>
-                    <CardTitle className="text-blue-800 dark:text-blue-300">Meta Business Verification</CardTitle>
+                    <CardTitle className="text-blue-800 dark:text-blue-300">{t('metaCard.title')}</CardTitle>
                 </CardHeader>
                 <CardContent>
                     <p className="text-sm text-blue-700 dark:text-blue-400">
-                        To use the WhatsApp Business API and Instagram Messaging, your Meta Business Manager must be verified.
-                        Please ensure you have completed the verification process in your <a href="#" className="underline font-medium">Meta Business Suite</a>.
+                        {t('metaCard.description')} <a href="#" className="underline font-medium">{t('metaCard.link')}</a>.
                     </p>
                 </CardContent>
             </Card>

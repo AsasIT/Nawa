@@ -26,11 +26,11 @@ export function RecentSales({ data }: RecentSalesProps) {
                             <AvatarImage src={sale.avatar} alt="Avatar" />
                             <AvatarFallback>{sale.customer_name[0]}</AvatarFallback>
                         </Avatar>
-                        <div className="ml-4 space-y-1">
+                        <div className="ml-4 rtl:ml-0 rtl:mr-4 space-y-1">
                             <p className="text-sm font-medium leading-none">{sale.customer_name}</p>
                             <p className="text-sm text-muted-foreground">{sale.email}</p>
                         </div>
-                        <div className="ml-auto font-medium">+${sale.amount.toFixed(2)}</div>
+                        <div className="ml-auto rtl:ml-0 rtl:mr-auto font-medium">+${sale.amount.toFixed(2)}</div>
                     </div>
                 ))
             )}

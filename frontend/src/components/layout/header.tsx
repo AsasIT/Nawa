@@ -3,13 +3,15 @@
 import { MobileSidebar } from "@/components/layout/sidebar"
 import { Button } from "@/components/ui/button"
 import { Bell } from "lucide-react"
+import { LanguageSwitcher } from "./language-switcher"
 
 export function Navbar() {
     return (
         <div className="flex items-center p-4">
             <MobileSidebar />
-            <div className="flex w-full justify-end">
-                <Button variant="ghost" size="icon" className="mr-2">
+            <div className="flex w-full justify-end items-center gap-2">
+                <LanguageSwitcher />
+                <Button variant="ghost" size="icon">
                     <Bell className="h-5 w-5" />
                 </Button>
                 {/* <UserButton /> Placeholder for user profile */}

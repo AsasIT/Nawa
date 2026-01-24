@@ -22,7 +22,7 @@ import {
 } from "@/components/ui/dialog"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
-
+import { useTranslations } from "next-intl"
 
 import { OrderDetails } from "@/components/orders/order-details"
 
@@ -48,6 +48,7 @@ interface Order {
 }
 
 export default function OrdersPage() {
+    const t = useTranslations('Orders');
     const [orders, setOrders] = useState<Order[]>([]);
     const [loading, setLoading] = useState(true);
     const [refuseOpen, setRefuseOpen] = useState(false);
@@ -133,27 +134,27 @@ export default function OrdersPage() {
 
     return (
         <div className="flex-1 space-y-4">
-            <h2 className="text-3xl font-bold tracking-tight">Orders</h2>
+            <h2 className="text-3xl font-bold tracking-tight">{t('title')}</h2>
 
             <div className="border rounded-md">
                 <Table>
                     <TableHeader>
                         <TableRow>
-                            <TableHead>Customer</TableHead>
-                            <TableHead>Date</TableHead>
-                            <TableHead>Total</TableHead>
-                            <TableHead>Status</TableHead>
-                            <TableHead className="text-right">Actions</TableHead>
+                            <TableHead className="text-start">{t('columns.customer')}</TableHead>
+                            <TableHead className="text-start">{t('columns.date')}</TableHead>
+                            <TableHead className="text-start">{t('columns.total')}</TableHead>
+                            <TableHead className="text-start">{t('columns.status')}</TableHead>
+                            <TableHead className="text-end">{t('columns.actions')}</TableHead>
                         </TableRow>
                     </TableHeader>
                     <TableBody>
                         {loading ? (
                             <TableRow>
-                                <TableCell colSpan={5} className="h-24 text-center">Loading...</TableCell>
+                                <TableCell colSpan={5} className="h-24 text-center">{t('loading')}</TableCell>
                             </TableRow>
                         ) : orders.length === 0 ? (
                             <TableRow>
-                                <TableCell colSpan={5} className="h-24 text-center">No orders found.</TableCell>
+                                <TableCell colSpan={5} className="h-24 text-center">{t('noOrders')}</TableCell>
                             </TableRow>
                         ) : (
                             orders.map((order) => (
@@ -166,10 +167,10 @@ export default function OrdersPage() {
                                     <TableCell>${order.total_amount}</TableCell>
                                     <TableCell>
                                         <Badge className={getStatusColor(order.status)}>
-                                            {order.status}
+                                            {t(`status.${order.status}` as any)}
                                         </Badge>
                                     </TableCell>
-                                    <TableCell className="text-right space-x-2">
+                                    <TableCell className="text-end space-x-2 rtl:space-x-reverse">
                                         {order.status === "pending" && (
                                             <>
                                                 <Button size="sm" variant="outline" className="h-8 w-8 p-0 text-green-600 border-green-200 hover:bg-green-50" onClick={(e) => { e.stopPropagation(); handleApprove(order._id); }}>
@@ -194,23 +195,23 @@ export default function OrdersPage() {
             <Dialog open={refuseOpen} onOpenChange={setRefuseOpen}>
                 <DialogContent>
                     <DialogHeader>
-                        <DialogTitle>Refuse Order</DialogTitle>
+                        <DialogTitle>{t('dialog.refuseTitle')}</DialogTitle>
                         <DialogDescription>
-                            Please provide a reason for refusing this order. This will be sent to the customer.
+                            {t('dialog.refuseDescription')}
                         </DialogDescription>
                     </DialogHeader>
                     <div className="grid gap-4 py-4">
-                        <Label htmlFor="reason">Reason</Label>
+                        <Label htmlFor="reason">{t('dialog.reasonLabel')}</Label>
                         <Textarea
                             id="reason"
-                            placeholder="Out of stock..."
+                            placeholder={t('dialog.reasonPlaceholder')}
                             value={refusalReason}
                             onChange={(e) => setRefusalReason(e.target.value)}
                         />
                     </div>
                     <DialogFooter>
-                        <Button variant="outline" onClick={() => setRefuseOpen(false)}>Cancel</Button>
-                        <Button variant="destructive" onClick={handleRefuse}>Refuse Order</Button>
+                        <Button variant="outline" onClick={() => setRefuseOpen(false)}>{t('dialog.cancel')}</Button>
+                        <Button variant="destructive" onClick={handleRefuse}>{t('dialog.confirmRefuse')}</Button>
                     </DialogFooter>
                 </DialogContent>
             </Dialog>

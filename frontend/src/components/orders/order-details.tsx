@@ -1,16 +1,17 @@
 "use client"
 
 import {
-    Sheet,
-    SheetContent,
-    SheetDescription,
-    SheetHeader,
-    SheetTitle,
-} from "@/components/ui/sheet"
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogHeader,
+    DialogTitle,
+} from "@/components/ui/dialog"
 import { Badge } from "@/components/ui/badge"
 import { Separator } from "@/components/ui/separator"
 import { Button } from "@/components/ui/button"
-import { Check, X, Truck, CreditCard, User, Package } from "lucide-react"
+import { Check, X, User, Package, CreditCard } from "lucide-react"
+import { useTranslations } from "next-intl"
 
 interface OrderItem {
     product_id: string;
@@ -43,6 +44,7 @@ interface OrderDetailsProps {
 }
 
 export function OrderDetails({ order, open, onOpenChange, onApprove, onRefuse }: OrderDetailsProps) {
+    const t = useTranslations('Orders');
     if (!order) return null;
 
     const getStatusColor = (status: string) => {
@@ -55,29 +57,29 @@ export function OrderDetails({ order, open, onOpenChange, onApprove, onRefuse }:
     }
 
     return (
-        <Sheet open={open} onOpenChange={onOpenChange}>
-            <SheetContent className="overflow-y-auto w-[400px] sm:w-[540px]">
-                <SheetHeader className="mb-6">
+        <Dialog open={open} onOpenChange={onOpenChange}>
+            <DialogContent className="max-w-[540px] overflow-y-auto max-h-[90vh]">
+                <DialogHeader className="mb-4">
                     <div className="flex items-center justify-between">
-                        <SheetTitle className="text-2xl">Order Details</SheetTitle>
-                        <Badge className={getStatusColor(order.status)}>{order.status}</Badge>
+                        <DialogTitle className="text-2xl">{t('details.title')}</DialogTitle>
+                        <Badge className={getStatusColor(order.status)}>{t(`status.${order.status}` as any)}</Badge>
                     </div>
-                    <SheetDescription>
+                    <DialogDescription>
                         ID: <span className="font-mono">{order._id}</span>
                         <br />
-                        Placed on {new Date(order.created_at).toLocaleString()}
-                    </SheetDescription>
-                </SheetHeader>
+                        {t('details.placedOn')} {new Date(order.created_at).toLocaleString()}
+                    </DialogDescription>
+                </DialogHeader>
 
                 <div className="space-y-6">
                     {/* Actions */}
                     {order.status === "pending" && (
-                        <div className="flex space-x-2">
+                        <div className="flex space-x-2 rtl:space-x-reverse">
                             <Button className="flex-1 bg-green-600 hover:bg-green-700" onClick={() => onApprove(order._id)}>
-                                <Check className="mr-2 h-4 w-4" /> Approve Order
+                                <Check className="mr-2 h-4 w-4 rtl:ml-2 rtl:mr-0" /> {t('details.approve')}
                             </Button>
                             <Button variant="destructive" className="flex-1" onClick={() => onRefuse(order._id)}>
-                                <X className="mr-2 h-4 w-4" /> Refuse Order
+                                <X className="mr-2 h-4 w-4 rtl:ml-2 rtl:mr-0" /> {t('details.refuse')}
                             </Button>
                         </div>
                     )}
@@ -87,21 +89,21 @@ export function OrderDetails({ order, open, onOpenChange, onApprove, onRefuse }:
                     {/* Customer Info */}
                     <div>
                         <h3 className="flex items-center text-lg font-semibold mb-3">
-                            <User className="mr-2 h-5 w-5 text-muted-foreground" />
-                            Customer Information
+                            <User className="mr-2 h-5 w-5 rtl:ml-2 rtl:mr-0 text-muted-foreground" />
+                            {t('details.customerInfo')}
                         </h3>
                         <div className="grid grid-cols-1 gap-2 text-sm bg-muted/50 p-3 rounded-lg border">
                             <div className="flex justify-between">
-                                <span className="text-muted-foreground">Name:</span>
+                                <span className="text-muted-foreground">{t('details.name')}</span>
                                 <span className="font-medium">{order.customer_info.name}</span>
                             </div>
                             <div className="flex justify-between">
-                                <span className="text-muted-foreground">Phone:</span>
+                                <span className="text-muted-foreground">{t('details.phone')}</span>
                                 <span className="font-medium">{order.customer_info.phone}</span>
                             </div>
                             <div className="flex justify-between">
-                                <span className="text-muted-foreground">Address:</span>
-                                <span className="font-medium text-right max-w-[200px]">{order.customer_info.address}</span>
+                                <span className="text-muted-foreground">{t('details.address')}</span>
+                                <span className="font-medium text-end max-w-[200px]">{order.customer_info.address}</span>
                             </div>
                         </div>
                     </div>
@@ -111,16 +113,16 @@ export function OrderDetails({ order, open, onOpenChange, onApprove, onRefuse }:
                     {/* Order Items */}
                     <div>
                         <h3 className="flex items-center text-lg font-semibold mb-3">
-                            <Package className="mr-2 h-5 w-5 text-muted-foreground" />
-                            Order Items
+                            <Package className="mr-2 h-5 w-5 rtl:ml-2 rtl:mr-0 text-muted-foreground" />
+                            {t('details.items')}
                         </h3>
                         <div className="border rounded-lg overflow-hidden">
                             <table className="w-full text-sm">
                                 <thead className="bg-muted">
                                     <tr>
-                                        <th className="px-4 py-2 text-left font-medium text-muted-foreground">Item</th>
-                                        <th className="px-4 py-2 text-right font-medium text-muted-foreground">Qty</th>
-                                        <th className="px-4 py-2 text-right font-medium text-muted-foreground">Price</th>
+                                        <th className="px-4 py-2 text-start font-medium text-muted-foreground">{t('details.item')}</th>
+                                        <th className="px-4 py-2 text-end font-medium text-muted-foreground">{t('details.qty')}</th>
+                                        <th className="px-4 py-2 text-end font-medium text-muted-foreground">{t('details.price')}</th>
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y">
@@ -132,8 +134,8 @@ export function OrderDetails({ order, open, onOpenChange, onApprove, onRefuse }:
                                                     <div className="text-xs text-muted-foreground">SKU: {item.variant_sku}</div>
                                                 )}
                                             </td>
-                                            <td className="px-4 py-2 text-right">{item.quantity}</td>
-                                            <td className="px-4 py-2 text-right">
+                                            <td className="px-4 py-2 text-end">{item.quantity}</td>
+                                            <td className="px-4 py-2 text-end">
                                                 ${item.price.toFixed(2)}
                                             </td>
                                         </tr>
@@ -148,12 +150,12 @@ export function OrderDetails({ order, open, onOpenChange, onApprove, onRefuse }:
                     {/* Financial Summary */}
                     <div>
                         <h3 className="flex items-center text-lg font-semibold mb-3">
-                            <CreditCard className="mr-2 h-5 w-5 text-muted-foreground" />
-                            Payment Summary
+                            <CreditCard className="mr-2 h-5 w-5 rtl:ml-2 rtl:mr-0 text-muted-foreground" />
+                            {t('details.paymentSummary')}
                         </h3>
                         <div className="bg-muted/50 p-4 rounded-lg border space-y-2">
                             <div className="flex justify-between items-center text-lg font-bold">
-                                <span>Total Amount</span>
+                                <span>{t('details.totalAmount')}</span>
                                 <span>${order.total_amount.toFixed(2)}</span>
                             </div>
                         </div>
@@ -162,12 +164,12 @@ export function OrderDetails({ order, open, onOpenChange, onApprove, onRefuse }:
                     {/* Note if refused */}
                     {order.note && (
                         <div className="bg-red-50 dark:bg-red-900/20 p-3 rounded-lg border border-red-200 dark:border-red-900 text-sm">
-                            <span className="font-semibold text-red-700 dark:text-red-400">Refusal Reason: </span>
+                            <span className="font-semibold text-red-700 dark:text-red-400">{t('details.refusalReason')} </span>
                             <span className="text-red-600 dark:text-red-300">{order.note}</span>
                         </div>
                     )}
                 </div>
-            </SheetContent>
-        </Sheet>
+            </DialogContent>
+        </Dialog>
     )
 }

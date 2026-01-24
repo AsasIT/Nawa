@@ -7,6 +7,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
 import { Send, Phone, Video, MessageCircle, Facebook, Instagram } from "lucide-react"
 import { cn } from "@/lib/utils"
+import { useTranslations } from "next-intl"
 
 // Types matching backend
 interface Message {
@@ -28,6 +29,7 @@ interface Conversation {
 }
 
 export default function ChatPage() {
+    const t = useTranslations('Chat');
     const [conversations, setConversations] = useState<Conversation[]>([])
     const [selectedChatId, setSelectedChatId] = useState<string | null>(null)
     const [newMessage, setNewMessage] = useState("")
@@ -91,12 +93,12 @@ export default function ChatPage() {
             {/* Sidebar List */}
             <div className="w-80 border-r flex flex-col">
                 <div className="p-4 border-b">
-                    <h2 className="text-xl font-bold">Inbox</h2>
-                    <Input placeholder="Search messages..." className="mt-2" />
+                    <h2 className="text-xl font-bold">{t('title')}</h2>
+                    <Input placeholder={t('search')} className="mt-2" />
                 </div>
                 <div className="flex-1 overflow-y-auto">
                     {loading ? (
-                        <div className="p-4 text-center text-muted-foreground">Loading chats...</div>
+                        <div className="p-4 text-center text-muted-foreground">{t('loading')}</div>
                     ) : (
                         conversations.map(chat => (
                             <div
@@ -178,18 +180,18 @@ export default function ChatPage() {
                                 <Input
                                     value={newMessage}
                                     onChange={(e) => setNewMessage(e.target.value)}
-                                    placeholder="Type your reply..."
+                                    placeholder={t('typeReply')}
                                     onKeyDown={(e) => e.key === "Enter" && handleSendMessage()}
                                 />
                                 <Button onClick={handleSendMessage}>
-                                    <Send className="h-4 w-4" />
+                                    <Send className="h-4 w-4 rtl:rotate-180" />
                                 </Button>
                             </div>
                         </div>
                     </>
                 ) : (
                     <div className="flex-1 flex items-center justify-center text-muted-foreground">
-                        Select a conversation to start chatting
+                        {t('select')}
                     </div>
                 )}
             </div>
