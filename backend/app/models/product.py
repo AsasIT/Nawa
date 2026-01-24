@@ -9,6 +9,7 @@ class Variant(BaseModel):
     color: Optional[str] = None
     stock: int = 0
     sku: Optional[str] = None
+    images: List[str] = []
 
 class Product(Document):
     name: str
@@ -16,7 +17,9 @@ class Product(Document):
     
     # Pricing & Tax
     price: float # Sales Price
+    price_currency: str = "USD"
     cost_price: Optional[float] = None
+    cost_price_currency: str = "USD"
     tax_rate: Optional[str] = None # e.g. "VAT 15%"
     
     # Inventory
@@ -72,7 +75,9 @@ class ProductCreate(BaseModel):
     name: str
     description: Optional[str] = None
     price: float
+    price_currency: str = "USD"
     cost_price: Optional[float] = None
+    cost_price_currency: str = "USD"
     tax_rate: Optional[str] = None
     is_service: bool = False
     stock_quantity: int = 0

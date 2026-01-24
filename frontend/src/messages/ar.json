@@ -74,7 +74,8 @@
                 "category": "التصنيف",
                 "supplier": "المورد",
                 "isService": "هذه خدمة (بدون مخزون)",
-                "salePrice": "سعر البيع (ر.س) *",
+                "bilingualName": "اسم ثنائي اللغة",
+                "salePrice": "سعر البيع *",
                 "costPrice": "سعر التكلفة (ر.س)",
                 "taxRate": "معدل الضريبة",
                 "totalQuantity": "الكمية الإجمالية",
@@ -91,6 +92,7 @@
                 "selectCategory": "اختر التصنيف",
                 "selectSupplier": "اختر المورد",
                 "selectType": "اختر النوع",
+                "ratePerService": "سعر الخدمة",
                 "none": "لا يوجد",
                 "scanBarcode": "مسح الباركود...",
                 "enterDescription": "أدخل وصف المنتج بالكامل..."

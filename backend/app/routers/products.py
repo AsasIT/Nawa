@@ -15,3 +15,22 @@ async def create_product(product: ProductCreate):
 async def get_products():
     products = await db.get_db().products.find().to_list(1000)
     return [Product(**p) for p in products]
+
+@router.get("/check-availability")
+async def check_availability(sku: str = None, barcode: str = None):
+    db_instance = db.get_db()
+    if sku:
+        # Check main product code and variant SKUs
+        exists_main = await db_instance.products.find_one({"item_code": sku})
+        exists_variant = await db_instance.products.find_one({"variants.sku": sku})
+        if exists_main or exists_variant:
+            return {"available": False, "field": "sku"}
+            
+    if barcode:
+        # Check main product barcode and variant barcodes
+        exists_main = await db_instance.products.find_one({"barcode": barcode})
+        exists_variant = await db_instance.products.find_one({"variants.barcode": barcode})
+        if exists_main or exists_variant:
+            return {"available": False, "field": "barcode"}
+            
+    return {"available": True}

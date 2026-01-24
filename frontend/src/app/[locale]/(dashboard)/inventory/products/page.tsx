@@ -1,0 +1,291 @@
+"use client"
+
+import { Button } from "@/components/ui/button"
+import {
+    Table,
+    TableBody,
+    TableCell,
+    TableHead,
+    TableHeader,
+    TableRow,
+} from "@/components/ui/table"
+import { useEffect, useState, useMemo } from "react"
+import { Badge } from "@/components/ui/badge"
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuSeparator,
+    DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
+import { Input } from "@/components/ui/input"
+import { ProductForm } from "@/components/products/product-form"
+import { useTranslations } from "next-intl"
+import { Search, MoreVertical, Edit2, Copy, Trash2, Package, SlidersHorizontal, Shirt, ChevronRight, X } from "lucide-react"
+import type { Product } from "@/types"
+
+// --- Sub-components ---
+
+function SkeletonRow() {
+    return (
+        <TableRow className="border-b border-slate-100">
+            <TableCell className="py-4 px-4"><div className="skeleton w-10 h-10 rounded-lg" /></TableCell>
+            <TableCell className="py-4 px-4">
+                <div className="flex flex-col gap-2">
+                    <div className="skeleton h-4 w-32" />
+                    <div className="skeleton h-3 w-24" />
+                </div>
+            </TableCell>
+            <TableCell className="py-4 px-4"><div className="skeleton h-6 w-20 rounded-md" /></TableCell>
+            <TableCell className="py-4 px-4">
+                <div className="flex items-center gap-2">
+                    <div className="skeleton h-4 w-8" />
+                    <div className="skeleton h-5 w-16 rounded-full" />
+                </div>
+            </TableCell>
+            <TableCell className="py-4 px-4 text-right"><div className="skeleton h-4 w-16 ml-auto" /></TableCell>
+            <TableCell className="py-4 px-4"><div className="skeleton h-8 w-8 rounded-lg" /></TableCell>
+        </TableRow>
+    );
+}
+
+function StatusBadge({ quantity }: { quantity: number }) {
+    if (quantity === 0) {
+        return (
+            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-red-50 text-red-700">
+                Out of Stock
+            </span>
+        );
+    }
+    if (quantity <= 5) {
+        return (
+            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700 badge-low-stock">
+                Low Stock
+            </span>
+        );
+    }
+    return (
+        <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700">
+            In Stock
+        </span>
+    );
+}
+
+function ProductTableRow({
+    product,
+    index,
+    onEdit,
+    onDuplicate,
+    onDelete
+}: {
+    product: Product;
+    index: number;
+    onEdit?: (p: Product) => void;
+    onDuplicate?: (p: Product) => void;
+    onDelete?: (p: Product) => void;
+}) {
+    return (
+        <TableRow
+            className={`group hover:bg-slate-50/70 transition-colors border-b border-slate-100 last:border-b-0 animate-slide-up stagger-${Math.min(index + 1, 10)}`}
+            style={{ opacity: 0 }}
+        >
+            <TableCell className="py-4 px-4">
+                <div className="w-10 h-10 rounded-lg overflow-hidden bg-slate-100 border border-slate-200 flex items-center justify-center">
+                    {product.images?.[0] ? (
+                        <img src={product.images[0]} alt={product.name} className="w-full h-full object-cover" />
+                    ) : (
+                        <Shirt className="h-5 w-5 text-slate-300" />
+                    )}
+                </div>
+            </TableCell>
+            <TableCell className="py-4 px-4">
+                <div className="flex flex-col">
+                    <span className="font-semibold text-slate-900 text-sm">{product.name}</span>
+                    <span className="text-xs text-slate-500 mt-0.5">{product.sku || product.description?.slice(0, 40) || 'No SKU'}</span>
+                </div>
+            </TableCell>
+            <TableCell className="py-4 px-4">
+                <Badge variant="secondary" className="font-medium text-xs bg-slate-100 text-slate-600 hover:bg-slate-100 rounded-md px-2 py-0.5">
+                    {product.category || "Uncategorized"}
+                </Badge>
+            </TableCell>
+            <TableCell className="py-4 px-4">
+                <div className="flex items-center gap-2.5">
+                    <span className="font-medium text-sm text-slate-900 tabular-nums w-8">{product.stock_quantity}</span>
+                    <StatusBadge quantity={product.stock_quantity} />
+                </div>
+            </TableCell>
+            <TableCell className="py-4 px-4 text-right">
+                <span className="font-semibold text-sm text-slate-900 tabular-nums">{product.price.toLocaleString()}</span>
+                <span className="text-xs text-slate-400 ml-1">SAR</span>
+            </TableCell>
+            <TableCell className="py-4 px-4">
+                <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                        <Button
+                            variant="ghost"
+                            size="icon"
+                            aria-label={`Actions for ${product.name}`}
+                            className="h-8 w-8 opacity-40 group-hover:opacity-100 hover:bg-blue-50 hover:shadow-[0_0_0_3px_rgba(59,130,246,0.15)] transition-all rounded-lg btn-tactile"
+                        >
+                            <MoreVertical className="h-4 w-4 text-slate-600" />
+                        </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end" className="w-44 rounded-lg shadow-lg border-slate-200 animate-scale-in">
+                        <DropdownMenuItem onClick={() => onEdit?.(product)} className="gap-2.5 cursor-pointer py-2">
+                            <Edit2 className="h-4 w-4 text-slate-500" /> Edit Product
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => onDuplicate?.(product)} className="gap-2.5 cursor-pointer py-2">
+                            <Copy className="h-4 w-4 text-slate-500" /> Duplicate
+                        </DropdownMenuItem>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuItem onClick={() => onDelete?.(product)} className="gap-2.5 cursor-pointer py-2 text-red-600 focus:text-red-600 focus:bg-red-50">
+                            <Trash2 className="h-4 w-4" /> Delete
+                        </DropdownMenuItem>
+                    </DropdownMenuContent>
+                </DropdownMenu>
+            </TableCell>
+        </TableRow>
+    );
+}
+
+function EmptySearchResults({ query, onClear }: { query: string; onClear: () => void }) {
+    return (
+        <TableRow>
+            <TableCell colSpan={6} className="h-48 text-center">
+                <div className="flex flex-col items-center gap-4">
+                    <div className="w-16 h-16 rounded-full bg-slate-100 flex items-center justify-center">
+                        <Search className="h-7 w-7 text-slate-300" />
+                    </div>
+                    <div>
+                        <p className="text-sm font-medium text-slate-700">No results found</p>
+                        <p className="text-sm text-slate-500 mt-1">No products match "{query}"</p>
+                    </div>
+                    <Button variant="outline" size="sm" onClick={onClear} className="gap-2 rounded-lg btn-tactile">
+                        <X className="h-4 w-4" /> Clear Search
+                    </Button>
+                </div>
+            </TableCell>
+        </TableRow>
+    );
+}
+
+// --- Main Page ---
+
+export default function ProductsPage() {
+    const t = useTranslations('Products');
+    const [products, setProducts] = useState<Product[]>([]);
+    const [loading, setLoading] = useState(true);
+    const [searchQuery, setSearchQuery] = useState("");
+    const [isSearchFocused, setIsSearchFocused] = useState(false);
+
+    const fetchProducts = () => {
+        setLoading(true);
+        fetch("http://localhost:8000/products/")
+            .then((res) => res.json())
+            .then((data) => {
+                setProducts(data);
+                setLoading(false);
+            })
+            .catch((err) => {
+                console.error("Failed to fetch products", err);
+                setLoading(false);
+            });
+    };
+
+    useEffect(() => {
+        fetchProducts();
+    }, []);
+
+    const filteredProducts = useMemo(() => {
+        const query = searchQuery.toLowerCase();
+        return products.filter(p => p.name.toLowerCase().includes(query) || p.sku?.toLowerCase().includes(query));
+    }, [products, searchQuery]);
+
+    return (
+        <div className="flex-1 min-h-screen" style={{ backgroundColor: '#F9FAFB', fontFamily: 'Inter, system-ui, sans-serif' }}>
+            <div className="max-w-7xl mx-auto px-6 py-8">
+
+                {/* Breadcrumb */}
+                <nav className="flex items-center gap-1.5 text-sm mb-2 animate-slide-up" aria-label="Breadcrumb">
+                    <span className="text-slate-400">Dashboard</span>
+                    <ChevronRight className="h-3.5 w-3.5 text-slate-300" aria-hidden="true" />
+                    <span className="text-slate-400">Inventory</span>
+                    <ChevronRight className="h-3.5 w-3.5 text-slate-300" aria-hidden="true" />
+                    <span className="text-slate-600 font-medium">Products</span>
+                </nav>
+
+                {/* Header */}
+                <header className="flex items-center justify-between mb-8 animate-slide-up" style={{ animationDelay: '50ms' }}>
+                    <h1 className="text-2xl font-bold tracking-tight text-slate-900">{t('title')}</h1>
+                    <ProductForm onProductCreated={fetchProducts} />
+                </header>
+
+                {/* Search & Filter Bar */}
+                <section className="flex items-center gap-3 mb-6 animate-slide-up" style={{ animationDelay: '100ms' }} aria-label="Search and Filter">
+                    <div className={`relative search-expandable ${isSearchFocused ? 'max-w-lg' : 'max-w-md'}`} style={{ flex: 1 }}>
+                        <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" aria-hidden="true" />
+                        <Input
+                            placeholder="Search products..."
+                            value={searchQuery}
+                            onChange={(e) => setSearchQuery(e.target.value)}
+                            onFocus={() => setIsSearchFocused(true)}
+                            onBlur={() => setIsSearchFocused(false)}
+                            aria-label="Search items"
+                            className="pl-10 pr-10 h-10 rounded-lg border-slate-200 bg-white focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all"
+                        />
+                        {searchQuery && (
+                            <button onClick={() => setSearchQuery("")} aria-label="Clear search" className="absolute right-3 top-1/2 -translate-y-1/2 p-1 rounded-full hover:bg-slate-100 transition-colors">
+                                <X className="h-3.5 w-3.5 text-slate-400" />
+                            </button>
+                        )}
+                    </div>
+                    <Button variant="outline" className="h-10 px-4 gap-2 rounded-lg border-slate-200 bg-white text-slate-600 hover:bg-slate-50 hover:text-slate-900 shadow-sm btn-tactile">
+                        <SlidersHorizontal className="h-4 w-4" aria-hidden="true" /> Filter
+                    </Button>
+                </section>
+
+                {/* Table Card */}
+                <article className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden animate-scale-in" style={{ animationDelay: '150ms' }}>
+                    <Table aria-label="Products list">
+                        <TableHeader>
+                            <TableRow className="bg-slate-50/80 border-b border-slate-200">
+                                <TableHead className="w-[60px] py-3.5 px-4 text-xs font-semibold text-slate-500 uppercase tracking-wider">Image</TableHead>
+                                <TableHead className="py-3.5 px-4 text-xs font-semibold text-slate-500 uppercase tracking-wider">Product</TableHead>
+                                <TableHead className="py-3.5 px-4 text-xs font-semibold text-slate-500 uppercase tracking-wider">Category</TableHead>
+                                <TableHead className="py-3.5 px-4 text-xs font-semibold text-slate-500 uppercase tracking-wider">Stock</TableHead>
+                                <TableHead className="py-3.5 px-4 text-xs font-semibold text-slate-500 uppercase tracking-wider text-right">Price</TableHead>
+                                <TableHead className="w-[50px] py-3.5 px-4"></TableHead>
+                            </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                            {loading ? (
+                                Array.from({ length: 5 }).map((_, i) => <SkeletonRow key={i} />)
+                            ) : searchQuery && filteredProducts.length === 0 ? (
+                                <EmptySearchResults query={searchQuery} onClear={() => setSearchQuery("")} />
+                            ) : filteredProducts.length === 0 ? (
+                                <TableRow>
+                                    <TableCell colSpan={6} className="h-48 text-center text-slate-500">
+                                        <div className="flex flex-col items-center gap-3">
+                                            <Package className="h-12 w-12 text-slate-300" aria-hidden="true" />
+                                            <span className="text-sm">{t('noProducts')}</span>
+                                        </div>
+                                    </TableCell>
+                                </TableRow>
+                            ) : (
+                                filteredProducts.map((p, i) => <ProductTableRow key={p._id} product={p} index={i} />)
+                            )}
+                        </TableBody>
+                    </Table>
+                </article>
+
+                {/* Footer Stats */}
+                {!loading && filteredProducts.length > 0 && (
+                    <footer className="flex items-center justify-between mt-4 text-sm text-slate-500 animate-slide-up" style={{ animationDelay: '300ms' }}>
+                        <span>Showing {filteredProducts.length} of {products.length} products</span>
+                    </footer>
+                )}
+            </div>
+        </div>
+    )
+}
