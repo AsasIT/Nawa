@@ -17,7 +17,23 @@ import { Textarea } from "@/components/ui/textarea"
 import { Switch } from "@/components/ui/switch"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Checkbox } from "@/components/ui/checkbox"
-import { Plus, Upload, Save, X } from "lucide-react"
+import { Plus, Upload, Save, X, Trash2 } from "lucide-react"
+import {
+    Table,
+    TableBody,
+    TableCell,
+    TableHead,
+    TableHeader,
+    TableRow,
+} from "@/components/ui/table"
+import { Separator } from "@/components/ui/separator"
+
+interface Variant {
+    size: string;
+    color: string;
+    stock: string; // Keep as string for input, parse to int on submit
+    sku: string;
+}
 
 interface ProductFormProps {
     onProductCreated: () => void;
@@ -33,6 +49,7 @@ export function ProductForm({ onProductCreated }: ProductFormProps) {
         price: "",
         cost_price: "",
         tax_rate: "",
+        // Main quantity is now derived from variants if present, or manually set for simple products
         quantity: "",
         unit: "",
         auto_track_inventory: true,
@@ -43,7 +60,7 @@ export function ProductForm({ onProductCreated }: ProductFormProps) {
         is_aliphia_shop: false,
 
         // Right Column
-        image: "",
+        image: "", // Simple URL for now
         item_site: "",
         item_code: "",
         item_type: "",
@@ -54,8 +71,21 @@ export function ProductForm({ onProductCreated }: ProductFormProps) {
         loyalty_points: ""
     })
 
+    const [variants, setVariants] = useState<Variant[]>([])
+    const [newVariant, setNewVariant] = useState<Variant>({ size: "", color: "", stock: "", sku: "" })
+
     const handleChange = (field: string, value: any) => {
         setFormData(prev => ({ ...prev, [field]: value }))
+    }
+
+    const handleAddVariant = () => {
+        if (!newVariant.size && !newVariant.color) return; // Prevent empty variants
+        setVariants([...variants, newVariant])
+        setNewVariant({ size: "", color: "", stock: "", sku: "" })
+    }
+
+    const handleRemoveVariant = (index: number) => {
+        setVariants(variants.filter((_, i) => i !== index))
     }
 
     const handleSubmit = async (e: React.FormEvent) => {
@@ -63,13 +93,24 @@ export function ProductForm({ onProductCreated }: ProductFormProps) {
         setLoading(true)
 
         try {
+            // Calculate total stock from variants if they exist
+            let totalStock = parseInt(formData.quantity) || 0;
+            if (variants.length > 0) {
+                totalStock = variants.reduce((sum, v) => sum + (parseInt(v.stock) || 0), 0);
+            }
+
             const payload = {
                 ...formData,
                 price: parseFloat(formData.price) || 0,
                 cost_price: parseFloat(formData.cost_price) || 0,
-                stock_quantity: parseInt(formData.quantity) || 0,
+                stock_quantity: totalStock,
                 min_quantity: parseInt(formData.min_quantity) || 0,
                 loyalty_points: parseInt(formData.loyalty_points) || 0,
+                variants: variants.map(v => ({
+                    ...v,
+                    stock: parseInt(v.stock) || 0
+                })),
+                images: formData.image ? [formData.image] : []
             }
 
             const res = await fetch("http://localhost:8000/products/", {
@@ -82,9 +123,11 @@ export function ProductForm({ onProductCreated }: ProductFormProps) {
 
             if (res.ok) {
                 setOpen(false)
+                // Reset form
                 setFormData({
                     name: "", is_service: false, supplier: "", price: "", cost_price: "", tax_rate: "", quantity: "", unit: "", auto_track_inventory: true, min_quantity: "", category: "", account: "", description: "", is_aliphia_shop: false, image: "", item_site: "", item_code: "", item_type: "", supplier_ref: "", internal_ref: "", barcode: "", barcode_format: "", loyalty_points: ""
                 })
+                setVariants([]);
                 onProductCreated()
             } else {
                 console.error("Failed to create product")
@@ -103,218 +146,244 @@ export function ProductForm({ onProductCreated }: ProductFormProps) {
                     <Plus className="mr-2 h-4 w-4" /> Add Product
                 </Button>
             </DialogTrigger>
-            <DialogContent className="max-w-7xl max-h-[90vh] overflow-y-auto">
+            <DialogContent className="max-w-6xl max-h-[90vh] overflow-y-auto w-full">
                 <DialogHeader className="flex flex-row items-center justify-between border-b pb-4">
                     <div>
-                        <DialogTitle>Product Form</DialogTitle>
-                        <DialogDescription>Enter a Product or Service details.</DialogDescription>
+                        <DialogTitle className="text-xl">Create New Product</DialogTitle>
+                        <DialogDescription>Fill in the details below. Required fields are marked with *</DialogDescription>
                     </div>
                 </DialogHeader>
 
-                <form onSubmit={handleSubmit} className="space-y-6 pt-4">
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                        {/* Left Column */}
-                        <div className="space-y-4">
-                            <div className="grid grid-cols-4 items-center gap-4">
-                                <Label htmlFor="name" className="text-right">Product Name</Label>
-                                <Input id="name" value={formData.name} onChange={e => handleChange("name", e.target.value)} className="col-span-3" required />
-                            </div>
+                <form onSubmit={handleSubmit} className="space-y-8 pt-6 px-2">
+                    <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                        {/* LEFT COLUMN: Main Info */}
+                        <div className="lg:col-span-2 space-y-8">
 
-                            <div className="grid grid-cols-4 items-center gap-4">
-                                <Label className="text-right">Is a Service:</Label>
-                                <div className="col-span-3 flex items-center space-x-2">
-                                    <Switch checked={formData.is_service} onCheckedChange={c => handleChange("is_service", c)} />
-                                    <span className="text-sm text-muted-foreground">{formData.is_service ? "Yes" : "No"}</span>
+                            {/* SECTION: Basic Info */}
+                            <div className="space-y-4">
+                                <h3 className="text-lg font-semibold tracking-tight">Basic Information</h3>
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    <div className="space-y-2 col-span-2">
+                                        <Label htmlFor="name">Product Name *</Label>
+                                        <Input id="name" value={formData.name} onChange={e => handleChange("name", e.target.value)} required placeholder="e.g. Premium Cotton T-Shirt" />
+                                    </div>
+                                    <div className="space-y-2">
+                                        <Label>Category</Label>
+                                        <Select value={formData.category} onValueChange={v => handleChange("category", v)}>
+                                            <SelectTrigger><SelectValue placeholder="Select Category" /></SelectTrigger>
+                                            <SelectContent>
+                                                <SelectItem value="clothing">Clothing</SelectItem>
+                                                <SelectItem value="electronics">Electronics</SelectItem>
+                                                <SelectItem value="accessories">Accessories</SelectItem>
+                                            </SelectContent>
+                                        </Select>
+                                    </div>
+                                    <div className="space-y-2">
+                                        <Label>Supplier</Label>
+                                        <Select value={formData.supplier} onValueChange={v => handleChange("supplier", v)}>
+                                            <SelectTrigger><SelectValue placeholder="Select Supplier" /></SelectTrigger>
+                                            <SelectContent>
+                                                <SelectItem value="supplier1">Acme Corp</SelectItem>
+                                                <SelectItem value="supplier2">Global Supplies</SelectItem>
+                                            </SelectContent>
+                                        </Select>
+                                    </div>
+                                    <div className="flex items-center space-x-2 pt-8">
+                                        <Switch checked={formData.is_service} onCheckedChange={c => handleChange("is_service", c)} />
+                                        <Label>This is a Service (No Stock)</Label>
+                                    </div>
                                 </div>
                             </div>
 
-                            <div className="grid grid-cols-4 items-center gap-4">
-                                <Label className="text-right">Supplier:</Label>
-                                <div className="col-span-3">
-                                    <Select value={formData.supplier} onValueChange={v => handleChange("supplier", v)}>
-                                        <SelectTrigger><SelectValue placeholder="Select Supplier" /></SelectTrigger>
-                                        <SelectContent>
-                                            <SelectItem value="supplier1">Acme Corp</SelectItem>
-                                            <SelectItem value="supplier2">Global Supplies</SelectItem>
-                                        </SelectContent>
-                                    </Select>
+                            <Separator />
+
+                            {/* SECTION: Pricing */}
+                            <div className="space-y-4">
+                                <h3 className="text-lg font-semibold tracking-tight">Pricing</h3>
+                                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                    <div className="space-y-2">
+                                        <Label>Sale Price (SAR) *</Label>
+                                        <Input type="number" value={formData.price} onChange={e => handleChange("price", e.target.value)} required placeholder="0.00" />
+                                    </div>
+                                    <div className="space-y-2">
+                                        <Label>Cost Price (SAR)</Label>
+                                        <Input type="number" value={formData.cost_price} onChange={e => handleChange("cost_price", e.target.value)} placeholder="0.00" />
+                                    </div>
+                                    <div className="space-y-2">
+                                        <Label>Tax Rate</Label>
+                                        <Select value={formData.tax_rate} onValueChange={v => handleChange("tax_rate", v)}>
+                                            <SelectTrigger><SelectValue placeholder="None" /></SelectTrigger>
+                                            <SelectContent>
+                                                <SelectItem value="none">None</SelectItem>
+                                                <SelectItem value="vat15">VAT 15%</SelectItem>
+                                            </SelectContent>
+                                        </Select>
+                                    </div>
                                 </div>
                             </div>
 
-                            <div className="grid grid-cols-4 items-center gap-4">
-                                <Label className="text-right">Cost Price:</Label>
-                                <div className="col-span-3 flex items-center space-x-2">
-                                    <Input type="number" value={formData.cost_price} onChange={e => handleChange("cost_price", e.target.value)} />
-                                    <span className="bg-muted px-3 py-2 rounded-md text-sm border">IQD</span>
+                            <Separator />
+
+                            {/* SECTION: Inventory & Variants */}
+                            <div className="space-y-4">
+                                <h3 className="text-lg font-semibold tracking-tight">Inventory & Variants</h3>
+
+                                <div className="p-4 border rounded-lg bg-slate-50 space-y-4">
+                                    <div className="font-medium text-sm text-slate-500 mb-2">ADD VARIANTS (OPTIONAL)</div>
+
+                                    {/* Input Row for New Variant */}
+                                    {/* Input Row for New Variant - VERTICAL LAYOUT */}
+                                    <div className="grid grid-cols-2 gap-4 items-end bg-white p-3 border rounded-md">
+                                        <div className="space-y-1">
+                                            <Label className="text-xs font-medium">Size</Label>
+                                            <Input placeholder="e.g. Medium" value={newVariant.size} onChange={e => setNewVariant({ ...newVariant, size: e.target.value })} />
+                                        </div>
+                                        <div className="space-y-1">
+                                            <Label className="text-xs font-medium">Color</Label>
+                                            <Input placeholder="e.g. Red" value={newVariant.color} onChange={e => setNewVariant({ ...newVariant, color: e.target.value })} />
+                                        </div>
+                                        <div className="space-y-1">
+                                            <Label className="text-xs font-medium">Stock Quantity</Label>
+                                            <Input type="number" placeholder="0" value={newVariant.stock} onChange={e => setNewVariant({ ...newVariant, stock: e.target.value })} />
+                                        </div>
+                                        <div className="space-y-1">
+                                            <Label className="text-xs font-medium">SKU (Optional)</Label>
+                                            <Input placeholder="Product Code" value={newVariant.sku} onChange={e => setNewVariant({ ...newVariant, sku: e.target.value })} />
+                                        </div>
+                                        <div className="col-span-2 pt-2">
+                                            <Button type="button" onClick={handleAddVariant} className="w-full bg-slate-900 border-2 border-slate-900 hover:bg-white hover:text-slate-900 transition-colors">
+                                                <Plus className="mr-2 h-4 w-4" /> Add Variant to List
+                                            </Button>
+                                        </div>
+                                    </div>
+
+                                    {/* Variants List Table */}
+                                    {variants.length > 0 && (
+                                        <div className="rounded-md border bg-white mt-4">
+                                            <Table>
+                                                <TableHeader>
+                                                    <TableRow>
+                                                        <TableHead>Size</TableHead>
+                                                        <TableHead>Color</TableHead>
+                                                        <TableHead>Stock</TableHead>
+                                                        <TableHead>SKU</TableHead>
+                                                        <TableHead className="w-[50px]"></TableHead>
+                                                    </TableRow>
+                                                </TableHeader>
+                                                <TableBody>
+                                                    {variants.map((v, idx) => (
+                                                        <TableRow key={idx}>
+                                                            <TableCell>{v.size}</TableCell>
+                                                            <TableCell>{v.color}</TableCell>
+                                                            <TableCell>{v.stock}</TableCell>
+                                                            <TableCell>{v.sku}</TableCell>
+                                                            <TableCell>
+                                                                <Button type="button" variant="ghost" size="sm" onClick={() => handleRemoveVariant(idx)} className="text-red-500 hover:text-red-700 hover:bg-red-50">
+                                                                    <Trash2 className="h-4 w-4" />
+                                                                </Button>
+                                                            </TableCell>
+                                                        </TableRow>
+                                                    ))}
+                                                </TableBody>
+                                            </Table>
+                                        </div>
+                                    )}
+                                </div>
+
+                                {/* General Inventory Fallback */}
+                                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-4">
+                                    <div className="space-y-2">
+                                        <Label>Total Quantity</Label>
+                                        <Input
+                                            type="number"
+                                            value={variants.length > 0 ? variants.reduce((acc, v) => acc + (parseInt(v.stock) || 0), 0) : formData.quantity}
+                                            onChange={e => handleChange("quantity", e.target.value)}
+                                            placeholder="0"
+                                            readOnly={variants.length > 0}
+                                            className={variants.length > 0 ? "bg-slate-100" : ""}
+                                        />
+                                        {variants.length > 0 && <p className="text-[10px] text-muted-foreground">Calculated from variants</p>}
+                                    </div>
+                                    <div className="space-y-2">
+                                        <Label>Min Quantity</Label>
+                                        <Input type="number" value={formData.min_quantity} onChange={e => handleChange("min_quantity", e.target.value)} />
+                                    </div>
+                                    <div className="flex items-center space-x-2 pt-8">
+                                        <Checkbox checked={formData.auto_track_inventory} onCheckedChange={c => handleChange("auto_track_inventory", c === true)} />
+                                        <Label>Auto-Track Stock</Label>
+                                    </div>
                                 </div>
                             </div>
 
-                            <div className="grid grid-cols-4 items-center gap-4">
-                                <Label className="text-right">Sale's Price:</Label>
-                                <div className="col-span-3 flex items-center space-x-2">
-                                    <Input type="number" value={formData.price} onChange={e => handleChange("price", e.target.value)} required />
-                                    <span className="bg-muted px-3 py-2 rounded-md text-sm border">IQD</span>
-                                </div>
-                            </div>
+                            <Separator />
 
-                            <div className="grid grid-cols-4 items-center gap-4">
-                                <Label className="text-right">Tax Rate:</Label>
-                                <div className="col-span-3">
-                                    <Select value={formData.tax_rate} onValueChange={v => handleChange("tax_rate", v)}>
-                                        <SelectTrigger><SelectValue placeholder="None" /></SelectTrigger>
-                                        <SelectContent>
-                                            <SelectItem value="none">None</SelectItem>
-                                            <SelectItem value="vat15">VAT 15%</SelectItem>
-                                        </SelectContent>
-                                    </Select>
-                                </div>
-                            </div>
-
-                            <div className="grid grid-cols-4 items-center gap-4">
-                                <Label className="text-right">Quantity:</Label>
-                                <div className="col-span-3 flex space-x-2">
-                                    <Input type="number" className="w-24" value={formData.quantity} onChange={e => handleChange("quantity", e.target.value)} placeholder="0" />
-                                    <Label className="flex items-center">Unit:</Label>
-                                    <Input className="w-24" value={formData.unit} onChange={e => handleChange("unit", e.target.value)} />
-                                </div>
-                            </div>
-
-                            <div className="grid grid-cols-4 items-center gap-4">
-                                <div className="col-start-2 col-span-3 flex items-center space-x-2">
-                                    <Checkbox checked={formData.auto_track_inventory} onCheckedChange={c => handleChange("auto_track_inventory", c === true)} />
-                                    <Label>Auto Track Inventory Quantity</Label>
-                                </div>
-                            </div>
-
-                            <div className="grid grid-cols-4 items-center gap-4">
-                                <Label className="text-right">Min Quantity:</Label>
-                                <Input type="number" value={formData.min_quantity} onChange={e => handleChange("min_quantity", e.target.value)} className="col-span-3" />
-                            </div>
-
-                            <div className="grid grid-cols-4 items-center gap-4">
-                                <Label className="text-right">Category:</Label>
-                                <div className="col-span-3">
-                                    <Select value={formData.category} onValueChange={v => handleChange("category", v)}>
-                                        <SelectTrigger><SelectValue placeholder="Select Category" /></SelectTrigger>
-                                        <SelectContent>
-                                            <SelectItem value="clothing">Clothing</SelectItem>
-                                            <SelectItem value="electronics">Electronics</SelectItem>
-                                        </SelectContent>
-                                    </Select>
-                                </div>
-                            </div>
-
-                            <div className="grid grid-cols-4 items-center gap-4">
-                                <Label className="text-right">Account:</Label>
-                                <div className="col-span-3">
-                                    <Select value={formData.account} onValueChange={v => handleChange("account", v)}>
-                                        <SelectTrigger><SelectValue placeholder="None" /></SelectTrigger>
-                                        <SelectContent>
-                                            <SelectItem value="sales">Sales Account</SelectItem>
-                                        </SelectContent>
-                                    </Select>
-                                </div>
-                            </div>
-
-                            <div className="grid grid-cols-4 items-start gap-4">
-                                <Label className="text-right mt-2">Description:</Label>
-                                <Textarea value={formData.description} onChange={e => handleChange("description", e.target.value)} className="col-span-3 min-h-[80px]" placeholder="Enter the description" />
-                            </div>
-
-                            <div className="grid grid-cols-4 items-center gap-4 pt-4 border-t">
-                                <Label className="text-right font-medium">Online Shop Sync:</Label>
-                                <div className="col-span-3 flex items-center space-x-2">
-                                    <Switch checked={formData.is_aliphia_shop} onCheckedChange={c => handleChange("is_aliphia_shop", c)} />
-                                    <span className="text-sm text-muted-foreground">{formData.is_aliphia_shop ? "Active" : "Inactive"}</span>
-                                </div>
+                            {/* SECTION: Description */}
+                            <div className="space-y-2">
+                                <Label>Description</Label>
+                                <Textarea value={formData.description} onChange={e => handleChange("description", e.target.value)} className="min-h-[100px]" placeholder="Enter full product description..." />
                             </div>
                         </div>
 
-                        {/* Right Column */}
-                        <div className="space-y-4">
-                            <div className="border rounded-md p-4 mb-4">
-                                <Label className="block mb-2 font-medium">Product Image</Label>
-                                <Button type="button" variant="outline" className="w-full h-24 flex flex-col items-center justify-center border-dashed">
-                                    <Upload className="h-6 w-6 mb-2 text-muted-foreground" />
-                                    Upload Files
-                                </Button>
-                                <p className="text-xs text-muted-foreground mt-2">
-                                    Max size image allowed is 7MB. Image formats supported: GIF, PNG, JPEG, BMP, PDF.
-                                </p>
-                            </div>
-
-                            <div className="grid grid-cols-3 items-center gap-4">
-                                <Label className="text-right">Item Site:</Label>
-                                <div className="col-span-2">
-                                    <Select value={formData.item_site} onValueChange={v => handleChange("item_site", v)}>
-                                        <SelectTrigger><SelectValue placeholder="Optional" /></SelectTrigger>
-                                        <SelectContent>
-                                            <SelectItem value="site1">Main Warehouse</SelectItem>
-                                        </SelectContent>
-                                    </Select>
+                        {/* RIGHT COLUMN: Media & Meta */}
+                        <div className="space-y-8">
+                            {/* SECTION: Media */}
+                            <div className="space-y-4">
+                                <h3 className="text-lg font-semibold tracking-tight">Media</h3>
+                                <div className="border-2 border-dashed rounded-lg p-6 flex flex-col items-center justify-center text-center hover:bg-slate-50 transition-colors">
+                                    <Label className="block mb-4 font-medium w-full text-left">Image URL</Label>
+                                    <Input
+                                        placeholder="https://..."
+                                        value={formData.image}
+                                        onChange={e => handleChange("image", e.target.value)}
+                                        className="mb-4"
+                                    />
+                                    {formData.image ? (
+                                        <div className="relative w-full aspect-square bg-slate-100 rounded-md overflow-hidden border">
+                                            <img src={formData.image} alt="Preview" className="w-full h-full object-cover" />
+                                        </div>
+                                    ) : (
+                                        <div className="w-full aspect-square bg-slate-50 rounded-md border flex items-center justify-center text-slate-300">
+                                            <Upload className="h-12 w-12" />
+                                        </div>
+                                    )}
                                 </div>
                             </div>
 
-                            <div className="grid grid-cols-3 items-center gap-4">
-                                <Label className="text-right">Item Code:</Label>
-                                <Input value={formData.item_code} onChange={e => handleChange("item_code", e.target.value)} className="col-span-2" />
-                            </div>
+                            <Separator />
 
-                            <div className="grid grid-cols-3 items-center gap-4">
-                                <Label className="text-right">Item Type:</Label>
-                                <div className="col-span-2">
-                                    <Select value={formData.item_type} onValueChange={v => handleChange("item_type", v)}>
-                                        <SelectTrigger><SelectValue placeholder="" /></SelectTrigger>
-                                        <SelectContent>
-                                            <SelectItem value="inventory">Inventory</SelectItem>
-                                            <SelectItem value="non_inventory">Non-Inventory</SelectItem>
-                                        </SelectContent>
-                                    </Select>
+                            {/* SECTION: Codes */}
+                            <div className="space-y-4">
+                                <h3 className="text-lg font-semibold tracking-tight">Identification</h3>
+                                <div className="space-y-4">
+                                    <div className="space-y-2">
+                                        <Label>Barcode</Label>
+                                        <Input value={formData.barcode} onChange={e => handleChange("barcode", e.target.value)} placeholder="Scan barcode..." />
+                                    </div>
+                                    <div className="space-y-2">
+                                        <Label>Item Code / SKU</Label>
+                                        <Input value={formData.item_code} onChange={e => handleChange("item_code", e.target.value)} />
+                                    </div>
+                                    <div className="space-y-2">
+                                        <Label>Item Type</Label>
+                                        <Select value={formData.item_type} onValueChange={v => handleChange("item_type", v)}>
+                                            <SelectTrigger><SelectValue placeholder="Select Type" /></SelectTrigger>
+                                            <SelectContent>
+                                                <SelectItem value="inventory">Inventory</SelectItem>
+                                                <SelectItem value="non_inventory">Non-Inventory</SelectItem>
+                                            </SelectContent>
+                                        </Select>
+                                    </div>
                                 </div>
-                            </div>
-
-                            <div className="h-4"></div> {/* Spacer */}
-
-                            <div className="grid grid-cols-3 items-center gap-4">
-                                <Label className="text-right text-sm text-muted-foreground">Supplier Ref:</Label>
-                                <Input value={formData.supplier_ref} onChange={e => handleChange("supplier_ref", e.target.value)} className="col-span-2" placeholder="Optional" />
-                            </div>
-                            <div className="grid grid-cols-3 items-center gap-4">
-                                <Label className="text-right text-sm text-muted-foreground">Internal Ref:</Label>
-                                <Input value={formData.internal_ref} onChange={e => handleChange("internal_ref", e.target.value)} className="col-span-2" placeholder="Optional" />
-                            </div>
-
-                            <div className="grid grid-cols-3 items-center gap-4">
-                                <Label className="text-right">Barcode:</Label>
-                                <Input value={formData.barcode} onChange={e => handleChange("barcode", e.target.value)} className="col-span-2" placeholder="Optional" />
-                            </div>
-
-                            <div className="grid grid-cols-3 items-center gap-4">
-                                <Label className="text-right">Barcode Format:</Label>
-                                <div className="col-span-2">
-                                    <Select value={formData.barcode_format} onValueChange={v => handleChange("barcode_format", v)}>
-                                        <SelectTrigger><SelectValue placeholder="Optional" /></SelectTrigger>
-                                        <SelectContent>
-                                            <SelectItem value="code128">Code 128</SelectItem>
-                                            <SelectItem value="ean13">EAN-13</SelectItem>
-                                        </SelectContent>
-                                    </Select>
-                                </div>
-                            </div>
-
-                            <div className="grid grid-cols-3 items-center gap-4">
-                                <Label className="text-right">Loyalty Points:</Label>
-                                <Input type="number" value={formData.loyalty_points} onChange={e => handleChange("loyalty_points", e.target.value)} className="col-span-2" placeholder="Optional" />
                             </div>
                         </div>
                     </div>
 
-                    <DialogFooter className="sticky bottom-0 bg-background pt-4 border-t mt-8">
+                    <DialogFooter className="sticky bottom-0 bg-white/80 backdrop-blur-sm pt-4 border-t mt-8 pb-2">
                         <Button type="button" variant="outline" onClick={() => setOpen(false)}>
-                            <X className="mr-2 h-4 w-4" /> Cancel
+                            Cancel
                         </Button>
-                        <Button type="submit" disabled={loading} className="bg-slate-900 text-white hover:bg-slate-800">
-                            <Save className="mr-2 h-4 w-4" /> {loading ? "Saving..." : "Save"}
+                        <Button type="submit" disabled={loading} className="min-w-[120px]">
+                            {loading ? "Saving..." : "Save Product"}
                         </Button>
                     </DialogFooter>
                 </form>

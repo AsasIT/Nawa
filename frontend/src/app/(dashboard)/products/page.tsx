@@ -10,12 +10,17 @@ import {
     TableRow,
 } from "@/components/ui/table"
 import { useEffect, useState } from "react"
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+import { Badge } from "@/components/ui/badge"
 
 interface Product {
     _id: string;
     name: string;
     price: number;
     description?: string;
+    images?: string[];
+    stock_quantity: number;
+    category?: string;
 }
 
 import { ProductForm } from "@/components/products/product-form"
@@ -53,30 +58,59 @@ export default function ProductsPage() {
                 <Table>
                     <TableHeader>
                         <TableRow>
+                            <TableHead className="w-[80px]">Image</TableHead>
                             <TableHead>Name</TableHead>
-                            <TableHead>Description</TableHead>
+                            <TableHead>Category</TableHead>
+                            <TableHead>Stock</TableHead>
                             <TableHead className="text-right">Price</TableHead>
                         </TableRow>
                     </TableHeader>
                     <TableBody>
                         {loading ? (
                             <TableRow>
-                                <TableCell colSpan={3} className="h-24 text-center">
+                                <TableCell colSpan={5} className="h-24 text-center">
                                     Loading...
                                 </TableCell>
                             </TableRow>
                         ) : products.length === 0 ? (
                             <TableRow>
-                                <TableCell colSpan={3} className="h-24 text-center">
+                                <TableCell colSpan={5} className="h-24 text-center">
                                     No products found.
                                 </TableCell>
                             </TableRow>
                         ) : (
                             products.map((product) => (
                                 <TableRow key={product._id}>
-                                    <TableCell className="font-medium">{product.name}</TableCell>
-                                    <TableCell>{product.description}</TableCell>
-                                    <TableCell className="text-right">${product.price}</TableCell>
+                                    <TableCell>
+                                        <Avatar className="h-9 w-9 rounded-sm">
+                                            <AvatarImage src={product.images?.[0]} alt={product.name} />
+                                            <AvatarFallback className="rounded-sm">
+                                                {product.name.substring(0, 2).toUpperCase()}
+                                            </AvatarFallback>
+                                        </Avatar>
+                                    </TableCell>
+                                    <TableCell className="font-medium">
+                                        <div className="flex flex-col">
+                                            <span>{product.name}</span>
+                                            <span className="text-xs text-muted-foreground truncate max-w-[200px]">{product.description}</span>
+                                        </div>
+                                    </TableCell>
+                                    <TableCell>
+                                        <Badge variant="outline" className="capitalize">
+                                            {product.category || "Uncategorized"}
+                                        </Badge>
+                                    </TableCell>
+                                    <TableCell>
+                                        <div className="flex items-center gap-2">
+                                            {product.stock_quantity}
+                                            {product.stock_quantity <= 5 && (
+                                                <Badge variant="destructive" className="h-5 px-1.5 text-[10px]">Low</Badge>
+                                            )}
+                                        </div>
+                                    </TableCell>
+                                    <TableCell className="text-right font-medium">
+                                        {product.price.toLocaleString()} SAR
+                                    </TableCell>
                                 </TableRow>
                             ))
                         )}

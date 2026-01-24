@@ -38,6 +38,75 @@ async def update_order_status(order_id: str = Path(...), update: OrderStatusUpda
     if update.status not in valid_statuses:
         raise HTTPException(status_code=400, detail="Invalid status")
 
+    # Fetch original order to check current status
+    order = await db.get_db().orders.find_one({"_id": ObjectId(order_id)})
+    if not order:
+        raise HTTPException(status_code=404, detail="Order not found")
+    
+    current_status = order.get("status")
+
+    # LOGIC: If moving to 'approved' from a non-approved state, deduct stock
+    if update.status == "approved" and current_status != "approved":
+        items = order.get("items", [])
+        
+        # 1. Validate Stock First (Atomic-ish check)
+        # Note: In a high-concurrency real app, usage of transactions (MongoDB 4.0+) is critical.
+        # Here we do a simpler check-then-act for simplicity unless required otherwise.
+        
+        from app.models.product import Product # Delayed import to avoid circular dep if any
+        
+        for item in items:
+            product_id = item.get("product_id")
+            variant_sku = item.get("variant_sku")
+            quantity = item.get("quantity", 0)
+            
+            if not product_id:
+                continue
+
+            product = await Product.get(product_id)
+            if not product:
+                raise HTTPException(status_code=400, detail=f"Product {product_id} not found")
+
+            # Check Global Stock if no variant or simple product logic desired
+            # But usually we check Variant stock first if SKU exists
+            
+            if variant_sku:
+                # Find variant
+                variant = next((v for v in product.variants if v.sku == variant_sku), None)
+                if not variant:
+                    raise HTTPException(status_code=400, detail=f"Variant {variant_sku} not found for product {product.name}")
+                
+                if variant.stock < quantity:
+                     raise HTTPException(status_code=400, detail=f"Insufficient stock for {product.name} ({variant_sku}). Available: {variant.stock}")
+            else:
+                # Simple Product Check
+                if product.stock_quantity < quantity:
+                    raise HTTPException(status_code=400, detail=f"Insufficient stock for {product.name}. Available: {product.stock_quantity}")
+
+        # 2. Deduct Stock
+        for item in items:
+            product_id = item.get("product_id")
+            variant_sku = item.get("variant_sku")
+            quantity = item.get("quantity", 0)
+            
+            if not product_id: continue
+
+            product = await Product.get(product_id)
+            if not product: continue # Should be caught above
+            
+            if variant_sku:
+                # Deduct from Variant AND Total
+                for v in product.variants:
+                    if v.sku == variant_sku:
+                        v.stock -= quantity
+                        break
+                product.stock_quantity -= quantity
+            else:
+                # Deduct from Total
+                product.stock_quantity -= quantity
+            
+            await product.save()
+
     update_data = {"status": update.status}
     if update.reason:
         update_data["note"] = update.reason
@@ -46,9 +115,6 @@ async def update_order_status(order_id: str = Path(...), update: OrderStatusUpda
         {"_id": ObjectId(order_id)},
         {"$set": update_data}
     )
-
-    if result.matched_count == 0:
-        raise HTTPException(status_code=404, detail="Order not found")
 
     updated_order = await db.get_db().orders.find_one({"_id": ObjectId(order_id)})
     return Order(**updated_order)
