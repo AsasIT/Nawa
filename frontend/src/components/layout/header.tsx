@@ -7,7 +7,7 @@ import { LanguageSwitcher } from "./language-switcher"
 
 export function Navbar() {
     return (
-        <div className="flex items-center p-4">
+        <div className="sticky top-0 z-40 flex items-center p-4 header-glass">
             <MobileSidebar />
             <div className="flex w-full justify-end items-center gap-2">
                 <LanguageSwitcher />

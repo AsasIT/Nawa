@@ -1,7 +1,7 @@
 "use client"
 
 import { motion, AnimatePresence } from "framer-motion"
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { Button } from "@/components/ui/button"
 import {
     Dialog,
@@ -31,7 +31,8 @@ import { Separator } from "@/components/ui/separator"
 import { useTranslations } from "next-intl"
 import { cn } from "@/lib/utils"
 import { Variant } from "@/types"
-import { PRODUCT_CATEGORIES, SUPPLIERS, WAREHOUSES, CURRENCIES } from "@/constants/inventory"
+import { CURRENCIES } from "@/constants/inventory"
+import { CategoryTreeSelect } from "@/components/products/category-tree-select"
 
 interface ProductFormProps {
     onProductCreated: () => void;
@@ -44,6 +45,11 @@ export function ProductForm({ onProductCreated }: ProductFormProps) {
     const [loading, setLoading] = useState(false)
     const [hasVariants, setHasVariants] = useState(false)
     const [isBilingual, setIsBilingual] = useState(false)
+
+    // Dynamic data from API
+    const [suppliers, setSuppliers] = useState<{ value: string; label: string }[]>([])
+    const [warehouses, setWarehouses] = useState<{ value: string; label: string }[]>([])
+
     const [formData, setFormData] = useState({
         name: "",
         name_ar: "",
@@ -80,6 +86,27 @@ export function ProductForm({ onProductCreated }: ProductFormProps) {
     const [variants, setVariants] = useState<Variant[]>([])
     const [newVariant, setNewVariant] = useState<Variant>({ size: "", color: "", stock: "", sku: "", barcode: "", images: ["", "", ""] })
     const [showVariantImages, setShowVariantImages] = useState(false)
+
+    // Fetch categories, suppliers, warehouses when dialog opens
+    useEffect(() => {
+        if (open) {
+            // Fetch suppliers
+            fetch("http://localhost:8000/suppliers/")
+                .then(res => res.json())
+                .then(data => {
+                    setSuppliers(data.map((s: any) => ({ value: s._id, label: s.name })))
+                })
+                .catch(console.error)
+
+            // Fetch warehouses
+            fetch("http://localhost:8000/warehouses/")
+                .then(res => res.json())
+                .then(data => {
+                    setWarehouses(data.map((w: any) => ({ value: w._id, label: w.name })))
+                })
+                .catch(console.error)
+        }
+    }, [open])
 
     const checkAvailability = async (type: 'sku' | 'barcode', value: string) => {
         try {
@@ -302,16 +329,12 @@ export function ProductForm({ onProductCreated }: ProductFormProps) {
                                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                         <div className="space-y-2">
                                             <Label htmlFor="category-select" className="text-sm font-medium text-slate-700">{t('fields.category')}</Label>
-                                            <Select value={formData.category} onValueChange={v => handleChange("category", v)}>
-                                                <SelectTrigger id="category-select" aria-label="Select Category" className="rounded-xl input-premium border-slate-200">
-                                                    <SelectValue placeholder={t('placeholders.selectCategory')} />
-                                                </SelectTrigger>
-                                                <SelectContent>
-                                                    {PRODUCT_CATEGORIES.map(cat => (
-                                                        <SelectItem key={cat.value} value={cat.value}>{cat.label}</SelectItem>
-                                                    ))}
-                                                </SelectContent>
-                                            </Select>
+                                            <CategoryTreeSelect
+                                                value={formData.category}
+                                                onValueChange={v => handleChange("category", v)}
+                                                placeholder={t('placeholders.selectCategory')}
+                                                className="h-11"
+                                            />
                                         </div>
                                         <div className="space-y-2">
                                             <Label htmlFor="supplier-select" className="text-sm font-medium text-slate-700">{t('fields.supplier')}</Label>
@@ -320,7 +343,7 @@ export function ProductForm({ onProductCreated }: ProductFormProps) {
                                                     <SelectValue placeholder={t('placeholders.selectSupplier')} />
                                                 </SelectTrigger>
                                                 <SelectContent>
-                                                    {SUPPLIERS.map(sup => (
+                                                    {suppliers.map(sup => (
                                                         <SelectItem key={sup.value} value={sup.value}>{sup.label}</SelectItem>
                                                     ))}
                                                 </SelectContent>
@@ -463,7 +486,7 @@ export function ProductForm({ onProductCreated }: ProductFormProps) {
                                                                 <Select value={newVariant.warehouse || ""} onValueChange={v => setNewVariant({ ...newVariant, warehouse: v })}>
                                                                     <SelectTrigger id="variant-warehouse" aria-label="Select Variant Warehouse" className="h-9 rounded-lg border-slate-200 bg-white"><SelectValue placeholder="Select..." /></SelectTrigger>
                                                                     <SelectContent className="z-[200]">
-                                                                        {WAREHOUSES.map(w => (
+                                                                        {warehouses.map(w => (
                                                                             <SelectItem key={w.value} value={w.value}>{w.label}</SelectItem>
                                                                         ))}
                                                                     </SelectContent>
@@ -732,7 +755,7 @@ export function ProductForm({ onProductCreated }: ProductFormProps) {
                                                                 <SelectValue placeholder="Select warehouse..." />
                                                             </SelectTrigger>
                                                             <SelectContent className="z-[200]">
-                                                                {WAREHOUSES.map(w => (
+                                                                {warehouses.map(w => (
                                                                     <SelectItem key={w.value} value={w.value}>{w.label}</SelectItem>
                                                                 ))}
                                                             </SelectContent>
