@@ -83,6 +83,7 @@
         "salePrice": "Sale Price *",
         "costPrice": "Cost Price",
         "taxRate": "Tax Rate",
+        "quantity": "Quantity",
         "totalQuantity": "Total Quantity",
         "minQuantity": "Min Quantity",
         "autoTrack": "Auto-Track Stock",

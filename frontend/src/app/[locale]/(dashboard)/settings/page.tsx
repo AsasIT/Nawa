@@ -1,7 +1,7 @@
 "use client"
 
 import Link from "next/link"
-import { MessageSquare, User, Shield, CreditCard } from "lucide-react"
+import { MessageSquare, User, Shield, CreditCard, Building2 } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { useTranslations } from "next-intl"
 
@@ -9,6 +9,14 @@ export default function SettingsPage() {
     const t = useTranslations('Settings');
 
     const items = [
+        {
+            title: "Company",
+            description: "Configure your business details and SKU prefix",
+            icon: Building2,
+            href: "/settings/company",
+            color: "text-indigo-500",
+            bgColor: "bg-indigo-100 dark:bg-indigo-900/20",
+        },
         {
             title: t('items.channels.title'),
             description: t('items.channels.description'),

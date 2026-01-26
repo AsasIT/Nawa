@@ -30,21 +30,38 @@ import {
 import { Separator } from "@/components/ui/separator"
 import { useTranslations } from "next-intl"
 import { cn } from "@/lib/utils"
-import { Variant } from "@/types"
+import { Variant, VisibilityStatus } from "@/types"
 import { CURRENCIES } from "@/constants/inventory"
 import { CategoryTreeSelect } from "@/components/products/category-tree-select"
+import { generateNawaSKU, getCategoryCode } from "@/lib/sku-engine"
+import { SkuDisplay } from "@/components/products/sku-display"
+import { MiniLabel } from "@/components/products/sticker-preview"
 
 interface ProductFormProps {
     onProductCreated: () => void;
+    productToEdit?: any; // Using any for now to avoid strict type issues with incomplete Product interface
+    open?: boolean;
+    onOpenChange?: (open: boolean) => void;
 }
 
-export function ProductForm({ onProductCreated }: ProductFormProps) {
+export function ProductForm({ onProductCreated, productToEdit, open: controlledOpen, onOpenChange }: ProductFormProps) {
     const t = useTranslations('Products.form');
     const tGeneral = useTranslations('Products');
-    const [open, setOpen] = useState(false)
+    const [internalOpen, setInternalOpen] = useState(false)
     const [loading, setLoading] = useState(false)
     const [hasVariants, setHasVariants] = useState(false)
     const [isBilingual, setIsBilingual] = useState(false)
+
+    // Use controlled open state if provided, otherwise internal
+    const isControlled = typeof controlledOpen !== 'undefined'
+    const open = isControlled ? controlledOpen : internalOpen
+    const setOpen = (val: boolean) => {
+        if (isControlled) {
+            onOpenChange?.(val)
+        } else {
+            setInternalOpen(val)
+        }
+    }
 
     // Dynamic data from API
     const [suppliers, setSuppliers] = useState<{ value: string; label: string }[]>([])
@@ -59,33 +76,26 @@ export function ProductForm({ onProductCreated }: ProductFormProps) {
         // Tax rate removed
         // quantity managed by conditional
         quantity: "",
-        unit: "",
         auto_track_inventory: true,
-        // min_quantity removed
         category: "",
-        account: "",
         price_currency: "USD",
         cost_price_currency: "USD",
         description: "",
-        is_aliphia_shop: false,
+        visibility_status: VisibilityStatus.PRIVATE,
 
         // Right Column
-        image: "", // Simple URL for now
-        item_site: "",
+        images: ["", "", ""], // Fixed 3-slot array for main product media
         item_code: "",
-        item_type: "",
-        supplier_ref: "",
-        internal_ref: "",
         barcode: "",
-        barcode_format: "",
-        loyalty_points: "",
-        sku: "",
-        warehouse: ""
+        barcode_format: ""
     })
 
     const [variants, setVariants] = useState<Variant[]>([])
-    const [newVariant, setNewVariant] = useState<Variant>({ size: "", color: "", stock: "", sku: "", barcode: "", images: ["", "", ""] })
+    const [newVariant, setNewVariant] = useState<Variant>({ size: "", color: "", stock: "", sku: "", barcode: "", images: ["", "", ""], warehouse_id: "" })
     const [showVariantImages, setShowVariantImages] = useState(false)
+    const [categoryPath, setCategoryPath] = useState<string[]>([])  // Full category hierarchy for SKU
+    const [companyPrefix, setCompanyPrefix] = useState<string>('NW')  // Company prefix from settings
+    const [productItemId, setProductItemId] = useState<number>(0)  // Unified Item ID for all variants
 
     // Fetch categories, suppliers, warehouses when dialog opens
     useEffect(() => {
@@ -105,8 +115,79 @@ export function ProductForm({ onProductCreated }: ProductFormProps) {
                     setWarehouses(data.map((w: any) => ({ value: w._id, label: w.name })))
                 })
                 .catch(console.error)
+
+            // Load company settings from localStorage
+            try {
+                const stored = localStorage.getItem('nawa_company_settings')
+                if (stored) {
+                    const settings = JSON.parse(stored)
+                    if (settings.sku_prefix) {
+                        setCompanyPrefix(settings.sku_prefix.toUpperCase().slice(0, 2) || 'NW')
+                    }
+                }
+            } catch (e) {
+                console.error('Failed to load company settings:', e)
+            }
+
+            // Generate a unified Item ID for this product (or use existing if editing)
+            if (!productToEdit) {
+                setProductItemId(Math.floor(Math.random() * 999) + 1)
+            }
+
+            // Populate form if editing
+            if (productToEdit) {
+                setFormData({
+                    name: productToEdit.name || "",
+                    name_ar: productToEdit.name_ar || "",
+                    supplier: productToEdit.supplier || "",
+                    price: productToEdit.price?.toString() || "",
+                    cost_price: productToEdit.cost_price?.toString() || "",
+                    quantity: productToEdit.stock_quantity?.toString() || "",
+                    auto_track_inventory: productToEdit.auto_track_inventory ?? true,
+                    category: productToEdit.category || "",
+                    price_currency: productToEdit.price_currency || "USD",
+                    cost_price_currency: productToEdit.cost_price_currency || "USD",
+                    description: productToEdit.description || "",
+                    visibility_status: (productToEdit as any).visibility_status || VisibilityStatus.PRIVATE,
+                    images: productToEdit.images && productToEdit.images.length > 0
+                        ? [...productToEdit.images, "", "", ""].slice(0, 3)
+                        : ["", "", ""],
+                    item_code: productToEdit.item_code || "",
+                    barcode: "",
+                    barcode_format: ""
+                });
+
+                if (productToEdit.variants && productToEdit.variants.length > 0) {
+                    setHasVariants(true);
+                    setVariants(productToEdit.variants.map((v: any) => ({
+                        size: v.size || "",
+                        color: v.color || "",
+                        stock: v.stock?.toString() || "0",
+                        sku: v.sku || "",
+                        barcode: v.barcode || "",
+                        images: v.images || ["", "", ""],
+                        warehouse_id: v.warehouse_id || "",
+                        trackStock: v.trackStock ?? true
+                    })));
+                } else {
+                    setHasVariants(false);
+                    setVariants([]);
+                }
+
+                setIsBilingual(!!productToEdit.name_ar);
+            } else {
+                // Reset form for create mode
+                // Note: We might want slightly different reset logic if just closing/reopening, 
+                // but usually good to reset.
+                setFormData({
+                    name: "", name_ar: "", supplier: "", price: "", cost_price: "", quantity: "", auto_track_inventory: true, category: "", description: "", visibility_status: VisibilityStatus.PRIVATE, images: ["", "", ""], item_code: "", barcode: "", barcode_format: "", price_currency: "USD", cost_price_currency: "USD"
+                })
+                setVariants([]);
+                setHasVariants(false);
+                setIsBilingual(false);
+            }
         }
-    }, [open])
+    }, [open, productToEdit])
 
     const checkAvailability = async (type: 'sku' | 'barcode', value: string) => {
         try {
@@ -119,27 +200,43 @@ export function ProductForm({ onProductCreated }: ProductFormProps) {
         }
     }
 
+    /**
+     * Generate a variant SKU using the unified product Item ID
+     */
     const generateSmartSKU = async (name: string, size?: string, color?: string) => {
-        let attempts = 0;
-        let isUnique = false;
-        let sku = "";
+        // Use the full category hierarchy path from state
+        const pathToUse = categoryPath.length > 0 ? categoryPath : ['uncategorized'];
+        console.log('[SKU] Generating with path:', pathToUse, 'prefix:', companyPrefix, 'itemId:', productItemId);
 
-        const base = (name || "ITEM").substring(0, 3).toUpperCase().replace(/[^A-Z]/g, "ITM");
-        const sz = (size || "UNI").substring(0, 2).toUpperCase().replace(/[^A-Z0-9]/g, "00");
-        const cl = (color || "COL").substring(0, 2).toUpperCase().replace(/[^A-Z0-9]/g, "00");
+        // Use the unified product Item ID (same for all variants)
+        const sku = generateNawaSKU({
+            companyPrefix: companyPrefix,
+            categoryPath: pathToUse,
+            itemId: productItemId || 1,
+            colorName: color || 'XX',
+            size: size || '',
+        });
 
-        while (!isUnique && attempts < 5) {
-            const suffix = Math.floor(Math.random() * 10000).toString().padStart(4, '0');
-            sku = `${base}-${sz}-${cl}-${suffix}`;
-
-            // Check against current unsaved variants to avoid immediate dupes
-            const localDupe = variants.some(v => v.sku === sku) || (newVariant.sku === sku);
-            if (!localDupe) {
-                isUnique = await checkAvailability('sku', sku);
-            }
-            attempts++;
-        }
         return sku;
+    }
+
+    /**
+     * Generate the product's base item_code (with XX placeholders for color/size)
+     * This shows the "template" SKU when the product has variants
+     */
+    const generateProductItemCode = () => {
+        const pathToUse = categoryPath.length > 0 ? categoryPath : ['uncategorized'];
+
+        // Generate base SKU with XX for color and empty size
+        const baseSku = generateNawaSKU({
+            companyPrefix: companyPrefix,
+            categoryPath: pathToUse,
+            itemId: productItemId || 1,
+            colorCode: 'XX',  // Placeholder indicating variants exist
+            size: 'XX',       // Placeholder indicating variants exist
+        });
+
+        return baseSku;
     }
 
     const generateSmartBarcode = async () => {
@@ -163,9 +260,6 @@ export function ProductForm({ onProductCreated }: ProductFormProps) {
     const handleChange = (field: string, value: any) => {
         setFormData(prev => {
             const newData = { ...prev, [field]: value };
-            // Sync currencies if one is changed
-            if (field === "price_currency") newData.cost_price_currency = value;
-            if (field === "cost_price_currency") newData.price_currency = value;
             return newData;
         })
     }
@@ -174,7 +268,7 @@ export function ProductForm({ onProductCreated }: ProductFormProps) {
         // ... (rest of function)
         if (!newVariant.size && !newVariant.color) return;
         setVariants([...variants, newVariant])
-        setNewVariant({ size: "", color: "", stock: "", sku: "", barcode: "", images: ["", "", ""] })
+        setNewVariant({ size: "", color: "", stock: "", sku: "", barcode: "", images: ["", "", ""], warehouse_id: "" })
     }
 
     const handleRemoveVariant = (index: number) => {
@@ -189,32 +283,58 @@ export function ProductForm({ onProductCreated }: ProductFormProps) {
         e.preventDefault()
         setLoading(true)
 
+        // Final Validation Script: Sealed Data Check
+        if (variants.length > 0) {
+            for (const v of variants) {
+                if (!v.barcode) {
+                    alert(`Variant ${v.size}/${v.color} is missing a barcode. Data must be sealed.`);
+                    setLoading(false);
+                    return;
+                }
+                const validImages = v.images.filter(url => url.length > 0);
+                if (validImages.length === 0) {
+                    alert(`Variant ${v.size}/${v.color} must have at least one image.`);
+                    setLoading(false);
+                    return;
+                }
+                if (!v.warehouse_id) {
+                    alert(`Variant ${v.size}/${v.color} must have a warehouse assigned.`);
+                    setLoading(false);
+                    return;
+                }
+            }
+        }
+
         try {
             // Calculate total stock from variants if they exist
             let totalStock = parseInt(formData.quantity) || 0;
             if (variants.length > 0) {
-                totalStock = variants.reduce((sum, v) => sum + (parseInt(v.stock) || 0), 0);
+                totalStock = variants.reduce((sum, v) => sum + (parseInt(v.stock.toString()) || 0), 0);
             }
 
-            // Auto-generate item_code if empty
-            const itemCode = formData.item_code || await generateSmartSKU(formData.name);
+            // Auto-generate item_code if empty - use base SKU with XX placeholders for variants
+            const itemCode = formData.item_code || generateProductItemCode();
 
             const payload = {
                 ...formData,
                 item_code: itemCode, // Use the generated or existing item_code
                 price: parseFloat(formData.price) || 0,
+                price_currency: formData.price_currency,
                 cost_price: parseFloat(formData.cost_price) || 0,
+                cost_price_currency: formData.cost_price_currency,
                 stock_quantity: totalStock,
-                loyalty_points: parseInt(formData.loyalty_points) || 0,
                 variants: variants.map(v => ({
                     ...v,
-                    stock: parseInt(v.stock) || 0
+                    stock: parseInt(v.stock.toString()) || 0
                 })),
-                images: formData.image ? [formData.image] : []
+                images: formData.images.filter(img => !!img) // Send only valid images
             }
 
-            const res = await fetch("http://localhost:8000/products/", {
-                method: "POST",
+            const url = productToEdit?._id ? `http://localhost:8000/products/${productToEdit._id}` : "http://localhost:8000/products/";
+            const method = productToEdit?._id ? "PUT" : "POST";
+
+            const res = await fetch(url, {
+                method: method,
                 headers: {
                     "Content-Type": "application/json",
                 },
@@ -225,7 +345,7 @@ export function ProductForm({ onProductCreated }: ProductFormProps) {
                 setOpen(false)
                 // Reset form
                 setFormData({
-                    name: "", name_ar: "", supplier: "", price: "", cost_price: "", quantity: "", unit: "", auto_track_inventory: true, category: "", account: "", description: "", is_aliphia_shop: false, image: "", item_site: "", item_code: "", item_type: "", supplier_ref: "", internal_ref: "", barcode: "", barcode_format: "", loyalty_points: "", price_currency: "USD", cost_price_currency: "USD", sku: "", warehouse: ""
+                    name: "", name_ar: "", supplier: "", price: "", cost_price: "", quantity: "", auto_track_inventory: true, category: "", description: "", visibility_status: VisibilityStatus.PRIVATE, images: ["", "", ""], item_code: "", barcode: "", barcode_format: "", price_currency: "USD", cost_price_currency: "USD"
                 })
                 setVariants([]);
                 setHasVariants(false);
@@ -249,9 +369,9 @@ export function ProductForm({ onProductCreated }: ProductFormProps) {
             </DialogTrigger>
             <DialogContent className="sm:max-w-[85vw] lg:max-w-[1100px] h-[90vh] flex flex-col p-0 w-full overflow-hidden bg-[var(--bg-surface)]">
                 {/* Premium Header with Glassmorphism */}
-                <DialogHeader className="flex flex-row items-center justify-between border-b px-6 py-4 flex-shrink-0 bg-white/80 backdrop-blur-sm">
+                <DialogHeader className="flex flex-row items-center justify-between border-b px-6 py-4 flex-shrink-0 bg-white/90 backdrop-blur-sm z-10">
                     <div className="text-start">
-                        <DialogTitle className="text-xl font-semibold tracking-tight">{t('title')}</DialogTitle>
+                        <DialogTitle className="text-xl font-semibold tracking-tight">{productToEdit ? "Edit Product" : t('title')}</DialogTitle>
                         <DialogDescription className="text-slate-500">{t('subtitle')}</DialogDescription>
                     </div>
                 </DialogHeader>
@@ -264,9 +384,40 @@ export function ProductForm({ onProductCreated }: ProductFormProps) {
 
                                 {/* CARD: Basic Info */}
                                 <div className="card-elevated p-6 space-y-5">
-                                    <div className="flex items-center gap-2 mb-1">
-                                        <div className="h-8 w-1 rounded-full bg-[var(--accent-blue)]" />
-                                        <h3 className="text-lg font-semibold tracking-tight text-slate-800">{t('basicInfo')}</h3>
+                                    <div className="flex items-center justify-between mb-1">
+                                        <div className="flex items-center gap-2">
+                                            <div className="h-8 w-1 rounded-full bg-[var(--accent-blue)]" />
+                                            <h3 className="text-lg font-semibold tracking-tight text-slate-800">{t('basicInfo')}</h3>
+                                        </div>
+                                        {/* Visibility Segmented Control */}
+                                        <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-lg border border-slate-200">
+                                            {[
+                                                { value: VisibilityStatus.PRIVATE, label: "Private", color: "bg-slate-500" },
+                                                { value: VisibilityStatus.MARKET_READY, label: "Market", color: "bg-blue-500" },
+                                                { value: VisibilityStatus.STOREFRONT, label: "Storefront", color: "bg-emerald-500" }
+                                            ].map((status) => {
+                                                const isActive = formData.visibility_status === status.value;
+                                                return (
+                                                    <button
+                                                        key={status.value}
+                                                        type="button"
+                                                        onClick={() => handleChange("visibility_status", status.value)}
+                                                        className={cn(
+                                                            "px-3 py-1.5 text-xs font-medium rounded-md transition-all duration-200 flex items-center gap-1.5",
+                                                            isActive
+                                                                ? "bg-white text-slate-900 shadow-sm"
+                                                                : "text-slate-500 hover:text-slate-700 hover:bg-slate-200/50"
+                                                        )}
+                                                    >
+                                                        <div className={cn(
+                                                            "w-1.5 h-1.5 rounded-full",
+                                                            isActive ? status.color : "bg-slate-300"
+                                                        )} />
+                                                        {status.label}
+                                                    </button>
+                                                )
+                                            })}
+                                        </div>
                                     </div>
 
                                     <div className="space-y-4">
@@ -332,6 +483,7 @@ export function ProductForm({ onProductCreated }: ProductFormProps) {
                                             <CategoryTreeSelect
                                                 value={formData.category}
                                                 onValueChange={v => handleChange("category", v)}
+                                                onPathChange={(path) => { console.log('[SKU] Category path set:', path); setCategoryPath(path); }}
                                                 placeholder={t('placeholders.selectCategory')}
                                                 className="h-11"
                                             />
@@ -483,7 +635,7 @@ export function ProductForm({ onProductCreated }: ProductFormProps) {
                                                             </div>
                                                             <div className="flex-1 min-w-[140px]">
                                                                 <Label htmlFor="variant-warehouse" className="text-xs font-medium text-slate-500 mb-1.5 block">Warehouse</Label>
-                                                                <Select value={newVariant.warehouse || ""} onValueChange={v => setNewVariant({ ...newVariant, warehouse: v })}>
+                                                                <Select value={newVariant.warehouse_id || ""} onValueChange={v => setNewVariant({ ...newVariant, warehouse_id: v })}>
                                                                     <SelectTrigger id="variant-warehouse" aria-label="Select Variant Warehouse" className="h-9 rounded-lg border-slate-200 bg-white"><SelectValue placeholder="Select..." /></SelectTrigger>
                                                                     <SelectContent className="z-[200]">
                                                                         {warehouses.map(w => (
@@ -582,9 +734,13 @@ export function ProductForm({ onProductCreated }: ProductFormProps) {
                                                                                             if (file) {
                                                                                                 const reader = new FileReader();
                                                                                                 reader.onloadend = () => {
-                                                                                                    const newImages = [...newVariant.images];
-                                                                                                    newImages[slotIdx] = reader.result as string;
-                                                                                                    setNewVariant({ ...newVariant, images: newImages });
+                                                                                                    const nextImages = [...newVariant.images];
+                                                                                                    // Ensure the array has 3 slots, filling with empty strings if needed
+                                                                                                    while (nextImages.length < 3) {
+                                                                                                        nextImages.push("");
+                                                                                                    }
+                                                                                                    nextImages[slotIdx] = reader.result as string;
+                                                                                                    setNewVariant({ ...newVariant, images: nextImages });
                                                                                                 };
                                                                                                 reader.readAsDataURL(file);
                                                                                             }
@@ -603,8 +759,8 @@ export function ProductForm({ onProductCreated }: ProductFormProps) {
                                                             <div className="flex items-center gap-2">
                                                                 <Checkbox
                                                                     id="variant-track-stock"
-                                                                    checked={newVariant.trackStock ?? true}
-                                                                    onCheckedChange={c => setNewVariant({ ...newVariant, trackStock: c === true })}
+                                                                    checked={newVariant.track_stock ?? true}
+                                                                    onCheckedChange={c => setNewVariant({ ...newVariant, track_stock: c === true })}
                                                                     className="rounded"
                                                                 />
                                                                 <Label htmlFor="variant-track-stock" className="text-sm text-slate-600">Track Stock</Label>
@@ -644,7 +800,9 @@ export function ProductForm({ onProductCreated }: ProductFormProps) {
                                                                                                         type="button"
                                                                                                         onClick={() => {
                                                                                                             const newVariants = [...variants];
-                                                                                                            newVariants[idx].images = v.images.filter((_, i) => i !== slotIdx);
+                                                                                                            const nextImages = [...newVariants[idx].images];
+                                                                                                            nextImages[slotIdx] = ""; // Clear slot instead of filtering to maintain index alignment
+                                                                                                            newVariants[idx].images = nextImages;
                                                                                                             setVariants(newVariants);
                                                                                                         }}
                                                                                                         className="absolute -top-1.5 -right-1.5 w-5 h-5 bg-white border border-slate-200 rounded-full flex items-center justify-center text-slate-400 hover:text-red-500 hover:border-red-300 opacity-0 group-hover/img:opacity-100 transition-all shadow-sm"
@@ -661,11 +819,17 @@ export function ProductForm({ onProductCreated }: ProductFormProps) {
                                                                                                         className="hidden"
                                                                                                         onChange={(e) => {
                                                                                                             const file = e.target.files?.[0];
-                                                                                                            if (file && v.images.length < 3) {
+                                                                                                            if (file) {
                                                                                                                 const reader = new FileReader();
                                                                                                                 reader.onloadend = () => {
                                                                                                                     const newVariants = [...variants];
-                                                                                                                    newVariants[idx].images = [...v.images, reader.result as string];
+                                                                                                                    const nextImages = [...newVariants[idx].images];
+                                                                                                                    if (nextImages.length < 3) {
+                                                                                                                        // Fill up to 3 if shorter, though we init with 3
+                                                                                                                        while (nextImages.length < 3) nextImages.push("");
+                                                                                                                    }
+                                                                                                                    nextImages[slotIdx] = reader.result as string;
+                                                                                                                    newVariants[idx].images = nextImages;
                                                                                                                     setVariants(newVariants);
                                                                                                                 };
                                                                                                                 reader.readAsDataURL(file);
@@ -731,7 +895,7 @@ export function ProductForm({ onProductCreated }: ProductFormProps) {
                                                     <div className="flex items-center justify-between pt-2 text-sm text-slate-500">
                                                         <span>
                                                             {variants.length > 0
-                                                                ? <><span className="font-semibold text-slate-700">{variants.length}</span> variants • <span className="font-semibold text-slate-700">{variants.reduce((acc, v) => acc + (parseInt(v.stock) || 0), 0)}</span> total stock</>
+                                                                ? <><span className="font-semibold text-slate-700">{variants.length}</span> variants • <span className="font-semibold text-slate-700">{variants.reduce((acc, v) => acc + (parseInt(v.stock.toString()) || 0), 0)}</span> total stock</>
                                                                 : <span className="italic">No variants added yet</span>
                                                             }
                                                         </span>
@@ -747,22 +911,9 @@ export function ProductForm({ onProductCreated }: ProductFormProps) {
                                                 transition={{ duration: 0.3 }}
                                                 className="space-y-5"
                                             >
-                                                <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-                                                    <div className="space-y-2">
-                                                        <Label htmlFor="main-warehouse" className="text-sm font-medium text-slate-700">Warehouse</Label>
-                                                        <Select value={formData.warehouse} onValueChange={v => handleChange("warehouse", v)}>
-                                                            <SelectTrigger id="main-warehouse" aria-label="Select Main Warehouse" className="rounded-xl input-premium border-slate-200">
-                                                                <SelectValue placeholder="Select warehouse..." />
-                                                            </SelectTrigger>
-                                                            <SelectContent className="z-[200]">
-                                                                {warehouses.map(w => (
-                                                                    <SelectItem key={w.value} value={w.value}>{w.label}</SelectItem>
-                                                                ))}
-                                                            </SelectContent>
-                                                        </Select>
-                                                    </div>
-                                                    <div className="space-y-2">
-                                                        <Label className="text-sm font-medium text-slate-700">{t('fields.totalQuantity')}</Label>
+                                                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                                    <div className="space-y-2 md:col-span-1">
+                                                        <Label htmlFor="stock-quantity" className="text-sm font-medium text-slate-700">{t('fields.quantity')}</Label>
                                                         <Input
                                                             type="number"
                                                             value={formData.quantity}
@@ -793,17 +944,17 @@ export function ProductForm({ onProductCreated }: ProductFormProps) {
                                                         <Label className="text-sm font-medium text-slate-700">{t('fields.sku')}</Label>
                                                         <div className="relative">
                                                             <Input
-                                                                value={formData.sku}
-                                                                onChange={e => handleChange("sku", e.target.value)}
+                                                                value={formData.item_code}
+                                                                onChange={e => handleChange("item_code", e.target.value)}
                                                                 placeholder="Generate or enter..."
                                                                 className={cn(
                                                                     "pr-9 rounded-xl input-premium border-slate-200",
-                                                                    formData.sku && "border-green-400 bg-green-50/50"
+                                                                    formData.item_code && "border-green-400 bg-green-50/50"
                                                                 )}
                                                             />
                                                             <button
                                                                 type="button"
-                                                                onClick={async () => handleChange("sku", await generateSmartSKU(formData.name))}
+                                                                onClick={() => handleChange("item_code", generateProductItemCode())}
                                                                 className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-[var(--accent-blue)] transition-colors"
                                                             >
                                                                 <Settings className="h-4 w-4" />
@@ -850,51 +1001,58 @@ export function ProductForm({ onProductCreated }: ProductFormProps) {
                                             <h3 className="text-lg font-semibold tracking-tight text-slate-800">{t('media')}</h3>
                                         </div>
 
-                                        {/* Media Dropzone */}
-                                        <div className="media-dropzone min-h-[200px] cursor-pointer">
-                                            {formData.image ? (
-                                                <div className="relative w-full">
-                                                    <img src={formData.image} alt="Preview" className="w-full h-48 object-cover rounded-lg" />
-                                                    <button
-                                                        type="button"
-                                                        onClick={() => handleChange("image", "")}
-                                                        className="absolute top-2 right-2 bg-white/90 hover:bg-white rounded-full p-1.5 shadow-md transition-colors"
-                                                    >
-                                                        <X className="h-4 w-4 text-slate-600" />
-                                                    </button>
-                                                </div>
-                                            ) : (
-                                                <>
-                                                    <Upload className="h-10 w-10 text-slate-300 mb-3" />
-                                                    <p className="text-sm font-medium text-slate-600">Drop images here</p>
-                                                    <p className="text-xs text-slate-400 mt-1">or click to browse</p>
-                                                </>
-                                            )}
-                                            <input
-                                                type="file"
-                                                accept="image/*"
-                                                className="absolute inset-0 opacity-0 cursor-pointer"
-                                                onChange={(e) => {
-                                                    const file = e.target.files?.[0];
-                                                    if (file) {
-                                                        const reader = new FileReader();
-                                                        reader.onloadend = () => {
-                                                            handleChange("image", reader.result as string);
-                                                        };
-                                                        reader.readAsDataURL(file);
-                                                    }
-                                                }}
-                                            />
-                                        </div>
-
-                                        <div className="space-y-2">
-                                            <Label className="text-xs font-medium text-slate-500">Or paste image URL</Label>
-                                            <Input
-                                                placeholder="https://..."
-                                                value={formData.image}
-                                                onChange={e => handleChange("image", e.target.value)}
-                                                className="rounded-lg text-sm input-premium border-slate-200"
-                                            />
+                                        <div className="space-y-4">
+                                            <Label className="text-sm font-medium text-slate-700">Product Gallery (3 Images)</Label>
+                                            <div className="grid grid-cols-3 gap-3">
+                                                {[0, 1, 2].map((idx) => {
+                                                    const hasImage = formData.images?.[idx];
+                                                    return (
+                                                        <div key={idx} className="aspect-square relative group">
+                                                            {hasImage ? (
+                                                                <div className="absolute inset-0 rounded-xl overflow-hidden border border-slate-200 bg-white">
+                                                                    <img src={hasImage} alt={`Product ${idx}`} className="w-full h-full object-cover" />
+                                                                    <button
+                                                                        type="button"
+                                                                        onClick={() => {
+                                                                            const next = [...formData.images];
+                                                                            next[idx] = "";
+                                                                            handleChange("images", next);
+                                                                        }}
+                                                                        className="absolute top-1.5 right-1.5 bg-white/90 hover:bg-red-50 text-slate-500 hover:text-red-600 rounded-full p-1 shadow-sm transition-all opacity-0 group-hover:opacity-100"
+                                                                    >
+                                                                        <X className="h-3.5 w-3.5" />
+                                                                    </button>
+                                                                </div>
+                                                            ) : (
+                                                                <label className="absolute inset-0 rounded-xl border-2 border-dashed border-slate-200 hover:border-accent-blue/50 hover:bg-slate-50 transition-all cursor-pointer flex flex-col items-center justify-center gap-2 text-slate-400 hover:text-accent-blue">
+                                                                    <ImageIcon className="h-6 w-6 opacity-50" />
+                                                                    <span className="text-[10px] font-medium uppercase tracking-wider">Slot {idx + 1}</span>
+                                                                    <input
+                                                                        type="file"
+                                                                        accept="image/*"
+                                                                        className="hidden"
+                                                                        onChange={(e) => {
+                                                                            const file = e.target.files?.[0];
+                                                                            if (file) {
+                                                                                const reader = new FileReader();
+                                                                                reader.onloadend = () => {
+                                                                                    const next = [...formData.images];
+                                                                                    next[idx] = reader.result as string;
+                                                                                    handleChange("images", next);
+                                                                                };
+                                                                                reader.readAsDataURL(file);
+                                                                            }
+                                                                        }}
+                                                                    />
+                                                                </label>
+                                                            )}
+                                                        </div>
+                                                    )
+                                                })}
+                                            </div>
+                                            <p className="text-xs text-slate-400 leading-relaxed">
+                                                Upload up to 3 high-quality images. These will be displayed when no specific variant is selected.
+                                            </p>
                                         </div>
                                     </div>
                                 </div>
