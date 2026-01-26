@@ -116,7 +116,8 @@
             "pending": "قيد الانتظار",
             "approved": "مقبول",
             "refused": "مرفوض",
-            "shipped": "تم الشحن"
+            "shipped": "تم الشحن",
+            "delivered": "تم التوصيل"
         },
         "actions": {
             "approve": "قبول",

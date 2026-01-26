@@ -122,7 +122,8 @@
       "pending": "Pending",
       "approved": "Approved",
       "refused": "Refused",
-      "shipped": "Shipped"
+      "shipped": "Shipped",
+      "delivered": "Delivered"
     },
     "actions": {
       "approve": "Approve",
