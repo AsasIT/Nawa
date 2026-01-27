@@ -169,6 +169,14 @@ async def populate_ar():
     ]
     created_products = []
     for prod_data in products_data:
+        # Generate SKUs for variants to ensure matching
+        if "variants" in prod_data:
+            for v in prod_data["variants"]:
+                # Simple SKU generation: Name-Size-Color
+                # Ensure no spaces in SKU for cleaner look, though logic allows it
+                safe_name = prod_data["name"].replace(" ", "-")
+                v["sku"] = f"{safe_name}-{v.get('size', 'Free')}-{v.get('color', 'Any')}"
+
         prod = await Product.find_one(Product.name == prod_data["name"])
         if not prod:
             prod = Product(**prod_data) # Beanie handles defaults
@@ -208,7 +216,7 @@ async def populate_ar():
                 variant_sku = None
                 if prod.variants:
                     variant = random.choice(prod.variants)
-                    variant_sku = f"{prod.name}-{variant.size or 'Free'}-{variant.color or 'Any'}"
+                    variant_sku = variant.sku
                 
                 order_items.append({
                     "product_id": str(prod.id),
@@ -218,13 +226,9 @@ async def populate_ar():
                 })
                 total_amount += (price * qty)
             
-            # Weighted status: more recent => pending
-            if days_ago < 2:
-                status = "pending"
-            elif days_ago < 5:
-                status = random.choice(["pending", "approved", "shipped"])
-            else:
-                status = random.choice(["shipped", "delivered", "refused"])
+            # Ensure diverse statuses
+            statuses = ["pending", "approved", "shipped", "delivered", "refused"]
+            status = random.choice(statuses)
 
             order = Order(
                 customer_info={

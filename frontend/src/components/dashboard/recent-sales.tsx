@@ -6,6 +6,7 @@ import {
 import { ArrowRight, Eye } from "lucide-react"
 
 import { useTranslations } from "next-intl"
+import { STORE_CURRENCY } from "@/config/store"
 
 interface RecentSalesProps {
     data: {
@@ -44,7 +45,7 @@ export function RecentSales({ data }: RecentSalesProps) {
                                     <p className="text-xs text-slate-400 truncate">{sale.email}</p>
                                 </div>
                                 <div className="ml-4 rtl:ml-0 rtl:mr-4 text-base font-semibold font-tabular text-slate-900 dark:text-slate-100">
-                                    +${sale.amount.toFixed(2)}
+                                    +{STORE_CURRENCY.symbol}{sale.amount.toFixed(2)}
                                 </div>
                                 <div className="ml-2 opacity-0 group-hover:opacity-100 transition-opacity">
                                     <Eye className="h-4 w-4 text-slate-400 hover:text-blue-500" />

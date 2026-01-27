@@ -23,11 +23,12 @@ import {
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { Input } from "@/components/ui/input"
-import { useTranslations } from "next-intl"
+import { useTranslations, useLocale } from "next-intl"
 
 import { OrderDetails } from "@/components/orders/order-details"
 import { ShipmentLabelPreview } from "@/components/orders/shipment-label-preview"
 import { Printer } from "lucide-react"
+import { STORE_CURRENCY } from "@/config/store"
 
 interface OrderItem {
     product_id: string;
@@ -52,6 +53,7 @@ interface Order {
 
 export default function OrdersPage() {
     const t = useTranslations('Orders');
+    const locale = useLocale();
     const [orders, setOrders] = useState<Order[]>([]);
     const [loading, setLoading] = useState(true);
     const [refuseOpen, setRefuseOpen] = useState(false);
@@ -255,12 +257,12 @@ export default function OrdersPage() {
                                             </div>
                                         </TableCell>
                                         <TableCell className="py-4 px-4 text-center">
-                                            <span className="text-sm text-slate-600">{new Date(order.created_at).toLocaleDateString()}</span>
-                                            <div className="text-[10px] text-slate-400">{new Date(order.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</div>
+                                            <span className="text-sm text-slate-600">{new Date(order.created_at).toLocaleDateString(locale)}</span>
+                                            <div className="text-[10px] text-slate-400">{new Date(order.created_at).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' })}</div>
                                         </TableCell>
                                         <TableCell className="py-4 px-4 text-end">
-                                            <span className="font-semibold text-sm text-slate-900">${order.total_amount.toLocaleString()}</span>
-                                            <span className="text-xs text-slate-400 ml-1">{t('currency')}</span>
+                                            <span className="font-semibold text-sm text-slate-900">{STORE_CURRENCY.symbol}{order.total_amount.toLocaleString()}</span>
+                                            <span className="text-xs text-slate-400 ml-1">{STORE_CURRENCY.code}</span>
                                         </TableCell>
                                         <TableCell className="py-4 px-4 text-center">
                                             <Badge variant="outline" className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold tracking-wide border ${getStatusStyles(order.status)}`}>

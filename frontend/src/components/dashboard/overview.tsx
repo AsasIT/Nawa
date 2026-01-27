@@ -2,6 +2,7 @@
 
 import { Area, AreaChart, ResponsiveContainer, Tooltip, XAxis, YAxis, CartesianGrid } from "recharts"
 import { useTranslations, useLocale } from "next-intl"
+import { STORE_CURRENCY } from "@/config/store"
 
 interface OverviewProps {
     data: { name: string; total: number }[]
@@ -54,7 +55,7 @@ export function Overview({ data }: OverviewProps) {
                     fontSize={12}
                     tickLine={false}
                     axisLine={false}
-                    tickFormatter={(value) => `$${value}`}
+                    tickFormatter={(value) => `${STORE_CURRENCY.symbol}${value}`}
                     domain={[0, 'auto']}
                     orientation={isRTL ? 'right' : 'left'}
                 />

@@ -178,7 +178,6 @@
     },
     "Orders": {
         "title": "الطلبات",
-        "currency": "ر.س",
         "breadcrumbs": {
             "dashboard": "لوحة التحكم"
         },
@@ -209,6 +208,7 @@
         },
         "details": {
             "title": "تفاصيل الطلب",
+            "customer": "العميل",
             "placedOn": "تم الطلب في",
             "approve": "قبول الطلب",
             "refuse": "رفض الطلب",
