@@ -3,6 +3,8 @@ export const API_URL = 'http://localhost:8000';
 export interface User {
     email: string;
     full_name?: string;
+    avatar_url?: string;
+    two_factor_enabled?: boolean;
 }
 
 export interface AuthResponse {
@@ -13,7 +15,6 @@ export interface AuthResponse {
 export const setToken = (token: string) => {
     if (typeof window !== 'undefined') {
         localStorage.setItem('token', token);
-        // Also set a cookie for middleware (simplified for now, ideally httpOnly from backend)
         document.cookie = `token=${token}; path=/; max-age=86400; SameSite=Strict`;
     }
 };
@@ -34,4 +35,46 @@ export const removeToken = () => {
 
 export const isAuthenticated = () => {
     return !!getToken();
+};
+
+const apiFetch = async (endpoint: string, options: RequestInit = {}) => {
+    const token = getToken();
+    const headers = {
+        'Content-Type': 'application/json',
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        ...options.headers,
+    };
+
+    const response = await fetch(`${API_URL}${endpoint}`, {
+        ...options,
+        headers,
+    });
+
+    if (!response.ok) {
+        if (response.status === 401) {
+            removeToken();
+            if (typeof window !== 'undefined') {
+                window.location.href = '/login';
+            }
+        }
+        const error = await response.json();
+        throw new Error(error.detail || 'API request failed');
+    }
+
+    return response.json();
+};
+
+export const authApi = {
+    getMe: () => apiFetch('/users/me'),
+    updateMe: (data: Partial<User>) => apiFetch('/users/me', {
+        method: 'PUT',
+        body: JSON.stringify(data),
+    }),
+    changePassword: (data: { current_password: string; new_password: string }) => apiFetch('/users/me/password', {
+        method: 'POST',
+        body: JSON.stringify(data),
+    }),
+    toggle2FA: (enable: boolean) => apiFetch(`/users/me/2fa?enable=${enable}`, {
+        method: 'POST',
+    }),
 };

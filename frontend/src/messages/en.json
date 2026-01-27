@@ -38,6 +38,18 @@
       "emailNotFound": "Email address not found",
       "incorrectPassword": "Incorrect password",
       "general": "Login failed. Please try again."
+    },
+    "register": {
+      "title": "Create an account",
+      "subtitle": "Enter your information to create your account",
+      "nameLabel": "Full Name",
+      "namePlaceholder": "John Doe",
+      "submit": "Create account",
+      "submitting": "Creating account...",
+      "footerText": "Already have an account?",
+      "loginLink": "Sign in",
+      "success": "Registration successful! Redirecting...",
+      "failed": "Registration failed"
     }
   },
   "Customers": {
@@ -245,17 +257,55 @@
         "title": "Channels",
         "description": "Connect your social media accounts (WhatsApp, Instagram, Facebook)."
       },
-      "account": {
-        "title": "Account",
-        "description": "Manage your account settings and preferences."
-      },
-      "security": {
-        "title": "Security",
-        "description": "Configure two-factor authentication and password."
-      },
       "billing": {
         "title": "Billing",
         "description": "Manage your subscription and billing details."
+      }
+    },
+    "account": {
+      "title": "Account",
+      "description": "Manage your account settings and preferences.",
+      "name": "Full Name",
+      "email": "Email Address",
+      "changeAvatar": "Change Avatar",
+      "save": "Save Changes"
+    },
+    "security": {
+      "title": "Security",
+      "description": "Configure two-factor authentication and password.",
+      "password": "Password",
+      "currentPassword": "Current Password",
+      "newPassword": "New Password",
+      "updatePassword": "Update Password",
+      "twoFactor": "Two-Factor Authentication",
+      "enable2FA": "Enable 2FA",
+      "enable2FADesc": "Secure your account with 2FA.",
+      "passwordUpdated": "Password updated successfully!",
+      "passwordUpdateFailed": "Failed to update password.",
+      "incorrectPassword": "The current password provided is incorrect.",
+      "confirmPassword": "Confirm New Password",
+      "forgotPassword": "Forgot Password?",
+      "passwordMismatch": "New passwords do not match."
+    },
+    "billing": {
+      "title": "Billing & Plans",
+      "description": "Manage your subscription and billing details.",
+      "currentPlan": "Current Plan",
+      "proPlan": "Pro Plan",
+      "proDesc": "Perfect for growing businesses.",
+      "enterprisePlan": "Enterprise",
+      "enterpriseDesc": "For large-scale operations.",
+      "manageSubscription": "Manage Subscription",
+      "upgrade": "Upgrade to Enterprise",
+      "paymentMethod": "Payment Method",
+      "update": "Update",
+      "features": {
+        "users": "Up to 5 Users",
+        "products": "Unlimited Products",
+        "analytics": "Advanced Analytics",
+        "unlimited": "Unlimited Users",
+        "support": "24/7 Priority Support",
+        "api": "API Access"
       }
     },
     "company": {

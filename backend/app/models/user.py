@@ -8,6 +8,8 @@ class User(Document):
     email: EmailStr
     hashed_password: str
     full_name: Optional[str] = None
+    avatar_url: Optional[str] = None
+    two_factor_enabled: bool = False
     is_active: bool = True
     is_superuser: bool = False
     created_at: datetime = Field(default_factory=datetime.utcnow)
@@ -36,6 +38,15 @@ class UserCreate(BaseModel):
     full_name: Optional[str] = None
     is_active: bool = True
     is_superuser: bool = False
+
+class UserUpdate(BaseModel):
+    full_name: Optional[str] = None
+    avatar_url: Optional[str] = None
+    # email update excluded for simplicity
+
+class PasswordChange(BaseModel):
+    current_password: str
+    new_password: str
 
 class UserInDB(User):
     pass

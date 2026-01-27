@@ -4,7 +4,7 @@ from beanie import init_beanie
 from app.core.database import db
 from app.models.chat import Conversation
 from app.models import User, Product, Order, Category, Supplier, Warehouse, PurchaseOrder
-from app.routers import auth, products, chat, orders, webhooks, dashboard, categories, suppliers, warehouses, purchase_orders
+from app.routers import auth, products, chat, orders, webhooks, dashboard, categories, suppliers, warehouses, purchase_orders, users
 
 app = FastAPI(title="Nawa API")
 
@@ -42,6 +42,7 @@ async def root():
     return {"message": "Welcome to Nawa API"}
 
 app.include_router(auth.router, prefix="/auth", tags=["auth"])
+app.include_router(users.router, prefix="/users", tags=["users"])
 app.include_router(products.router, prefix="/products", tags=["products"])
 app.include_router(orders.router, prefix="/orders", tags=["orders"])
 app.include_router(chat.router, prefix="/chat", tags=["chat"])

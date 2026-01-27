@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -11,6 +12,7 @@ import { API_URL, setToken } from "@/lib/auth";
 
 export default function RegisterPage() {
     const router = useRouter();
+    const t = useTranslations('Auth');
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
     const [formData, setFormData] = useState({
@@ -38,7 +40,7 @@ export default function RegisterPage() {
 
             if (!registerRes.ok) {
                 const data = await registerRes.json();
-                throw new Error(data.detail || "Registration failed");
+                throw new Error(data.detail || t('register.failed'));
             }
 
             // 2. Login immediately to get token
@@ -61,8 +63,8 @@ export default function RegisterPage() {
             setToken(loginData.access_token);
             router.push("/dashboard");
 
-        } catch (err: any) {
-            setError(err.message);
+        } catch (err) {
+            setError(err instanceof Error ? err.message : t('register.failed'));
         } finally {
             setLoading(false);
         }
@@ -71,37 +73,37 @@ export default function RegisterPage() {
     return (
         <Card>
             <CardHeader className="space-y-1">
-                <CardTitle className="text-2xl text-center">Create an account</CardTitle>
+                <CardTitle className="text-2xl text-center">{t('register.title')}</CardTitle>
                 <CardDescription className="text-center">
-                    Enter your information to create your account
+                    {t('register.subtitle')}
                 </CardDescription>
             </CardHeader>
             <CardContent>
                 <form onSubmit={handleSubmit} className="space-y-4">
                     <div className="space-y-2">
-                        <Label htmlFor="name">Full Name</Label>
+                        <Label htmlFor="name">{t('register.nameLabel')}</Label>
                         <Input
                             id="name"
                             type="text"
-                            placeholder="John Doe"
+                            placeholder={t('register.namePlaceholder')}
                             required
                             value={formData.name}
                             onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                         />
                     </div>
                     <div className="space-y-2">
-                        <Label htmlFor="email">Email</Label>
+                        <Label htmlFor="email">{t('emailLabel')}</Label>
                         <Input
                             id="email"
                             type="email"
-                            placeholder="name@example.com"
+                            placeholder={t('emailPlaceholder')}
                             required
                             value={formData.email}
                             onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                         />
                     </div>
                     <div className="space-y-2">
-                        <Label htmlFor="password">Password</Label>
+                        <Label htmlFor="password">{t('passwordLabel')}</Label>
                         <Input
                             id="password"
                             type="password"
@@ -112,15 +114,15 @@ export default function RegisterPage() {
                     </div>
                     {error && <p className="text-sm text-red-500 text-center">{error}</p>}
                     <Button type="submit" className="w-full" disabled={loading}>
-                        {loading ? "Creating account..." : "Create account"}
+                        {loading ? t('register.submitting') : t('register.submit')}
                     </Button>
                 </form>
             </CardContent>
             <CardFooter className="flex justify-center">
                 <p className="text-sm text-gray-500">
-                    Already have an account?{" "}
+                    {t('register.footerText')}{" "}
                     <Link href="/login" className="text-primary hover:underline">
-                        Sign in
+                        {t('register.loginLink')}
                     </Link>
                 </p>
             </CardFooter>
