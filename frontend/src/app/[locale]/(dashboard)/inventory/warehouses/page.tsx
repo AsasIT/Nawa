@@ -8,6 +8,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSepara
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Plus, Warehouse, MapPin, Calendar, Search, SlidersHorizontal, ChevronRight, X, MoreVertical, Edit2, Trash2 } from "lucide-react"
+import { useTranslations } from "next-intl"
 
 // --- Sub-components ---
 
@@ -24,6 +25,8 @@ function SkeletonRow() {
 }
 
 function EmptySearchResults({ query, onClear }: { query: string; onClear: () => void }) {
+    const t = useTranslations('Inventory.warehouses')
+    const tCommon = useTranslations('Inventory.common')
     return (
         <TableRow>
             <TableCell colSpan={5} className="h-48 text-center">
@@ -32,11 +35,11 @@ function EmptySearchResults({ query, onClear }: { query: string; onClear: () => 
                         <Search className="h-7 w-7 text-slate-300" />
                     </div>
                     <div>
-                        <p className="text-sm font-medium text-slate-700">No results found</p>
-                        <p className="text-sm text-slate-500 mt-1">No warehouses match "{query}"</p>
+                        <p className="text-sm font-medium text-slate-700">{tCommon('noResults')}</p>
+                        <p className="text-sm text-slate-500 mt-1">{t('noMatch', { query })}</p>
                     </div>
                     <Button variant="outline" size="sm" onClick={onClear} className="gap-2 rounded-lg btn-tactile">
-                        <X className="h-4 w-4" /> Clear Search
+                        <X className="h-4 w-4" /> {tCommon('clearSearch')}
                     </Button>
                 </div>
             </TableCell>
@@ -47,6 +50,8 @@ function EmptySearchResults({ query, onClear }: { query: string; onClear: () => 
 // --- Main Page ---
 
 export default function WarehousesPage() {
+    const t = useTranslations('Inventory.warehouses')
+    const tCommon = useTranslations('Inventory.common')
     const [warehouses, setWarehouses] = useState<any[]>([])
     const [open, setOpen] = useState(false)
     const [loading, setLoading] = useState(true)
@@ -101,18 +106,18 @@ export default function WarehousesPage() {
 
                 {/* Breadcrumb */}
                 <nav className="flex items-center gap-1.5 text-sm mb-2 animate-slide-up" aria-label="Breadcrumb">
-                    <span className="text-slate-400">Dashboard</span>
+                    <span className="text-slate-400">{tCommon('dashboard')}</span>
                     <ChevronRight className="h-3.5 w-3.5 text-slate-300" aria-hidden="true" />
-                    <span className="text-slate-400">Inventory</span>
+                    <span className="text-slate-400">{tCommon('inventory')}</span>
                     <ChevronRight className="h-3.5 w-3.5 text-slate-300" aria-hidden="true" />
-                    <span className="text-slate-600 font-medium">Warehouses</span>
+                    <span className="text-slate-600 font-medium">{t('title')}</span>
                 </nav>
 
                 {/* Header */}
                 <header className="flex items-center justify-between mb-8 animate-slide-up" style={{ animationDelay: '50ms' }}>
-                    <h1 className="text-2xl font-bold tracking-tight text-slate-900">Warehouses</h1>
+                    <h1 className="text-2xl font-bold tracking-tight text-slate-900">{t('title')}</h1>
                     <Button onClick={() => setOpen(true)} className="gap-2">
-                        <Plus className="h-4 w-4" /> Add Warehouse
+                        <Plus className="h-4 w-4" /> {t('add')}
                     </Button>
                 </header>
 
@@ -121,7 +126,7 @@ export default function WarehousesPage() {
                     <div className={`relative search-expandable ${isSearchFocused ? 'max-w-lg' : 'max-w-md'}`} style={{ flex: 1 }}>
                         <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" aria-hidden="true" />
                         <Input
-                            placeholder="Search warehouses..."
+                            placeholder={t('searchPlaceholder')}
                             value={searchQuery}
                             onChange={(e) => setSearchQuery(e.target.value)}
                             onFocus={() => setIsSearchFocused(true)}
@@ -130,13 +135,13 @@ export default function WarehousesPage() {
                             className="pl-10 pr-10 h-10 rounded-lg border-slate-200 bg-white focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all"
                         />
                         {searchQuery && (
-                            <button onClick={() => setSearchQuery("")} aria-label="Clear search" className="absolute right-3 top-1/2 -translate-y-1/2 p-1 rounded-full hover:bg-slate-100 transition-colors">
+                            <button onClick={() => setSearchQuery("")} aria-label={tCommon('clearSearch')} className="absolute right-3 top-1/2 -translate-y-1/2 p-1 rounded-full hover:bg-slate-100 transition-colors">
                                 <X className="h-3.5 w-3.5 text-slate-400" />
                             </button>
                         )}
                     </div>
                     <Button variant="outline" className="h-10 px-4 gap-2 rounded-lg border-slate-200 bg-white text-slate-600 hover:bg-slate-50 hover:text-slate-900 shadow-sm btn-tactile">
-                        <SlidersHorizontal className="h-4 w-4" aria-hidden="true" /> Filter
+                        <SlidersHorizontal className="h-4 w-4" aria-hidden="true" /> {tCommon('filter')}
                     </Button>
                 </section>
 
@@ -145,10 +150,10 @@ export default function WarehousesPage() {
                     <Table aria-label="Warehouses list">
                         <TableHeader>
                             <TableRow className="bg-slate-50/80 border-b border-slate-200">
-                                <TableHead className="w-[60px] py-3.5 px-4 text-xs font-semibold text-slate-500 uppercase tracking-wider">Icon</TableHead>
-                                <TableHead className="py-3.5 px-4 text-xs font-semibold text-slate-500 uppercase tracking-wider">Name</TableHead>
-                                <TableHead className="py-3.5 px-4 text-xs font-semibold text-slate-500 uppercase tracking-wider">Address</TableHead>
-                                <TableHead className="py-3.5 px-4 text-xs font-semibold text-slate-500 uppercase tracking-wider">Date Added</TableHead>
+                                <TableHead className="w-[60px] py-3.5 px-4 text-xs font-semibold text-slate-500 uppercase tracking-wider">{t('columns.icon')}</TableHead>
+                                <TableHead className="py-3.5 px-4 text-xs font-semibold text-slate-500 uppercase tracking-wider">{t('columns.name')}</TableHead>
+                                <TableHead className="py-3.5 px-4 text-xs font-semibold text-slate-500 uppercase tracking-wider">{t('columns.address')}</TableHead>
+                                <TableHead className="py-3.5 px-4 text-xs font-semibold text-slate-500 uppercase tracking-wider">{t('columns.dateAdded')}</TableHead>
                                 <TableHead className="w-[50px] py-3.5 px-4"></TableHead>
                             </TableRow>
                         </TableHeader>
@@ -162,7 +167,7 @@ export default function WarehousesPage() {
                                     <TableCell colSpan={5} className="h-48 text-center text-slate-500">
                                         <div className="flex flex-col items-center gap-3">
                                             <Warehouse className="h-12 w-12 text-slate-300" aria-hidden="true" />
-                                            <span className="text-sm">No warehouses found.</span>
+                                            <span className="text-sm">{t('empty')}</span>
                                         </div>
                                     </TableCell>
                                 </TableRow>
@@ -207,11 +212,11 @@ export default function WarehousesPage() {
                                                 </DropdownMenuTrigger>
                                                 <DropdownMenuContent align="end" className="w-44 rounded-lg shadow-lg border-slate-200 animate-scale-in">
                                                     <DropdownMenuItem className="gap-2.5 cursor-pointer py-2">
-                                                        <Edit2 className="h-4 w-4 text-slate-500" /> Edit Warehouse
+                                                        <Edit2 className="h-4 w-4 text-slate-500" /> {tCommon('edit')}
                                                     </DropdownMenuItem>
                                                     <DropdownMenuSeparator />
                                                     <DropdownMenuItem onClick={() => handleDelete(w._id)} className="gap-2.5 cursor-pointer py-2 text-red-600 focus:text-red-600 focus:bg-red-50">
-                                                        <Trash2 className="h-4 w-4" /> Delete
+                                                        <Trash2 className="h-4 w-4" /> {tCommon('delete')}
                                                     </DropdownMenuItem>
                                                 </DropdownMenuContent>
                                             </DropdownMenu>
@@ -226,7 +231,7 @@ export default function WarehousesPage() {
                 {/* Footer Stats */}
                 {!loading && filteredWarehouses.length > 0 && (
                     <footer className="flex items-center justify-between mt-4 text-sm text-slate-500 animate-slide-up" style={{ animationDelay: '300ms' }}>
-                        <span>Showing {filteredWarehouses.length} of {warehouses.length} warehouses</span>
+                        <span>{tCommon('showing', { count: filteredWarehouses.length, total: warehouses.length })}</span>
                     </footer>
                 )}
             </div>
@@ -237,32 +242,32 @@ export default function WarehousesPage() {
                     <DialogHeader>
                         <DialogTitle className="flex items-center gap-2">
                             <Warehouse className="h-5 w-5 text-orange-500" />
-                            Add Warehouse
+                            {t('dialog.title')}
                         </DialogTitle>
                     </DialogHeader>
                     <form onSubmit={handleSubmit} className="space-y-4">
                         <div className="space-y-2">
-                            <Label>Warehouse Name</Label>
+                            <Label>{t('dialog.name')}</Label>
                             <Input
                                 value={newWarehouse.name}
                                 onChange={e => setNewWarehouse({ ...newWarehouse, name: e.target.value })}
                                 required
-                                placeholder="e.g. Main Warehouse"
+                                placeholder={t('placeholders.name')}
                                 className="input-premium"
                             />
                         </div>
                         <div className="space-y-2">
-                            <Label>Address (Optional)</Label>
+                            <Label>{t('dialog.address')}</Label>
                             <Input
                                 value={newWarehouse.address}
                                 onChange={e => setNewWarehouse({ ...newWarehouse, address: e.target.value })}
-                                placeholder="123 Storage Lane, City"
+                                placeholder={t('placeholders.address')}
                                 className="input-premium"
                             />
                         </div>
                         <DialogFooter>
-                            <Button type="button" variant="outline" onClick={() => setOpen(false)}>Cancel</Button>
-                            <Button type="submit">Save Warehouse</Button>
+                            <Button type="button" variant="outline" onClick={() => setOpen(false)}>{tCommon('cancel')}</Button>
+                            <Button type="submit">{t('dialog.save')}</Button>
                         </DialogFooter>
                     </form>
                 </DialogContent>

@@ -36,6 +36,7 @@ import {
 } from "lucide-react"
 import { motion, AnimatePresence } from "framer-motion"
 import { cn } from "@/lib/utils"
+import { useTranslations } from "next-intl"
 
 // ===== TYPES =====
 
@@ -87,6 +88,9 @@ function SortableCatalogItem({
     onEdit: (item: CatalogItem) => void
     onDelete: (id: string, type: ItemType) => void
 }) {
+    const t = useTranslations('Inventory.catalog')
+    const tCommon = useTranslations('Inventory.common')
+
     const [isAddingChild, setIsAddingChild] = useState(false)
     const [newChildName, setNewChildName] = useState("")
     const [isSubmitting, setIsSubmitting] = useState(false)
@@ -242,14 +246,14 @@ function SortableCatalogItem({
                 {/* Hover Action Bar */}
                 <div className="catalog-actions">
                     {canHaveChildren && (
-                        <button className="catalog-action-btn" onClick={() => { setIsAddingChild(true); if (!isExpanded) onToggle(item._id); }} title="Add Child">
+                        <button className="catalog-action-btn" onClick={() => { setIsAddingChild(true); if (!isExpanded) onToggle(item._id); }} title={t('addChild')}>
                             <Plus className="h-4 w-4" />
                         </button>
                     )}
-                    <button className="catalog-action-btn" onClick={() => onEdit(item)} title="Edit">
+                    <button className="catalog-action-btn" onClick={() => onEdit(item)} title={tCommon('edit')}>
                         <Edit2 className="h-4 w-4" />
                     </button>
-                    <button className="catalog-action-btn catalog-action-btn-danger" onClick={() => onDelete(item._id, item.type)} title="Delete">
+                    <button className="catalog-action-btn catalog-action-btn-danger" onClick={() => onDelete(item._id, item.type)} title={tCommon('delete')}>
                         <Trash2 className="h-4 w-4" />
                     </button>
                 </div>
@@ -277,7 +281,7 @@ function SortableCatalogItem({
                                     if (e.key === "Enter") handleAddChild()
                                     if (e.key === "Escape") { setIsAddingChild(false); setNewChildName(""); }
                                 }}
-                                placeholder={item.type === "category" ? "New subcategory..." : "New variant..."}
+                                placeholder={item.type === "category" ? t('newSubcategory') : t('newVariant')}
                                 className="h-8 flex-1 text-sm bg-transparent border-0 focus-visible:ring-0"
                                 disabled={isSubmitting}
                             />
@@ -328,6 +332,9 @@ function SortableCatalogItem({
 // ===== MAIN CATALOG TREE =====
 
 export function CatalogTree({ categories, products = [], onRefresh }: CatalogTreeProps) {
+    const t = useTranslations('Inventory.catalog')
+    const tCommon = useTranslations('Inventory.common')
+
     const [expanded, setExpanded] = useState<Record<string, boolean>>({})
     const [isAddingRoot, setIsAddingRoot] = useState(false)
     const [newRootName, setNewRootName] = useState("")
@@ -389,13 +396,13 @@ export function CatalogTree({ categories, products = [], onRefresh }: CatalogTre
     }
 
     const handleDelete = async (id: string, type: ItemType) => {
-        if (!confirm(`Delete this ${type}?`)) return
+        if (!confirm(t('deleteConfirm', { type }))) return
         await fetch(type === "category" ? `http://localhost:8000/categories/${id}` : `http://localhost:8000/products/${id}`, { method: "DELETE" })
         onRefresh()
     }
 
     const handleEdit = (item: CatalogItem) => {
-        const newName = prompt(`Edit ${item.type} name:`, item.name)
+        const newName = prompt(t('editPrompt', { type: item.type }), item.name)
         if (newName && newName !== item.name) {
             fetch(item.type === "category" ? `http://localhost:8000/categories/${item._id}` : `http://localhost:8000/products/${item._id}`,
                 { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: newName }) }
@@ -414,17 +421,17 @@ export function CatalogTree({ categories, products = [], onRefresh }: CatalogTre
                 <div className="flex items-center gap-4 flex-1">
                     <div className="catalog-search flex items-center gap-2 px-3 py-2 flex-1 max-w-xs">
                         <Search className="h-4 w-4 text-slate-400" />
-                        <input type="text" placeholder="Search catalog..." value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)}
+                        <input type="text" placeholder={t('search')} value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)}
                             className="flex-1 bg-transparent border-0 text-sm text-slate-700 placeholder:text-slate-400 focus:outline-none" />
                     </div>
-                    <span className="text-xs text-slate-500 font-medium">{categories.length} categories • {products.length} products</span>
+                    <span className="text-xs text-slate-500 font-medium">{t('stats', { categories: categories.length, products: products.length })}</span>
                 </div>
                 <div className="flex items-center gap-1">
                     <Button variant="ghost" size="sm" onClick={expandAll} className="text-xs text-slate-500 hover:text-slate-700 hover:bg-slate-100 gap-1.5">
-                        <ChevronDown className="h-3 w-3" /> Expand
+                        <ChevronDown className="h-3 w-3" /> {t('expand')}
                     </Button>
                     <Button variant="ghost" size="sm" onClick={collapseAll} className="text-xs text-slate-500 hover:text-slate-700 hover:bg-slate-100 gap-1.5">
-                        <ChevronRight className="h-3 w-3" /> Collapse
+                        <ChevronRight className="h-3 w-3" /> {t('collapse')}
                     </Button>
                 </div>
             </div>
@@ -435,9 +442,9 @@ export function CatalogTree({ categories, products = [], onRefresh }: CatalogTre
                     {tree.length === 0 && !isAddingRoot ? (
                         <div className="catalog-empty flex flex-col items-center justify-center py-14 text-center">
                             <div className="p-4 rounded-2xl bg-blue-50 border border-blue-100 mb-4"><Folder className="h-8 w-8 text-blue-500" /></div>
-                            <p className="text-sm font-medium text-slate-700 mb-1">No categories yet</p>
-                            <p className="text-xs text-slate-500 mb-4">Create your first category</p>
-                            <Button onClick={() => setIsAddingRoot(true)} className="gap-2"><Plus className="h-4 w-4" /> Add Category</Button>
+                            <p className="text-sm font-medium text-slate-700 mb-1">{t('emptyTitle')}</p>
+                            <p className="text-xs text-slate-500 mb-4">{t('emptyDesc')}</p>
+                            <Button onClick={() => setIsAddingRoot(true)} className="gap-2"><Plus className="h-4 w-4" /> {t('addCategory')}</Button>
                         </div>
                     ) : (
                         <div>
@@ -455,7 +462,7 @@ export function CatalogTree({ categories, products = [], onRefresh }: CatalogTre
                                             <div className="catalog-icon catalog-icon-category"><Folder className="h-3.5 w-3.5 text-white" /></div>
                                             <Input ref={rootInputRef} value={newRootName} onChange={(e) => setNewRootName(e.target.value)}
                                                 onKeyDown={(e) => { if (e.key === "Enter") handleAddRoot(); if (e.key === "Escape") { setIsAddingRoot(false); setNewRootName(""); } }}
-                                                placeholder="New category name..." className="h-8 flex-1 text-sm bg-transparent border-0 focus-visible:ring-0" />
+                                                placeholder={t('newSubcategory')} className="h-8 flex-1 text-sm bg-transparent border-0 focus-visible:ring-0" />
                                             <Button size="icon" className="h-7 w-7 bg-blue-500 hover:bg-blue-600" onClick={handleAddRoot} disabled={!newRootName.trim()}>
                                                 <Check className="h-3.5 w-3.5" />
                                             </Button>
@@ -469,7 +476,7 @@ export function CatalogTree({ categories, products = [], onRefresh }: CatalogTre
 
                             {!isAddingRoot && tree.length > 0 && (
                                 <button onClick={() => setIsAddingRoot(true)} className="flex items-center gap-2 py-2.5 px-3 mt-2 ml-6 text-sm text-slate-400 hover:text-blue-500 rounded-lg hover:bg-blue-50">
-                                    <Plus className="h-4 w-4" /> Add category
+                                    <Plus className="h-4 w-4" /> {t('addCategory')}
                                 </button>
                             )}
                         </div>
@@ -479,9 +486,9 @@ export function CatalogTree({ categories, products = [], onRefresh }: CatalogTre
 
             {/* Footer */}
             <div className="flex items-center justify-center gap-4 px-5 py-3 border-t border-slate-100 bg-slate-50/50 rounded-b-xl">
-                <div className="legend-pill"><div className="catalog-icon catalog-icon-category" style={{ width: 16, height: 16 }}><Folder className="h-2.5 w-2.5 text-white" /></div>Category</div>
-                <div className="legend-pill"><div className="catalog-icon catalog-icon-product" style={{ width: 16, height: 16 }}><Package className="h-2.5 w-2.5 text-white" /></div>Product</div>
-                <div className="legend-pill"><div className="catalog-icon catalog-icon-variant" style={{ width: 14, height: 14 }}><Tag className="h-2 w-2 text-white" /></div>Variant</div>
+                <div className="legend-pill"><div className="catalog-icon catalog-icon-category" style={{ width: 16, height: 16 }}><Folder className="h-2.5 w-2.5 text-white" /></div>{t('legend.category')}</div>
+                <div className="legend-pill"><div className="catalog-icon catalog-icon-product" style={{ width: 16, height: 16 }}><Package className="h-2.5 w-2.5 text-white" /></div>{t('legend.product')}</div>
+                <div className="legend-pill"><div className="catalog-icon catalog-icon-variant" style={{ width: 14, height: 14 }}><Tag className="h-2 w-2 text-white" /></div>{t('legend.variant')}</div>
             </div>
         </div>
     )

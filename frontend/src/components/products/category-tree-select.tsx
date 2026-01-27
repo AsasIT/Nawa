@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback, useRef, useMemo } from "react"
 import { ChevronRight, Folder, FolderOpen, Check, Search, X } from "lucide-react"
 import { motion, AnimatePresence } from "framer-motion"
+import { useTranslations } from "next-intl"
 import { cn } from "@/lib/utils"
 import {
     Popover,
@@ -309,6 +310,7 @@ export function CategoryTreeSelect({
     placeholder = "Select Category",
     className,
 }: CategoryTreeSelectProps) {
+    const t = useTranslations('Inventory.categories')
     const [open, setOpen] = useState(false)
     const [categories, setCategories] = useState<Category[]>([])
     const [expandedIds, setExpandedIds] = useState<Set<string>>(new Set())
@@ -590,7 +592,7 @@ export function CategoryTreeSelect({
                             ref={searchInputRef}
                             value={searchQuery}
                             onChange={e => setSearchQuery(e.target.value)}
-                            placeholder="Search categories..."
+                            placeholder={t('search')}
                             className="pl-9 pr-8 h-9 rounded-lg border-slate-200 text-[13px] focus-visible:ring-blue-500"
                         />
                         {searchQuery && (
@@ -616,11 +618,11 @@ export function CategoryTreeSelect({
                         </div>
                     ) : categories.length === 0 ? (
                         <div className="text-center py-8 text-[13px] text-slate-500">
-                            No categories found
+                            {t('noCategories')}
                         </div>
                     ) : searchQuery && matchingIds.size === 0 ? (
                         <div className="text-center py-8 text-[13px] text-slate-500">
-                            No matching categories
+                            {t('noMatching')}
                         </div>
                     ) : (
                         <div className="space-y-0.5">
@@ -647,9 +649,9 @@ export function CategoryTreeSelect({
                 {/* Keyboard hints */}
                 <div className="sticky bottom-0 px-3 py-1.5 border-t border-slate-100 bg-slate-50/90 backdrop-blur-sm">
                     <div className="flex items-center gap-3 text-[10px] text-slate-400">
-                        <span><kbd className="px-1 py-0.5 bg-white rounded border text-[9px]">↑↓</kbd> Navigate</span>
-                        <span><kbd className="px-1 py-0.5 bg-white rounded border text-[9px]">←→</kbd> Expand</span>
-                        <span><kbd className="px-1 py-0.5 bg-white rounded border text-[9px]">Enter</kbd> Select</span>
+                        <span><kbd className="px-1 py-0.5 bg-white rounded border text-[9px]">↑↓</kbd> {t('hints.navigate')}</span>
+                        <span><kbd className="px-1 py-0.5 bg-white rounded border text-[9px]">←→</kbd> {t('hints.expand')}</span>
+                        <span><kbd className="px-1 py-0.5 bg-white rounded border text-[9px]">Enter</kbd> {t('hints.select')}</span>
                     </div>
                 </div>
             </PopoverContent>

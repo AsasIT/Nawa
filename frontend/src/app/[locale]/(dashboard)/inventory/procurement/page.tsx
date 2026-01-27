@@ -6,6 +6,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { Input } from "@/components/ui/input"
 import { Plus, ShoppingCart, Calendar, Truck, Search, SlidersHorizontal, ChevronRight, X, MoreVertical, Edit2, Trash2, Eye } from "lucide-react"
+import { useTranslations } from "next-intl"
 
 // --- Sub-components ---
 
@@ -23,6 +24,7 @@ function SkeletonRow() {
 }
 
 function StatusBadge({ status }: { status: string }) {
+    const t = useTranslations('Inventory.procurement.status')
     const statusStyles: Record<string, string> = {
         pending: "bg-amber-50 text-amber-700",
         ordered: "bg-blue-50 text-blue-700",
@@ -30,15 +32,18 @@ function StatusBadge({ status }: { status: string }) {
         completed: "bg-emerald-50 text-emerald-700",
         cancelled: "bg-rose-50 text-rose-700",
     }
-    const style = statusStyles[status?.toLowerCase()] || statusStyles.pending
+    const key = status?.toLowerCase() || 'pending';
+    const style = statusStyles[key] || statusStyles.pending
     return (
         <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold capitalize ${style}`}>
-            {status || "pending"}
+            {t(key as any)}
         </span>
     )
 }
 
 function EmptySearchResults({ query, onClear }: { query: string; onClear: () => void }) {
+    const t = useTranslations('Inventory.procurement')
+    const tCommon = useTranslations('Inventory.common')
     return (
         <TableRow>
             <TableCell colSpan={6} className="h-48 text-center">
@@ -47,11 +52,11 @@ function EmptySearchResults({ query, onClear }: { query: string; onClear: () => 
                         <Search className="h-7 w-7 text-slate-300" />
                     </div>
                     <div>
-                        <p className="text-sm font-medium text-slate-700">No results found</p>
-                        <p className="text-sm text-slate-500 mt-1">No orders match "{query}"</p>
+                        <p className="text-sm font-medium text-slate-700">{tCommon('noResults')}</p>
+                        <p className="text-sm text-slate-500 mt-1">{t('noMatch', { query })}</p>
                     </div>
                     <Button variant="outline" size="sm" onClick={onClear} className="gap-2 rounded-lg btn-tactile">
-                        <X className="h-4 w-4" /> Clear Search
+                        <X className="h-4 w-4" /> {tCommon('clearSearch')}
                     </Button>
                 </div>
             </TableCell>
@@ -62,6 +67,8 @@ function EmptySearchResults({ query, onClear }: { query: string; onClear: () => 
 // --- Main Page ---
 
 export default function ProcurementPage() {
+    const t = useTranslations('Inventory.procurement')
+    const tCommon = useTranslations('Inventory.common')
     const [orders, setOrders] = useState<any[]>([])
     const [loading, setLoading] = useState(true)
     const [searchQuery, setSearchQuery] = useState("")
@@ -83,7 +90,7 @@ export default function ProcurementPage() {
     }, [])
 
     const handleDelete = async (id: string) => {
-        if (!confirm("Are you sure you want to delete this order?")) return
+        if (!confirm(t('deleteConfirm'))) return
         await fetch(`http://localhost:8000/procurement/${id}`, { method: "DELETE" })
         fetchOrders()
     }
@@ -103,18 +110,18 @@ export default function ProcurementPage() {
 
                 {/* Breadcrumb */}
                 <nav className="flex items-center gap-1.5 text-sm mb-2 animate-slide-up" aria-label="Breadcrumb">
-                    <span className="text-slate-400">Dashboard</span>
+                    <span className="text-slate-400">{tCommon('dashboard')}</span>
                     <ChevronRight className="h-3.5 w-3.5 text-slate-300" aria-hidden="true" />
-                    <span className="text-slate-400">Inventory</span>
+                    <span className="text-slate-400">{tCommon('inventory')}</span>
                     <ChevronRight className="h-3.5 w-3.5 text-slate-300" aria-hidden="true" />
-                    <span className="text-slate-600 font-medium">Procurement</span>
+                    <span className="text-slate-600 font-medium">{t('title')}</span>
                 </nav>
 
                 {/* Header */}
                 <header className="flex items-center justify-between mb-8 animate-slide-up" style={{ animationDelay: '50ms' }}>
-                    <h1 className="text-2xl font-bold tracking-tight text-slate-900">Procurement</h1>
+                    <h1 className="text-2xl font-bold tracking-tight text-slate-900">{t('title')}</h1>
                     <Button className="gap-2">
-                        <Plus className="h-4 w-4" /> New Order
+                        <Plus className="h-4 w-4" /> {t('newOrder')}
                     </Button>
                 </header>
 
@@ -123,7 +130,7 @@ export default function ProcurementPage() {
                     <div className={`relative search-expandable ${isSearchFocused ? 'max-w-lg' : 'max-w-md'}`} style={{ flex: 1 }}>
                         <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" aria-hidden="true" />
                         <Input
-                            placeholder="Search orders..."
+                            placeholder={t('searchPlaceholder')}
                             value={searchQuery}
                             onChange={(e) => setSearchQuery(e.target.value)}
                             onFocus={() => setIsSearchFocused(true)}
@@ -132,13 +139,13 @@ export default function ProcurementPage() {
                             className="pl-10 pr-10 h-10 rounded-lg border-slate-200 bg-white focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all"
                         />
                         {searchQuery && (
-                            <button onClick={() => setSearchQuery("")} aria-label="Clear search" className="absolute right-3 top-1/2 -translate-y-1/2 p-1 rounded-full hover:bg-slate-100 transition-colors">
+                            <button onClick={() => setSearchQuery("")} aria-label={tCommon('clearSearch')} className="absolute right-3 top-1/2 -translate-y-1/2 p-1 rounded-full hover:bg-slate-100 transition-colors">
                                 <X className="h-3.5 w-3.5 text-slate-400" />
                             </button>
                         )}
                     </div>
                     <Button variant="outline" className="h-10 px-4 gap-2 rounded-lg border-slate-200 bg-white text-slate-600 hover:bg-slate-50 hover:text-slate-900 shadow-sm btn-tactile">
-                        <SlidersHorizontal className="h-4 w-4" aria-hidden="true" /> Filter
+                        <SlidersHorizontal className="h-4 w-4" aria-hidden="true" /> {tCommon('filter')}
                     </Button>
                 </section>
 
@@ -147,12 +154,12 @@ export default function ProcurementPage() {
                     <Table aria-label="Purchase orders list">
                         <TableHeader>
                             <TableRow className="bg-slate-50/80 border-b border-slate-200">
-                                <TableHead className="w-[60px] py-3.5 px-4 text-xs font-semibold text-slate-500 uppercase tracking-wider">Icon</TableHead>
-                                <TableHead className="py-3.5 px-4 text-xs font-semibold text-slate-500 uppercase tracking-wider">PO #</TableHead>
-                                <TableHead className="py-3.5 px-4 text-xs font-semibold text-slate-500 uppercase tracking-wider">Supplier</TableHead>
-                                <TableHead className="py-3.5 px-4 text-xs font-semibold text-slate-500 uppercase tracking-wider">Status</TableHead>
-                                <TableHead className="py-3.5 px-4 text-xs font-semibold text-slate-500 uppercase tracking-wider">Order Date</TableHead>
-                                <TableHead className="py-3.5 px-4 text-xs font-semibold text-slate-500 uppercase tracking-wider">Expected</TableHead>
+                                <TableHead className="w-[60px] py-3.5 px-4 text-xs font-semibold text-slate-500 uppercase tracking-wider">{t('columns.icon')}</TableHead>
+                                <TableHead className="py-3.5 px-4 text-xs font-semibold text-slate-500 uppercase tracking-wider">{t('columns.poNumber')}</TableHead>
+                                <TableHead className="py-3.5 px-4 text-xs font-semibold text-slate-500 uppercase tracking-wider">{t('columns.supplier')}</TableHead>
+                                <TableHead className="py-3.5 px-4 text-xs font-semibold text-slate-500 uppercase tracking-wider">{t('columns.status')}</TableHead>
+                                <TableHead className="py-3.5 px-4 text-xs font-semibold text-slate-500 uppercase tracking-wider">{t('columns.orderDate')}</TableHead>
+                                <TableHead className="py-3.5 px-4 text-xs font-semibold text-slate-500 uppercase tracking-wider">{t('columns.expected')}</TableHead>
                                 <TableHead className="w-[50px] py-3.5 px-4"></TableHead>
                             </TableRow>
                         </TableHeader>
@@ -166,7 +173,7 @@ export default function ProcurementPage() {
                                     <TableCell colSpan={7} className="h-48 text-center text-slate-500">
                                         <div className="flex flex-col items-center gap-3">
                                             <ShoppingCart className="h-12 w-12 text-slate-300" aria-hidden="true" />
-                                            <span className="text-sm">No purchase orders found.</span>
+                                            <span className="text-sm">{t('empty')}</span>
                                         </div>
                                     </TableCell>
                                 </TableRow>
@@ -219,14 +226,14 @@ export default function ProcurementPage() {
                                                 </DropdownMenuTrigger>
                                                 <DropdownMenuContent align="end" className="w-44 rounded-lg shadow-lg border-slate-200 animate-scale-in">
                                                     <DropdownMenuItem className="gap-2.5 cursor-pointer py-2">
-                                                        <Eye className="h-4 w-4 text-slate-500" /> View Details
+                                                        <Eye className="h-4 w-4 text-slate-500" /> {t('actions.viewDetails')}
                                                     </DropdownMenuItem>
                                                     <DropdownMenuItem className="gap-2.5 cursor-pointer py-2">
-                                                        <Edit2 className="h-4 w-4 text-slate-500" /> Edit Order
+                                                        <Edit2 className="h-4 w-4 text-slate-500" /> {t('actions.editOrder')}
                                                     </DropdownMenuItem>
                                                     <DropdownMenuSeparator />
                                                     <DropdownMenuItem onClick={() => handleDelete(po._id)} className="gap-2.5 cursor-pointer py-2 text-red-600 focus:text-red-600 focus:bg-red-50">
-                                                        <Trash2 className="h-4 w-4" /> Delete
+                                                        <Trash2 className="h-4 w-4" /> {t('actions.delete')}
                                                     </DropdownMenuItem>
                                                 </DropdownMenuContent>
                                             </DropdownMenu>
@@ -241,7 +248,7 @@ export default function ProcurementPage() {
                 {/* Footer Stats */}
                 {!loading && filteredOrders.length > 0 && (
                     <footer className="flex items-center justify-between mt-4 text-sm text-slate-500 animate-slide-up" style={{ animationDelay: '300ms' }}>
-                        <span>Showing {filteredOrders.length} of {orders.length} orders</span>
+                        <span>{tCommon('showing', { count: filteredOrders.length, total: orders.length })}</span>
                     </footer>
                 )}
             </div>

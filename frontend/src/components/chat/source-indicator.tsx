@@ -1,5 +1,6 @@
 import { Facebook, Instagram, MessageCircle, ShoppingBag } from "lucide-react"
 import { cn } from "@/lib/utils"
+import { useTranslations } from "next-intl"
 
 export type MessageSource = "whatsapp" | "instagram" | "facebook" | "storefront" | "tiktok";
 
@@ -10,6 +11,8 @@ interface SourceIndicatorProps {
 }
 
 export function SourceIndicator({ source, className, showLabel = false }: SourceIndicatorProps) {
+    const t = useTranslations('Chat.sources')
+
     const getIcon = () => {
         switch (source) {
             case "whatsapp": return <MessageCircle className="h-full w-full" />;
@@ -34,12 +37,12 @@ export function SourceIndicator({ source, className, showLabel = false }: Source
 
     const getLabel = () => {
         switch (source) {
-            case "whatsapp": return "WhatsApp";
-            case "instagram": return "Instagram";
-            case "facebook": return "Facebook";
-            case "storefront": return "Storefront";
-            case "tiktok": return "TikTok";
-            default: return "Unknown";
+            case "whatsapp": return t('whatsapp');
+            case "instagram": return t('instagram');
+            case "facebook": return t('facebook');
+            case "storefront": return t('storefront');
+            case "tiktok": return t('tiktok');
+            default: return t('unknown');
         }
     }
 

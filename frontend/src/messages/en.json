@@ -1,5 +1,9 @@
 {
   "Sidebar": {
+    "logo": {
+      "brand": "Nawa",
+      "plan": "Pro"
+    },
     "dashboard": "Dashboard",
     "orders": "Orders",
     "chat": "Chat",
@@ -29,7 +33,12 @@
     "loginButton": "Sign In",
     "loggingIn": "Signing in...",
     "footerText": "Don't have an account?",
-    "registerLink": "Register for free"
+    "registerLink": "Register for free",
+    "errors": {
+      "emailNotFound": "Email address not found",
+      "incorrectPassword": "Incorrect password",
+      "general": "Login failed. Please try again."
+    }
   },
   "Customers": {
     "title": "Customers",
@@ -49,7 +58,23 @@
     "revenueOverview": "Revenue Overview",
     "sinceLastHour": "since last hour",
     "salesTotal": "You made {count} sales total.",
-    "revenueDescription": "Your daily revenue performance for the current year."
+    "revenueDescription": "Your daily revenue performance for the current year.",
+    "viewAll": "View all",
+    "total": "Total",
+    "months": {
+      "jan": "Jan",
+      "feb": "Feb",
+      "mar": "Mar",
+      "apr": "Apr",
+      "may": "May",
+      "jun": "Jun",
+      "jul": "Jul",
+      "aug": "Aug",
+      "sep": "Sep",
+      "oct": "Oct",
+      "nov": "Nov",
+      "dec": "Dec"
+    }
   },
   "Products": {
     "title": "Products",
@@ -67,7 +92,6 @@
       "basicInfo": "Basic Information",
       "pricing": "Pricing",
       "inventory": "Inventory & Variants",
-      "media": "Media",
       "identification": "Identification",
       "save": "Save Product",
       "saving": "Saving...",
@@ -101,7 +125,52 @@
         "ratePerService": "Rate per service",
         "none": "None",
         "scanBarcode": "Scan barcode...",
-        "enterDescription": "Enter full product description..."
+        "scanOrGen": "Scan or generate...",
+        "genOrEnter": "Generate or enter...",
+        "enterDescription": "Enter full product description...",
+        "nameAr": "Product Name (Arabic)"
+      },
+      "help": {
+        "description": "Provide a detailed product description to help customers make informed decisions."
+      },
+      "media": {
+        "title": "Media",
+        "galleryLabel": "Product Gallery (3 Images)",
+        "slot": "Slot",
+        "help": "Upload up to 3 high-quality images. These will be displayed when no specific variant is selected."
+      },
+      "visibility": {
+        "private": "Private",
+        "market": "Market",
+        "storefront": "Storefront"
+      },
+      "variants": {
+        "enable": "Enable Variants",
+        "add": "Add",
+        "size": "Size",
+        "color": "Color",
+        "quantity": "Quantity",
+        "warehouse": "Warehouse",
+        "sku": "SKU",
+        "barcode": "Barcode",
+        "images": "Images (up to 3)",
+        "trackStock": "Track Stock",
+        "summary": "{count} variants • {stock} total stock",
+        "noVariants": "No variants added yet",
+        "mediaUsed": "{count} of 3 used",
+        "placeholders": {
+          "size": "e.g. Medium",
+          "color": "e.g. Red",
+          "quantity": "0",
+          "select": "Select...",
+          "autoGen": "Auto-gen",
+          "scan": "Scan..."
+        },
+        "errors": {
+          "missingBarcode": "Variant {variant} is missing a barcode. Data must be sealed.",
+          "missingImage": "Variant {variant} must have at least one image.",
+          "missingWarehouse": "Variant {variant} must have a warehouse assigned."
+        }
       }
     },
     "loading": "Loading...",
@@ -109,8 +178,16 @@
   },
   "Orders": {
     "title": "Orders",
+    "currency": "USD",
+    "breadcrumbs": {
+      "dashboard": "Dashboard"
+    },
     "loading": "Loading...",
+    "searchPlaceholder": "Search orders...",
+    "filter": "Filter",
+    "showing": "Showing {count} of {total} orders",
     "noOrders": "No orders found.",
+    "emptyDesc": "There are no orders matching your current criteria.",
     "columns": {
       "customer": "Customer",
       "date": "Date",
@@ -160,6 +237,10 @@
     "title": "Settings",
     "subtitle": "Manage your store settings and integrations.",
     "items": {
+      "company": {
+        "title": "Company",
+        "description": "Configure your business details and SKU prefix"
+      },
       "channels": {
         "title": "Channels",
         "description": "Connect your social media accounts (WhatsApp, Instagram, Facebook)."
@@ -176,6 +257,47 @@
         "title": "Billing",
         "description": "Manage your subscription and billing details."
       }
+    },
+    "company": {
+      "title": "Company Settings",
+      "subtitle": "Manage your business details and SKU configuration",
+      "identity": {
+        "title": "Business Identity",
+        "nameEn": "Company Name (English)",
+        "nameAr": "Company Name (Arabic)",
+        "descEn": "Description (English)",
+        "descAr": "Description (Arabic)"
+      },
+      "sku": {
+        "title": "SKU Configuration",
+        "prefix": "SKU Company Prefix",
+        "prefixDesc": "This 2-character code will prefix all your SKUs. Example:",
+        "tax": "Tax Registration Number"
+      },
+      "contact": {
+        "title": "Contact Information",
+        "phone": "Phone",
+        "email": "Email",
+        "website": "Website",
+        "addrEn": "Address (English)",
+        "addrAr": "Address (Arabic)"
+      },
+      "save": "Save Settings",
+      "saving": "Saving...",
+      "saved": "Settings saved!",
+      "placeholders": {
+        "name": "Nawa Trading Co.",
+        "nameAr": "Nawa Trading Co. (Arabic)",
+        "desc": "Your business description...",
+        "descAr": "Your business description (Arabic)...",
+        "prefix": "NW",
+        "tax": "VAT/TAX Number",
+        "phone": "+966 12 345 6789",
+        "email": "contact@company.com",
+        "website": "https://company.com",
+        "addr": "123 Main Street, City, Country",
+        "addrAr": "Address in Arabic..."
+      }
     }
   },
   "Chat": {
@@ -183,7 +305,43 @@
     "search": "Search messages...",
     "loading": "Loading chats...",
     "select": "Select a conversation to start chatting",
-    "typeReply": "Type your reply..."
+    "typeReply": "Type your reply...",
+    "header": {
+      "aiHandling": "AI Handling",
+      "takeOver": "Take Over",
+      "orders": "Orders"
+    },
+    "status": {
+      "inquiry": "Inquiry",
+      "negotiating": "Negotiating",
+      "conversion": "Conversion",
+      "fulfilled": "Fulfilled"
+    },
+    "sources": {
+      "whatsapp": "WhatsApp",
+      "instagram": "Instagram",
+      "facebook": "Facebook",
+      "storefront": "Storefront",
+      "tiktok": "TikTok",
+      "unknown": "Unknown"
+    },
+    "today": "Today",
+    "empty": "No messages yet. Start the conversation!",
+    "aiAssistant": "AI Assistant",
+    "loadingConversations": "Loading CRMs...",
+    "noConversations": "No conversations found.",
+    "needsAttention": "Needs Attention",
+    "aiHandling": "✨ AI is currently handling this conversation.",
+    "takeOver": "Take over",
+    "replyManually": "to reply manually.",
+    "pressEnter": "Press <kbd>Enter</kbd> to send",
+    "selectLead": "Select a lead",
+    "connectSources": "Connect your sources to see real-time customer inquiries here.",
+    "time": {
+      "now": "Now",
+      "m": "m",
+      "h": "h"
+    }
   },
   "Channels": {
     "title": "Channels",
@@ -213,6 +371,181 @@
         "name": "TikTok Shop",
         "description": "Connect your TikTok Shop for order messages."
       }
+    }
+  },
+  "Inventory": {
+    "common": {
+      "dashboard": "Dashboard",
+      "inventory": "Inventory",
+      "filter": "Filter",
+      "actions": "Actions",
+      "edit": "Edit",
+      "delete": "Delete",
+      "cancel": "Cancel",
+      "save": "Save",
+      "search": "Search...",
+      "noResults": "No results found",
+      "clearSearch": "Clear Search",
+      "showing": "Showing {count} of {total} items"
+    },
+    "categories": {
+      "title": "Catalog Organizer",
+      "subtitle": "Organize your categories, products, and variants in a visual hierarchy",
+      "loading": "Loading catalog...",
+      "search": "Search categories...",
+      "noCategories": "No categories found",
+      "noMatching": "No matching categories",
+      "hints": {
+        "navigate": "Navigate",
+        "expand": "Expand",
+        "select": "Select"
+      },
+      "shortcuts": {
+        "save": "to save",
+        "cancel": "to cancel",
+        "reorder": "to reorder"
+      }
+    },
+    "suppliers": {
+      "title": "Suppliers",
+      "add": "Add Supplier",
+      "searchPlaceholder": "Search suppliers...",
+      "noMatch": "No suppliers match \"{query}\"",
+      "empty": "No suppliers found.",
+      "dialog": {
+        "title": "Add Supplier",
+        "companyName": "Company Name",
+        "contactPerson": "Contact Person",
+        "email": "Email",
+        "phone": "Phone",
+        "save": "Save Supplier"
+      },
+      "columns": {
+        "icon": "Icon",
+        "company": "Company",
+        "contact": "Contact",
+        "email": "Email",
+        "phone": "Phone"
+      },
+      "placeholders": {
+        "company": "e.g. Acme Supplies Inc.",
+        "contact": "John Doe",
+        "email": "contact@company.com"
+      }
+    },
+    "warehouses": {
+      "title": "Warehouses",
+      "add": "Add Warehouse",
+      "searchPlaceholder": "Search warehouses...",
+      "noMatch": "No warehouses match \"{query}\"",
+      "empty": "No warehouses found.",
+      "dialog": {
+        "title": "Add Warehouse",
+        "name": "Warehouse Name",
+        "address": "Address (Optional)",
+        "save": "Save Warehouse"
+      },
+      "columns": {
+        "icon": "Icon",
+        "name": "Name",
+        "address": "Address",
+        "dateAdded": "Date Added"
+      },
+      "placeholders": {
+        "name": "e.g. Main Warehouse",
+        "address": "123 Storage Lane, City"
+      }
+    },
+    "procurement": {
+      "title": "Procurement",
+      "newOrder": "New Order",
+      "searchPlaceholder": "Search orders...",
+      "noMatch": "No orders match \"{query}\"",
+      "empty": "No purchase orders found.",
+      "deleteConfirm": "Are you sure you want to delete this order?",
+      "columns": {
+        "icon": "Icon",
+        "poNumber": "PO #",
+        "supplier": "Supplier",
+        "status": "Status",
+        "orderDate": "Order Date",
+        "expected": "Expected"
+      },
+      "actions": {
+        "viewDetails": "View Details",
+        "editOrder": "Edit Order",
+        "delete": "Delete"
+      },
+      "status": {
+        "pending": "Pending",
+        "ordered": "Ordered",
+        "shipped": "Shipped",
+        "completed": "Completed",
+        "cancelled": "Cancelled",
+        "draft": "Draft",
+        "arrived": "Arrived"
+      }
+    },
+    "products": {
+      "title": "Products",
+      "add": "Add Product",
+      "searchPlaceholder": "Search products...",
+      "noMatch": "No products match \"{query}\"",
+      "empty": "No products found.",
+      "columns": {
+        "image": "Image",
+        "product": "Product",
+        "category": "Category",
+        "stock": "Stock",
+        "price": "Price"
+      },
+      "actions": {
+        "viewDetails": "View Details",
+        "editProduct": "Edit Product",
+        "duplicate": "Duplicate",
+        "delete": "Delete"
+      },
+      "deleteConfirm": "Are you sure you want to delete {name}?",
+      "uncategorized": "Uncategorized",
+      "stockStatus": {
+        "inStock": "In Stock",
+        "lowStock": "Low Stock",
+        "outOfStock": "Out of Stock"
+      }
+    },
+    "catalog": {
+      "search": "Search catalog...",
+      "stats": "{categories} categories • {products} products",
+      "expand": "Expand",
+      "collapse": "Collapse",
+      "emptyTitle": "No categories yet",
+      "emptyDesc": "Create your first category",
+      "addCategory": "Add Category",
+      "addChild": "Add category",
+      "legend": {
+        "category": "Category",
+        "product": "Product",
+        "variant": "Variant"
+      },
+      "editPrompt": "Edit {type} name:",
+      "deleteConfirm": "Delete this {type}?",
+      "newSubcategory": "New subcategory...",
+      "newVariant": "New variant..."
+    },
+    "categoryDialog": {
+      "addTitle": "Add Category",
+      "editTitle": "Edit Category",
+      "addDesc": "Create a new product category.",
+      "editDesc": "Update category details.",
+      "name": "Name",
+      "parent": "Parent Category",
+      "selectParent": "Select Parent",
+      "none": "None (Top Level)",
+      "description": "Description",
+      "placeholder": "e.g. Men's Clothing",
+      "saving": "Saving...",
+      "save": "Save",
+      "cancel": "Cancel"
     }
   }
 }

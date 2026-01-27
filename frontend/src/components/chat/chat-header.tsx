@@ -6,6 +6,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Sparkles, UserCheck, Search, ShoppingBag } from "lucide-react"
 import { SourceIndicator, MessageSource } from "./source-indicator"
 import { cn } from "@/lib/utils"
+import { useTranslations } from "next-intl"
 
 export type LeadStatus = "inquiry" | "negotiating" | "conversion" | "fulfilled";
 
@@ -30,6 +31,7 @@ export function ChatHeader({
     onTakeOver,
     onViewOrders
 }: ChatHeaderProps) {
+    const t = useTranslations('Chat')
 
     const getStatusStyles = (s: LeadStatus) => {
         switch (s) {
@@ -38,6 +40,16 @@ export function ChatHeader({
             case "conversion": return "bg-blue-50 text-blue-700 border-blue-200";
             case "fulfilled": return "bg-emerald-50 text-emerald-700 border-emerald-200";
             default: return "bg-slate-100 text-slate-700 border-slate-200";
+        }
+    }
+
+    const getStatusLabel = (s: LeadStatus) => {
+        switch (s) {
+            case "inquiry": return t('status.inquiry');
+            case "negotiating": return t('status.negotiating');
+            case "conversion": return t('status.conversion');
+            case "fulfilled": return t('status.fulfilled');
+            default: return s;
         }
     }
 
@@ -53,43 +65,35 @@ export function ChatHeader({
 
                 <div>
                     <div className="flex items-center gap-2">
-                        <h3 className="font-bold text-slate-900">{customerName}</h3>
-                        <SourceIndicator source={source} className="scale-90" />
+                        <h2 className="font-semibold text-slate-900">{customerName}</h2>
                         {aiHandling && (
-                            <Badge variant="secondary" className="gap-1 bg-indigo-50 text-indigo-700 border-indigo-100 px-2 h-5 text-[10px]">
-                                <Sparkles className="h-2.5 w-2.5" /> AI Handling
+                            <Badge variant="secondary" className="bg-purple-50 text-purple-700 border-purple-100 gap-1 h-5 px-1.5">
+                                <Sparkles className="h-3 w-3" /> {t('header.aiHandling')}
                             </Badge>
                         )}
-                    </div>
-
-                    <div className="flex items-center gap-2 mt-1">
-                        <Badge variant="outline" className={cn("text-[10px] h-5 px-2 font-medium border capitalize", getStatusStyles(status))}>
-                            {status}
+                        <Badge variant="outline" className={cn("capitalize font-normal h-5 px-1.5", getStatusStyles(status))}>
+                            {getStatusLabel(status)}
                         </Badge>
+                    </div>
+                    <div className="flex items-center gap-2 mt-0.5">
+                        <SourceIndicator source={source} showLabel className="text-xs text-slate-500" />
                     </div>
                 </div>
             </div>
 
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2">
                 {aiHandling && (
-                    <Button
-                        onClick={onTakeOver}
-                        size="sm"
-                        className="bg-white border text-slate-700 border-slate-200 hover:bg-slate-50 hover:border-slate-300 hover:text-slate-900 shadow-sm transition-all"
-                    >
-                        <UserCheck className="mr-2 h-4 w-4 text-emerald-600" />
-                        Take Over
+                    <Button onClick={onTakeOver} variant="outline" size="sm" className="h-9 gap-2 text-purple-700 border-purple-200 hover:bg-purple-50">
+                        <UserCheck className="h-4 w-4" />
+                        {t('header.takeOver')}
                     </Button>
                 )}
-
-                <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={onViewOrders}
-                    className="hidden sm:flex h-9 border-slate-200 text-slate-600 hover:text-indigo-600 hover:border-indigo-100 hover:bg-indigo-50"
-                >
-                    <ShoppingBag className="mr-2 h-4 w-4" />
-                    Orders
+                <Button variant="ghost" size="icon" className="h-9 w-9 text-slate-400 hover:text-slate-600">
+                    <Search className="h-4 w-4" />
+                </Button>
+                <Button onClick={onViewOrders} variant="outline" size="sm" className="h-9 gap-2 hidden md:flex">
+                    <ShoppingBag className="h-4 w-4" />
+                    {t('header.orders')}
                 </Button>
             </div>
         </header>

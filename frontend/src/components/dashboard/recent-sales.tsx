@@ -5,6 +5,8 @@ import {
 } from "@/components/ui/avatar"
 import { ArrowRight, Eye } from "lucide-react"
 
+import { useTranslations } from "next-intl"
+
 interface RecentSalesProps {
     data: {
         id: string;
@@ -16,6 +18,7 @@ interface RecentSalesProps {
 }
 
 export function RecentSales({ data }: RecentSalesProps) {
+    const t = useTranslations('Dashboard')
     return (
         <div className="space-y-4">
             {data.length === 0 ? (
@@ -50,7 +53,7 @@ export function RecentSales({ data }: RecentSalesProps) {
                         ))}
                     </div>
                     <button className="w-full flex items-center justify-center gap-2 text-sm text-blue-600 hover:text-blue-700 font-medium pt-2 transition-colors group">
-                        View All
+                        {t('viewAll')}
                         <ArrowRight className="h-4 w-4 group-hover:translate-x-0.5 transition-transform" />
                     </button>
                 </>

@@ -15,6 +15,8 @@ import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 
+import { useTranslations } from "next-intl"
+
 interface Category {
     _id: string;
     name: string;
@@ -32,6 +34,7 @@ interface CategoryDialogProps {
 }
 
 export function CategoryDialog({ open, onOpenChange, category, parent, categories, onSave }: CategoryDialogProps) {
+    const t = useTranslations('Inventory.categoryDialog')
     const [name, setName] = useState("")
     const [parentId, setParentId] = useState<string>("none")
     const [description, setDescription] = useState("")
@@ -89,24 +92,24 @@ export function CategoryDialog({ open, onOpenChange, category, parent, categorie
         <Dialog open={open} onOpenChange={onOpenChange}>
             <DialogContent>
                 <DialogHeader>
-                    <DialogTitle>{category ? "Edit Category" : "Add Category"}</DialogTitle>
+                    <DialogTitle>{category ? t('editTitle') : t('addTitle')}</DialogTitle>
                     <DialogDescription>
-                        {category ? "Update category details." : "Create a new product category."}
+                        {category ? t('editDesc') : t('addDesc')}
                     </DialogDescription>
                 </DialogHeader>
                 <form id="category-form" onSubmit={handleSubmit} className="space-y-4">
                     <div className="space-y-2">
-                        <Label>Name</Label>
-                        <Input value={name} onChange={e => setName(e.target.value)} required placeholder="e.g. Men's Clothing" />
+                        <Label>{t('name')}</Label>
+                        <Input value={name} onChange={e => setName(e.target.value)} required placeholder={t('placeholder')} />
                     </div>
                     <div className="space-y-2">
-                        <Label>Parent Category</Label>
+                        <Label>{t('parent')}</Label>
                         <Select value={parentId} onValueChange={setParentId}>
                             <SelectTrigger>
-                                <SelectValue placeholder="Select Parent" />
+                                <SelectValue placeholder={t('selectParent')} />
                             </SelectTrigger>
                             <SelectContent>
-                                <SelectItem value="none">None (Top Level)</SelectItem>
+                                <SelectItem value="none">{t('none')}</SelectItem>
                                 {categories
                                     .filter(c => c._id !== category?._id) // Prevent self-parenting
                                     .map(c => (
@@ -118,14 +121,14 @@ export function CategoryDialog({ open, onOpenChange, category, parent, categorie
                         </Select>
                     </div>
                     <div className="space-y-2">
-                        <Label>Description</Label>
-                        <Textarea value={description} onChange={e => setDescription(e.target.value)} placeholder="Description..." />
+                        <Label>{t('description')}</Label>
+                        <Textarea value={description} onChange={e => setDescription(e.target.value)} placeholder={t('description') + "..."} />
                     </div>
                 </form>
                 <DialogFooter>
-                    <Button variant="outline" onClick={() => onOpenChange(false)}>Cancel</Button>
+                    <Button variant="outline" onClick={() => onOpenChange(false)}>{t('cancel')}</Button>
                     <Button type="submit" form="category-form" disabled={loading}>
-                        {loading ? "Saving..." : "Save"}
+                        {loading ? t('saving') : t('save')}
                     </Button>
                 </DialogFooter>
             </DialogContent>

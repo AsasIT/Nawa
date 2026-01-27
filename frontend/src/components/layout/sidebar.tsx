@@ -111,12 +111,12 @@ export function Sidebar({ className }: SidebarProps) {
                         N
                     </div>
                     <div className="flex items-center gap-2">
-                        <span className="text-xl font-semibold tracking-tight text-white">Nawa</span>
+                        <span className="text-xl font-semibold tracking-tight text-white">{t('logo.brand')}</span>
                         <span
                             className="text-[10px] font-medium px-1.5 py-0.5 rounded"
                             style={{ backgroundColor: 'rgba(148, 163, 184, 0.2)', color: '#94A3B8' }}
                         >
-                            Pro
+                            {t('logo.plan')}
                         </span>
                     </div>
                 </Link>
@@ -146,7 +146,7 @@ export function Sidebar({ className }: SidebarProps) {
                                         )}
                                     >
                                         <route.icon className="h-[18px] w-[18px]" strokeWidth={1.5} aria-hidden="true" />
-                                        <span className="flex-1 text-left">{label}</span>
+                                        <span className="flex-1 text-start">{label}</span>
 
                                         {/* Animated Chevron - 180° rotation */}
                                         <motion.div
@@ -166,7 +166,7 @@ export function Sidebar({ className }: SidebarProps) {
                                                 initial="hidden"
                                                 animate="visible"
                                                 exit="exit"
-                                                className="ml-[18px] pl-4 border-l border-[#1E293B] overflow-hidden"
+                                                className="ms-[18px] ps-4 border-s border-[#1E293B] overflow-hidden"
                                                 role="group"
                                                 aria-label={`${label} Submenu`}
                                             >
@@ -191,7 +191,7 @@ export function Sidebar({ className }: SidebarProps) {
                                                                 {isActive(child.href) && (
                                                                     <motion.div
                                                                         layoutId="activeIndicator"
-                                                                        className="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-5 rounded-full"
+                                                                        className="absolute start-0 top-1/2 -translate-y-1/2 w-[3px] h-5 rounded-full"
                                                                         style={{ backgroundColor: '#3B82F6' }}
                                                                         transition={springConfig}
                                                                     />
@@ -221,7 +221,7 @@ export function Sidebar({ className }: SidebarProps) {
                                     {isActive(route.href) && (
                                         <motion.div
                                             layoutId="activeIndicatorMain"
-                                            className="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-5 rounded-full"
+                                            className="absolute start-0 top-1/2 -translate-y-1/2 w-[3px] h-5 rounded-full"
                                             style={{ backgroundColor: '#3B82F6' }}
                                             transition={springConfig}
                                         />

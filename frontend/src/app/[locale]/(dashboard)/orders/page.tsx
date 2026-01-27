@@ -161,7 +161,7 @@ export default function OrdersPage() {
 
                 {/* Breadcrumb */}
                 <nav className="flex items-center gap-1.5 text-sm mb-2 animate-slide-up" aria-label="Breadcrumb">
-                    <span className="text-slate-400">Dashboard</span>
+                    <span className="text-slate-400">{t('breadcrumbs.dashboard')}</span>
                     <ChevronRight className="h-3.5 w-3.5 text-slate-300" aria-hidden="true" />
                     <span className="text-slate-600 font-medium">{t('title')}</span>
                 </nav>
@@ -177,7 +177,7 @@ export default function OrdersPage() {
                     <div className={`relative search-expandable ${isSearchFocused ? 'max-w-lg' : 'max-w-md'}`} style={{ flex: 1 }}>
                         <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
                         <Input
-                            placeholder="Search orders..."
+                            placeholder={t('searchPlaceholder')}
                             value={searchQuery}
                             onChange={(e) => setSearchQuery(e.target.value)}
                             onFocus={() => setIsSearchFocused(true)}
@@ -191,7 +191,7 @@ export default function OrdersPage() {
                         )}
                     </div>
                     <Button variant="outline" className="h-10 px-4 gap-2 rounded-lg border-slate-200 bg-white text-slate-600 hover:bg-slate-50 hover:text-slate-900 shadow-sm btn-tactile">
-                        <SlidersHorizontal className="h-4 w-4" /> Filter
+                        <SlidersHorizontal className="h-4 w-4" /> {t('filter')}
                     </Button>
                 </section>
 
@@ -230,8 +230,8 @@ export default function OrdersPage() {
                                                 <Package className="h-8 w-8 text-slate-300" />
                                             </div>
                                             <div className="text-center px-4">
-                                                <p className="text-sm font-medium text-slate-800">No orders found</p>
-                                                <p className="text-xs text-slate-500 mt-1">There are no orders matching your current criteria.</p>
+                                                <p className="text-sm font-medium text-slate-800">{t('noOrders')}</p>
+                                                <p className="text-xs text-slate-500 mt-1">{t('emptyDesc')}</p>
                                             </div>
                                         </div>
                                     </TableCell>
@@ -260,7 +260,7 @@ export default function OrdersPage() {
                                         </TableCell>
                                         <TableCell className="py-4 px-4 text-end">
                                             <span className="font-semibold text-sm text-slate-900">${order.total_amount.toLocaleString()}</span>
-                                            <span className="text-xs text-slate-400 ml-1">USD</span>
+                                            <span className="text-xs text-slate-400 ml-1">{t('currency')}</span>
                                         </TableCell>
                                         <TableCell className="py-4 px-4 text-center">
                                             <Badge variant="outline" className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold tracking-wide border ${getStatusStyles(order.status)}`}>
@@ -298,7 +298,7 @@ export default function OrdersPage() {
                 {/* Footer Stats */}
                 {!loading && filteredOrders.length > 0 && (
                     <footer className="flex items-center justify-between mt-4 text-sm text-slate-500 animate-slide-up" style={{ animationDelay: '300ms' }}>
-                        <span>Showing {filteredOrders.length} of {orders.length} orders</span>
+                        <span>{t('showing', { count: filteredOrders.length, total: orders.length })}</span>
                     </footer>
                 )}
             </div>

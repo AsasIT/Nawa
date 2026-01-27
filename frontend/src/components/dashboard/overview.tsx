@@ -1,15 +1,30 @@
 "use client"
 
 import { Area, AreaChart, ResponsiveContainer, Tooltip, XAxis, YAxis, CartesianGrid } from "recharts"
+import { useTranslations, useLocale } from "next-intl"
 
 interface OverviewProps {
     data: { name: string; total: number }[]
 }
 
 export function Overview({ data }: OverviewProps) {
+    const t = useTranslations('Dashboard')
+    const locale = useLocale()
+    const isRTL = locale === 'ar'
+
+    // Translate month names
+    const localizedData = data.map(item => {
+        // Try to match partial month names (e.g. "Nov" -> "nov", "November" -> "nov")
+        const monthKey = item.name.toLowerCase().substring(0, 3)
+        return {
+            ...item,
+            name: t(`months.${monthKey}`, { defaultMessage: item.name })
+        }
+    })
+
     return (
         <ResponsiveContainer width="100%" height={350}>
-            <AreaChart data={data}>
+            <AreaChart data={localizedData}>
                 <defs>
                     {/* Electric Blue Gradient */}
                     <linearGradient id="colorTotal" x1="0" y1="0" x2="0" y2="1">
@@ -32,6 +47,7 @@ export function Overview({ data }: OverviewProps) {
                     fontSize={12}
                     tickLine={false}
                     axisLine={false}
+                    reversed={isRTL}
                 />
                 <YAxis
                     stroke="#94A3B8"
@@ -40,6 +56,7 @@ export function Overview({ data }: OverviewProps) {
                     axisLine={false}
                     tickFormatter={(value) => `$${value}`}
                     domain={[0, 'auto']}
+                    orientation={isRTL ? 'right' : 'left'}
                 />
                 <Tooltip
                     contentStyle={{
@@ -52,6 +69,7 @@ export function Overview({ data }: OverviewProps) {
                     labelStyle={{ color: '#64748B', fontSize: '12px', marginBottom: '4px' }}
                     itemStyle={{ color: '#111827', fontWeight: 600 }}
                     cursor={{ stroke: '#3B82F6', strokeWidth: 1, strokeDasharray: '4 4' }}
+                    formatter={(value: any) => [value, t('total')]}
                 />
                 <Area
                     type="monotone"

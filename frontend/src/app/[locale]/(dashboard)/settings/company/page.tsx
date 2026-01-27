@@ -100,8 +100,8 @@ export default function CompanySettingsPage() {
                         <Building2 className="h-5 w-5 text-white" />
                     </div>
                     <div>
-                        <h1 className="text-2xl font-bold text-slate-900">Company Settings</h1>
-                        <p className="text-sm text-slate-500">Manage your business details and SKU configuration</p>
+                        <h1 className="text-2xl font-bold text-slate-900">{t('company.title')}</h1>
+                        <p className="text-sm text-slate-500">{t('company.subtitle')}</p>
                     </div>
                 </div>
             </motion.div>
@@ -116,26 +116,26 @@ export default function CompanySettingsPage() {
                 >
                     <div className="flex items-center gap-2 mb-4">
                         <div className="h-8 w-1 rounded-full bg-blue-500" />
-                        <h2 className="text-lg font-semibold text-slate-800">Business Identity</h2>
+                        <h2 className="text-lg font-semibold text-slate-800">{t('company.identity.title')}</h2>
                     </div>
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div className="space-y-2">
-                            <Label className="text-sm font-medium text-slate-700">Company Name (English)</Label>
+                            <Label className="text-sm font-medium text-slate-700">{t('company.identity.nameEn')}</Label>
                             <Input
                                 value={settings.name}
                                 onChange={e => handleChange('name', e.target.value)}
-                                placeholder="Nawa Trading Co."
+                                placeholder={t('company.placeholders.name')}
                                 className="rounded-xl"
                             />
                         </div>
                         <div className="space-y-2">
-                            <Label className="text-sm font-medium text-slate-700">Company Name (Arabic)</Label>
+                            <Label className="text-sm font-medium text-slate-700">{t('company.identity.nameAr')}</Label>
                             <Input
                                 dir="rtl"
                                 value={settings.name_ar}
                                 onChange={e => handleChange('name_ar', e.target.value)}
-                                placeholder="شركة نوى للتجارة"
+                                placeholder={t('company.placeholders.nameAr')}
                                 className="rounded-xl"
                             />
                         </div>
@@ -143,21 +143,21 @@ export default function CompanySettingsPage() {
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div className="space-y-2">
-                            <Label className="text-sm font-medium text-slate-700">Description (English)</Label>
+                            <Label className="text-sm font-medium text-slate-700">{t('company.identity.descEn')}</Label>
                             <Textarea
                                 value={settings.description}
                                 onChange={e => handleChange('description', e.target.value)}
-                                placeholder="Your business description..."
+                                placeholder={t('company.placeholders.desc')}
                                 className="rounded-xl min-h-[80px]"
                             />
                         </div>
                         <div className="space-y-2">
-                            <Label className="text-sm font-medium text-slate-700">Description (Arabic)</Label>
+                            <Label className="text-sm font-medium text-slate-700">{t('company.identity.descAr')}</Label>
                             <Textarea
                                 dir="rtl"
                                 value={settings.description_ar}
                                 onChange={e => handleChange('description_ar', e.target.value)}
-                                placeholder="وصف شركتك..."
+                                placeholder={t('company.placeholders.descAr')}
                                 className="rounded-xl min-h-[80px]"
                             />
                         </div>
@@ -173,7 +173,7 @@ export default function CompanySettingsPage() {
                 >
                     <div className="flex items-center gap-2 mb-4">
                         <div className="h-8 w-1 rounded-full bg-amber-500" />
-                        <h2 className="text-lg font-semibold text-slate-800">SKU Configuration</h2>
+                        <h2 className="text-lg font-semibold text-slate-800">{t('company.sku.title')}</h2>
                         <Sparkles className="h-4 w-4 text-amber-500" />
                     </div>
 
@@ -181,7 +181,7 @@ export default function CompanySettingsPage() {
                         <div className="space-y-2">
                             <Label className="text-sm font-medium text-slate-700 flex items-center gap-2">
                                 <Hash className="h-4 w-4 text-slate-400" />
-                                SKU Company Prefix
+                                {t('company.sku.prefix')}
                             </Label>
                             <Input
                                 value={settings.sku_prefix}
@@ -191,15 +191,15 @@ export default function CompanySettingsPage() {
                                 className="rounded-xl font-mono text-lg tracking-wider uppercase"
                             />
                             <p className="text-xs text-slate-500">
-                                This 2-character code will prefix all your SKUs. Example: <span className="font-mono bg-slate-100 px-1 rounded">{settings.sku_prefix || 'NW'}CLWIDR001RD</span>
+                                {t('company.sku.prefixDesc')} <span className="font-mono bg-slate-100 px-1 rounded">{settings.sku_prefix || 'NW'}CLWIDR001RD</span>
                             </p>
                         </div>
                         <div className="space-y-2">
-                            <Label className="text-sm font-medium text-slate-700">Tax Registration Number</Label>
+                            <Label className="text-sm font-medium text-slate-700">{t('company.sku.tax')}</Label>
                             <Input
                                 value={settings.tax_number}
                                 onChange={e => handleChange('tax_number', e.target.value)}
-                                placeholder="VAT/TAX Number"
+                                placeholder={t('company.placeholders.tax')}
                                 className="rounded-xl"
                             />
                         </div>
@@ -215,44 +215,44 @@ export default function CompanySettingsPage() {
                 >
                     <div className="flex items-center gap-2 mb-4">
                         <div className="h-8 w-1 rounded-full bg-green-500" />
-                        <h2 className="text-lg font-semibold text-slate-800">Contact Information</h2>
+                        <h2 className="text-lg font-semibold text-slate-800">{t('company.contact.title')}</h2>
                     </div>
 
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                         <div className="space-y-2">
                             <Label className="text-sm font-medium text-slate-700 flex items-center gap-2">
                                 <Phone className="h-4 w-4 text-slate-400" />
-                                Phone
+                                {t('company.contact.phone')}
                             </Label>
                             <Input
                                 value={settings.phone}
                                 onChange={e => handleChange('phone', e.target.value)}
-                                placeholder="+966 12 345 6789"
+                                placeholder={t('company.placeholders.phone')}
                                 className="rounded-xl"
                             />
                         </div>
                         <div className="space-y-2">
                             <Label className="text-sm font-medium text-slate-700 flex items-center gap-2">
                                 <Mail className="h-4 w-4 text-slate-400" />
-                                Email
+                                {t('company.contact.email')}
                             </Label>
                             <Input
                                 type="email"
                                 value={settings.email}
                                 onChange={e => handleChange('email', e.target.value)}
-                                placeholder="contact@company.com"
+                                placeholder={t('company.placeholders.email')}
                                 className="rounded-xl"
                             />
                         </div>
                         <div className="space-y-2">
                             <Label className="text-sm font-medium text-slate-700 flex items-center gap-2">
                                 <Globe className="h-4 w-4 text-slate-400" />
-                                Website
+                                {t('company.contact.website')}
                             </Label>
                             <Input
                                 value={settings.website}
                                 onChange={e => handleChange('website', e.target.value)}
-                                placeholder="https://company.com"
+                                placeholder={t('company.placeholders.website')}
                                 className="rounded-xl"
                             />
                         </div>
@@ -262,25 +262,25 @@ export default function CompanySettingsPage() {
                         <div className="space-y-2">
                             <Label className="text-sm font-medium text-slate-700 flex items-center gap-2">
                                 <MapPin className="h-4 w-4 text-slate-400" />
-                                Address (English)
+                                {t('company.contact.addrEn')}
                             </Label>
                             <Textarea
                                 value={settings.address}
                                 onChange={e => handleChange('address', e.target.value)}
-                                placeholder="123 Main Street, City, Country"
+                                placeholder={t('company.placeholders.addr')}
                                 className="rounded-xl min-h-[60px]"
                             />
                         </div>
                         <div className="space-y-2">
                             <Label className="text-sm font-medium text-slate-700 flex items-center gap-2">
                                 <MapPin className="h-4 w-4 text-slate-400" />
-                                Address (Arabic)
+                                {t('company.contact.addrAr')}
                             </Label>
                             <Textarea
                                 dir="rtl"
                                 value={settings.address_ar}
                                 onChange={e => handleChange('address_ar', e.target.value)}
-                                placeholder="العنوان بالعربية..."
+                                placeholder={t('company.placeholders.addrAr')}
                                 className="rounded-xl min-h-[60px]"
                             />
                         </div>
@@ -297,7 +297,7 @@ export default function CompanySettingsPage() {
                     {saved && (
                         <span className="text-green-600 text-sm flex items-center gap-1">
                             <Sparkles className="h-4 w-4" />
-                            Settings saved!
+                            {t('company.saved')}
                         </span>
                     )}
                     <Button
@@ -306,7 +306,7 @@ export default function CompanySettingsPage() {
                         className="bg-[var(--accent-blue)] hover:bg-[var(--accent-blue-dark)] text-white rounded-xl shadow-lg px-6"
                     >
                         <Save className="h-4 w-4 mr-2" />
-                        {saving ? 'Saving...' : 'Save Settings'}
+                        {saving ? t('company.saving') : t('company.save')}
                     </Button>
                 </motion.div>
             </div>

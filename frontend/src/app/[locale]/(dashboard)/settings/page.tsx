@@ -10,8 +10,8 @@ export default function SettingsPage() {
 
     const items = [
         {
-            title: "Company",
-            description: "Configure your business details and SKU prefix",
+            title: t('items.company.title'),
+            description: t('items.company.description'),
             icon: Building2,
             href: "/settings/company",
             color: "text-indigo-500",

@@ -3,6 +3,7 @@
 import { cn } from "@/lib/utils"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { ScrollArea } from "@/components/ui/scroll-area"
+import { useTranslations } from "next-intl"
 import { useEffect, useRef } from "react"
 
 export interface Message {
@@ -20,6 +21,7 @@ interface MessageListProps {
 }
 
 export function MessageList({ messages, customerInitials, className }: MessageListProps) {
+    const t = useTranslations('Chat');
     const bottomRef = useRef<HTMLDivElement>(null);
 
     // Auto-scroll to bottom
@@ -30,7 +32,7 @@ export function MessageList({ messages, customerInitials, className }: MessageLi
     if (!messages || messages.length === 0) {
         return (
             <div className="flex-1 flex flex-col items-center justify-center p-8 text-slate-400">
-                <p className="text-sm">No messages yet. Start the conversation!</p>
+                <p className="text-sm">{t('empty')}</p>
             </div>
         )
     }
@@ -41,7 +43,7 @@ export function MessageList({ messages, customerInitials, className }: MessageLi
                 {/* Simplified Date Divider */}
                 <div className="flex justify-center sticky top-0 z-10">
                     <span className="text-[10px] font-medium text-slate-400 uppercase tracking-widest bg-slate-100/80 backdrop-blur-sm px-3 py-1 rounded-full border border-slate-200/50">
-                        Today
+                        {t('today')}
                     </span>
                 </div>
 
@@ -63,7 +65,7 @@ export function MessageList({ messages, customerInitials, className }: MessageLi
                                 <div className="flex flex-col gap-1">
                                     {isAI && (
                                         <span className="text-[9px] text-indigo-500 font-semibold ml-auto mr-1 flex items-center gap-1">
-                                            ✨ AI Assistant
+                                            ✨ {t('aiAssistant')}
                                         </span>
                                     )}
                                     <div

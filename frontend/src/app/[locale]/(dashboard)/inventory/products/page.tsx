@@ -84,23 +84,24 @@ function SkeletonRow() {
 }
 
 function StatusBadge({ quantity }: { quantity: number }) {
+    const t = useTranslations('Inventory.products.stockStatus');
     if (quantity === 0) {
         return (
             <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-red-50 text-red-700">
-                Out of Stock
+                {t('outOfStock')}
             </span>
         );
     }
     if (quantity <= 5) {
         return (
             <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700 badge-low-stock">
-                Low Stock
+                {t('lowStock')}
             </span>
         );
     }
     return (
         <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700">
-            In Stock
+            {t('inStock')}
         </span>
     );
 }
@@ -120,6 +121,8 @@ function ProductTableRow({
     onDuplicate: (p: Product) => void;
     onDelete: (p: Product) => void;
 }) {
+    const t = useTranslations('Inventory.products');
+
     return (
         <TableRow
             className={`group hover:bg-slate-50/70 transition-colors border-b border-slate-100 last:border-b-0 animate-slide-up stagger-${Math.min(index + 1, 10)}`}
@@ -157,7 +160,7 @@ function ProductTableRow({
             </TableCell>
             <TableCell className="py-4 px-4">
                 <Badge variant="secondary" className="font-medium text-xs bg-slate-100 text-slate-600 hover:bg-slate-100 rounded-md px-2 py-0.5 max-w-[200px] truncate block">
-                    {categoryName || "Uncategorized"}
+                    {categoryName || t('uncategorized')}
                 </Badge>
             </TableCell>
             <TableCell className="py-4 px-4">
@@ -184,14 +187,14 @@ function ProductTableRow({
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end" className="w-44 rounded-lg shadow-lg border-slate-200 animate-scale-in">
                         <DropdownMenuItem onClick={() => onEdit(product)} className="gap-2.5 cursor-pointer py-2">
-                            <Edit2 className="h-4 w-4 text-slate-500" /> Edit Product
+                            <Edit2 className="h-4 w-4 text-slate-500" /> {t('actions.editProduct')}
                         </DropdownMenuItem>
                         <DropdownMenuItem onClick={() => onDuplicate(product)} className="gap-2.5 cursor-pointer py-2">
-                            <Copy className="h-4 w-4 text-slate-500" /> Duplicate
+                            <Copy className="h-4 w-4 text-slate-500" /> {t('actions.duplicate')}
                         </DropdownMenuItem>
                         <DropdownMenuSeparator />
                         <DropdownMenuItem onClick={() => onDelete(product)} className="gap-2.5 cursor-pointer py-2 text-red-600 focus:text-red-600 focus:bg-red-50">
-                            <Trash2 className="h-4 w-4" /> Delete
+                            <Trash2 className="h-4 w-4" /> {t('actions.delete')}
                         </DropdownMenuItem>
                     </DropdownMenuContent>
                 </DropdownMenu>
@@ -201,6 +204,9 @@ function ProductTableRow({
 }
 
 function EmptySearchResults({ query, onClear }: { query: string; onClear: () => void }) {
+    const t = useTranslations('Inventory.products');
+    const tCommon = useTranslations('Inventory.common');
+
     return (
         <TableRow>
             <TableCell colSpan={6} className="h-48 text-center">
@@ -209,11 +215,11 @@ function EmptySearchResults({ query, onClear }: { query: string; onClear: () => 
                         <Search className="h-7 w-7 text-slate-300" />
                     </div>
                     <div>
-                        <p className="text-sm font-medium text-slate-700">No results found</p>
-                        <p className="text-sm text-slate-500 mt-1">No products match "{query}"</p>
+                        <p className="text-sm font-medium text-slate-700">{tCommon('noResults')}</p>
+                        <p className="text-sm text-slate-500 mt-1">{t('noMatch', { query })}</p>
                     </div>
                     <Button variant="outline" size="sm" onClick={onClear} className="gap-2 rounded-lg btn-tactile">
-                        <X className="h-4 w-4" /> Clear Search
+                        <X className="h-4 w-4" /> {tCommon('clearSearch')}
                     </Button>
                 </div>
             </TableCell>
@@ -224,7 +230,8 @@ function EmptySearchResults({ query, onClear }: { query: string; onClear: () => 
 // --- Main Page ---
 
 export default function ProductsPage() {
-    const t = useTranslations('Products');
+    const t = useTranslations('Inventory.products');
+    const tCommon = useTranslations('Inventory.common');
     const [products, setProducts] = useState<Product[]>([]);
     const [categoryMap, setCategoryMap] = useState<Map<string, string>>(new Map());
     const [loading, setLoading] = useState(true);
@@ -279,7 +286,7 @@ export default function ProductsPage() {
     };
 
     const handleDelete = async (product: Product) => {
-        if (!confirm(`Are you sure you want to delete ${product.name}?`)) return;
+        if (!confirm(t('deleteConfirm', { name: product.name }))) return;
 
         try {
             const res = await fetch(`http://localhost:8000/products/${product._id}`, {
@@ -318,11 +325,11 @@ export default function ProductsPage() {
 
                 {/* Breadcrumb */}
                 <nav className="flex items-center gap-1.5 text-sm mb-2 animate-slide-up" aria-label="Breadcrumb">
-                    <span className="text-slate-400">Dashboard</span>
+                    <span className="text-slate-400">{tCommon('dashboard')}</span>
                     <ChevronRight className="h-3.5 w-3.5 text-slate-300" aria-hidden="true" />
-                    <span className="text-slate-400">Inventory</span>
+                    <span className="text-slate-400">{tCommon('inventory')}</span>
                     <ChevronRight className="h-3.5 w-3.5 text-slate-300" aria-hidden="true" />
-                    <span className="text-slate-600 font-medium">Products</span>
+                    <span className="text-slate-600 font-medium">{t('title')}</span>
                 </nav>
 
                 {/* Header */}
@@ -341,7 +348,7 @@ export default function ProductsPage() {
                     <div className={`relative search-expandable ${isSearchFocused ? 'max-w-lg' : 'max-w-md'}`} style={{ flex: 1 }}>
                         <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" aria-hidden="true" />
                         <Input
-                            placeholder="Search products..."
+                            placeholder={t('searchPlaceholder')}
                             value={searchQuery}
                             onChange={(e) => setSearchQuery(e.target.value)}
                             onFocus={() => setIsSearchFocused(true)}
@@ -350,13 +357,13 @@ export default function ProductsPage() {
                             className="pl-10 pr-10 h-10 rounded-lg border-slate-200 bg-white focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all"
                         />
                         {searchQuery && (
-                            <button onClick={() => setSearchQuery("")} aria-label="Clear search" className="absolute right-3 top-1/2 -translate-y-1/2 p-1 rounded-full hover:bg-slate-100 transition-colors">
+                            <button onClick={() => setSearchQuery("")} aria-label={tCommon('clearSearch')} className="absolute right-3 top-1/2 -translate-y-1/2 p-1 rounded-full hover:bg-slate-100 transition-colors">
                                 <X className="h-3.5 w-3.5 text-slate-400" />
                             </button>
                         )}
                     </div>
                     <Button variant="outline" className="h-10 px-4 gap-2 rounded-lg border-slate-200 bg-white text-slate-600 hover:bg-slate-50 hover:text-slate-900 shadow-sm btn-tactile">
-                        <SlidersHorizontal className="h-4 w-4" aria-hidden="true" /> Filter
+                        <SlidersHorizontal className="h-4 w-4" aria-hidden="true" /> {tCommon('filter')}
                     </Button>
                 </section>
 
@@ -365,11 +372,11 @@ export default function ProductsPage() {
                     <Table aria-label="Products list">
                         <TableHeader>
                             <TableRow className="bg-slate-50/80 border-b border-slate-200">
-                                <TableHead className="w-[60px] py-3.5 px-4 text-xs font-semibold text-slate-500 uppercase tracking-wider">Image</TableHead>
-                                <TableHead className="py-3.5 px-4 text-xs font-semibold text-slate-500 uppercase tracking-wider">Product</TableHead>
-                                <TableHead className="py-3.5 px-4 text-xs font-semibold text-slate-500 uppercase tracking-wider">Category</TableHead>
-                                <TableHead className="py-3.5 px-4 text-xs font-semibold text-slate-500 uppercase tracking-wider">Stock</TableHead>
-                                <TableHead className="py-3.5 px-4 text-xs font-semibold text-slate-500 uppercase tracking-wider text-right">Price</TableHead>
+                                <TableHead className="w-[60px] py-3.5 px-4 text-xs font-semibold text-slate-500 uppercase tracking-wider">{t('columns.image')}</TableHead>
+                                <TableHead className="py-3.5 px-4 text-xs font-semibold text-slate-500 uppercase tracking-wider">{t('columns.product')}</TableHead>
+                                <TableHead className="py-3.5 px-4 text-xs font-semibold text-slate-500 uppercase tracking-wider">{t('columns.category')}</TableHead>
+                                <TableHead className="py-3.5 px-4 text-xs font-semibold text-slate-500 uppercase tracking-wider">{t('columns.stock')}</TableHead>
+                                <TableHead className="py-3.5 px-4 text-xs font-semibold text-slate-500 uppercase tracking-wider text-right">{t('columns.price')}</TableHead>
                                 <TableHead className="w-[50px] py-3.5 px-4"></TableHead>
                             </TableRow>
                         </TableHeader>
@@ -383,7 +390,7 @@ export default function ProductsPage() {
                                     <TableCell colSpan={6} className="h-48 text-center text-slate-500">
                                         <div className="flex flex-col items-center gap-3">
                                             <Package className="h-12 w-12 text-slate-300" aria-hidden="true" />
-                                            <span className="text-sm">{t('noProducts')}</span>
+                                            <span className="text-sm">{t('empty')}</span>
                                         </div>
                                     </TableCell>
                                 </TableRow>
@@ -407,7 +414,7 @@ export default function ProductsPage() {
                 {/* Footer Stats */}
                 {!loading && filteredProducts.length > 0 && (
                     <footer className="flex items-center justify-between mt-4 text-sm text-slate-500 animate-slide-up" style={{ animationDelay: '300ms' }}>
-                        <span>Showing {filteredProducts.length} of {products.length} products</span>
+                        <span>{tCommon('showing', { count: filteredProducts.length, total: products.length })}</span>
                     </footer>
                 )}
             </div>

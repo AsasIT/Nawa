@@ -146,9 +146,9 @@ export default function ChatPage() {
         const diffMins = Math.round(diffMs / 60000);
         const diffHrs = Math.round(diffMs / 3600000);
 
-        if (diffMins < 1) return 'Now';
-        if (diffMins < 60) return `${diffMins}m`;
-        if (diffHrs < 24) return `${diffHrs}h`;
+        if (diffMins < 1) return t('time.now');
+        if (diffMins < 60) return `${diffMins}${t('time.m')}`;
+        if (diffHrs < 24) return `${diffHrs}${t('time.h')}`;
         return date.toLocaleDateString();
     }
 
@@ -170,7 +170,7 @@ export default function ChatPage() {
                         <div className="relative">
                             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
                             <Input
-                                placeholder="Search leads..."
+                                placeholder={t('search')}
                                 value={searchQuery}
                                 onChange={e => setSearchQuery(e.target.value)}
                                 className="pl-9 h-10 bg-slate-50 border-slate-200 focus:bg-white transition-all rounded-lg"
@@ -182,9 +182,9 @@ export default function ChatPage() {
                     <ScrollArea className="flex-1">
                         <div className="flex flex-col">
                             {loading ? (
-                                <div className="p-8 text-center text-slate-400 text-sm">Loading CRMs...</div>
+                                <div className="p-8 text-center text-slate-400 text-sm">{t('loadingConversations')}</div>
                             ) : filteredConversations.length === 0 ? (
-                                <div className="p-8 text-center text-slate-400 text-sm">No conversations found.</div>
+                                <div className="p-8 text-center text-slate-400 text-sm">{t('noConversations')}</div>
                             ) : (
                                 filteredConversations.map(chat => {
                                     const isActive = selectedChatId === chat._id;
@@ -243,7 +243,7 @@ export default function ChatPage() {
                                                     </p>
                                                     {isRisk && (
                                                         <span className="text-[10px] text-red-500 font-medium mt-1 inline-block bg-red-50 px-1.5 py-0.5 rounded">
-                                                            Needs Attention
+                                                            {t('needsAttention')}
                                                         </span>
                                                     )}
                                                 </div>
@@ -282,9 +282,9 @@ export default function ChatPage() {
                             {selectedConversation.ai_handling ? (
                                 <div className="flex items-center justify-center p-4 bg-indigo-50/50 border border-indigo-100 rounded-xl mb-2">
                                     <p className="text-sm text-indigo-600 flex items-center gap-2">
-                                        ✨ AI is currently handling this conversation.
-                                        <button onClick={handleTakeOver} className="font-semibold underline hover:text-indigo-800">Take over</button>
-                                        to reply manually.
+                                        {t('aiHandling')}
+                                        <button onClick={handleTakeOver} className="font-semibold underline hover:text-indigo-800">{t('takeOver')}</button>
+                                        {t('replyManually')}
                                     </p>
                                 </div>
                             ) : (
@@ -311,7 +311,7 @@ export default function ChatPage() {
                                         </div>
                                     </div>
                                     <div className="text-center mt-2">
-                                        <span className="text-[10px] text-slate-400">Press <kbd className="font-sans font-semibold">Enter</kbd> to send</span>
+                                        <span className="text-[10px] text-slate-400">{t.rich('pressEnter', { kbd: (chunks) => <kbd className="font-sans font-semibold">{chunks}</kbd> })}</span>
                                     </div>
                                 </>
                             )}
@@ -323,9 +323,9 @@ export default function ChatPage() {
                         <div className="h-24 w-24 bg-slate-100 rounded-full flex items-center justify-center mb-6 animate-pulse">
                             <MessageCircle className="h-10 w-10 text-slate-300" />
                         </div>
-                        <h3 className="text-xl font-bold text-slate-900 mb-2">Select a lead</h3>
+                        <h3 className="text-xl font-bold text-slate-900 mb-2">{t('selectLead')}</h3>
                         <p className="text-slate-500 max-w-sm mx-auto">
-                            Connect your sources to see real-time customer inquiries here.
+                            {t('connectSources')}
                         </p>
                     </div>
                 )}

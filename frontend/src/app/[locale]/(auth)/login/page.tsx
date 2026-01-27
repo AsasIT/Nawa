@@ -46,7 +46,19 @@ export default function LoginPage() {
             setToken(data.access_token);
             router.push("/dashboard");
         } catch (err: any) {
-            setError(err.message);
+            // Translate specific error messages
+            const errorMessage = err.message || "general";
+
+            if (errorMessage === "Email not found") {
+                setError(t('errors.emailNotFound'));
+            } else if (errorMessage === "Incorrect password") {
+                setError(t('errors.incorrectPassword'));
+            } else if (errorMessage === "Incorrect email or password") {
+                // Fallback for old behavior or other cases
+                setError(t('errors.general'));
+            } else {
+                setError(t('errors.general'));
+            }
         } finally {
             setLoading(false);
         }

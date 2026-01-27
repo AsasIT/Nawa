@@ -287,18 +287,18 @@ export function ProductForm({ onProductCreated, productToEdit, open: controlledO
         if (variants.length > 0) {
             for (const v of variants) {
                 if (!v.barcode) {
-                    alert(`Variant ${v.size}/${v.color} is missing a barcode. Data must be sealed.`);
+                    alert(t('variants.errors.missingBarcode', { variant: `${v.size}/${v.color}` }));
                     setLoading(false);
                     return;
                 }
                 const validImages = v.images.filter(url => url.length > 0);
                 if (validImages.length === 0) {
-                    alert(`Variant ${v.size}/${v.color} must have at least one image.`);
+                    alert(t('variants.errors.missingImage', { variant: `${v.size}/${v.color}` }));
                     setLoading(false);
                     return;
                 }
                 if (!v.warehouse_id) {
-                    alert(`Variant ${v.size}/${v.color} must have a warehouse assigned.`);
+                    alert(t('variants.errors.missingWarehouse', { variant: `${v.size}/${v.color}` }));
                     setLoading(false);
                     return;
                 }
@@ -371,7 +371,7 @@ export function ProductForm({ onProductCreated, productToEdit, open: controlledO
                 {/* Premium Header with Glassmorphism */}
                 <DialogHeader className="flex flex-row items-center justify-between border-b px-6 py-4 flex-shrink-0 bg-white/90 backdrop-blur-sm z-10">
                     <div className="text-start">
-                        <DialogTitle className="text-xl font-semibold tracking-tight">{productToEdit ? "Edit Product" : t('title')}</DialogTitle>
+                        <DialogTitle className="text-xl font-semibold tracking-tight">{productToEdit ? t('title') : t('title')}</DialogTitle>
                         <DialogDescription className="text-slate-500">{t('subtitle')}</DialogDescription>
                     </div>
                 </DialogHeader>
@@ -392,9 +392,9 @@ export function ProductForm({ onProductCreated, productToEdit, open: controlledO
                                         {/* Visibility Segmented Control */}
                                         <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-lg border border-slate-200">
                                             {[
-                                                { value: VisibilityStatus.PRIVATE, label: "Private", color: "bg-slate-500" },
-                                                { value: VisibilityStatus.MARKET_READY, label: "Market", color: "bg-blue-500" },
-                                                { value: VisibilityStatus.STOREFRONT, label: "Storefront", color: "bg-emerald-500" }
+                                                { value: VisibilityStatus.PRIVATE, label: t('visibility.private'), color: "bg-slate-500" },
+                                                { value: VisibilityStatus.MARKET_READY, label: t('visibility.market'), color: "bg-blue-500" },
+                                                { value: VisibilityStatus.STOREFRONT, label: t('visibility.storefront'), color: "bg-emerald-500" }
                                             ].map((status) => {
                                                 const isActive = formData.visibility_status === status.value;
                                                 return (
@@ -462,12 +462,12 @@ export function ProductForm({ onProductCreated, productToEdit, open: controlledO
                                                 className="overflow-hidden"
                                             >
                                                 <div className="space-y-2 pt-1">
-                                                    <Label htmlFor="name_ar" className="text-sm font-medium text-slate-700">اسم المنتج (العربية)</Label>
+                                                    <Label htmlFor="name_ar" className="text-sm font-medium text-slate-700">{t('fields.name')} ({t('placeholders.nameAr')})</Label>
                                                     <Input
                                                         id="name_ar"
                                                         value={formData.name_ar}
                                                         onChange={e => handleChange("name_ar", e.target.value)}
-                                                        placeholder="أدخل اسم المنتج بالعربية"
+                                                        placeholder={t('placeholders.nameAr')}
                                                         className="text-right rounded-xl input-premium border-slate-200"
                                                         dir="rtl"
                                                     />
@@ -579,7 +579,7 @@ export function ProductForm({ onProductCreated, productToEdit, open: controlledO
                                             <h3 className="text-lg font-semibold tracking-tight text-slate-800">{t('inventory')}</h3>
                                         </div>
                                         <div className="flex items-center gap-3">
-                                            <Label htmlFor="has-variants" className="text-sm font-medium text-slate-600">Enable Variants</Label>
+                                            <Label htmlFor="has-variants" className="text-sm font-medium text-slate-600">{t('variants.enable')}</Label>
                                             <Switch
                                                 id="has-variants"
                                                 checked={hasVariants}
@@ -606,37 +606,37 @@ export function ProductForm({ onProductCreated, productToEdit, open: controlledO
                                                         {/* Row 1: Size, Color, Quantity, Warehouse */}
                                                         <div className="flex flex-wrap gap-3">
                                                             <div className="flex-1 min-w-[120px]">
-                                                                <Label className="text-xs font-medium text-slate-500 mb-1.5 block">Size</Label>
+                                                                <Label className="text-xs font-medium text-slate-500 mb-1.5 block">{t('variants.size')}</Label>
                                                                 <Input
-                                                                    placeholder="e.g. Medium"
+                                                                    placeholder={t('variants.placeholders.size')}
                                                                     value={newVariant.size}
                                                                     onChange={e => setNewVariant({ ...newVariant, size: e.target.value })}
                                                                     className="h-9 rounded-lg input-premium border-slate-200 bg-white"
                                                                 />
                                                             </div>
                                                             <div className="flex-1 min-w-[120px]">
-                                                                <Label className="text-xs font-medium text-slate-500 mb-1.5 block">Color</Label>
+                                                                <Label className="text-xs font-medium text-slate-500 mb-1.5 block">{t('variants.color')}</Label>
                                                                 <Input
-                                                                    placeholder="e.g. Red"
+                                                                    placeholder={t('variants.placeholders.color')}
                                                                     value={newVariant.color}
                                                                     onChange={e => setNewVariant({ ...newVariant, color: e.target.value })}
                                                                     className="h-9 rounded-lg input-premium border-slate-200 bg-white"
                                                                 />
                                                             </div>
                                                             <div className="w-[90px]">
-                                                                <Label className="text-xs font-medium text-slate-500 mb-1.5 block">Quantity</Label>
+                                                                <Label className="text-xs font-medium text-slate-500 mb-1.5 block">{t('variants.quantity')}</Label>
                                                                 <Input
                                                                     type="number"
-                                                                    placeholder="0"
+                                                                    placeholder={t('variants.placeholders.quantity')}
                                                                     value={newVariant.stock}
                                                                     onChange={e => setNewVariant({ ...newVariant, stock: e.target.value })}
                                                                     className="h-9 rounded-lg border-slate-200 bg-white"
                                                                 />
                                                             </div>
                                                             <div className="flex-1 min-w-[140px]">
-                                                                <Label htmlFor="variant-warehouse" className="text-xs font-medium text-slate-500 mb-1.5 block">Warehouse</Label>
+                                                                <Label htmlFor="variant-warehouse" className="text-xs font-medium text-slate-500 mb-1.5 block">{t('variants.warehouse')}</Label>
                                                                 <Select value={newVariant.warehouse_id || ""} onValueChange={v => setNewVariant({ ...newVariant, warehouse_id: v })}>
-                                                                    <SelectTrigger id="variant-warehouse" aria-label="Select Variant Warehouse" className="h-9 rounded-lg border-slate-200 bg-white"><SelectValue placeholder="Select..." /></SelectTrigger>
+                                                                    <SelectTrigger id="variant-warehouse" aria-label="Select Variant Warehouse" className="h-9 rounded-lg border-slate-200 bg-white"><SelectValue placeholder={t('variants.placeholders.select')} /></SelectTrigger>
                                                                     <SelectContent className="z-[200]">
                                                                         {warehouses.map(w => (
                                                                             <SelectItem key={w.value} value={w.value}>{w.label}</SelectItem>
@@ -649,10 +649,10 @@ export function ProductForm({ onProductCreated, productToEdit, open: controlledO
                                                         {/* Row 2: SKU, Barcode */}
                                                         <div className="flex flex-wrap gap-3 items-end">
                                                             <div className="flex-1 min-w-[140px]">
-                                                                <Label className="text-xs font-medium text-slate-500 mb-1.5 block">SKU</Label>
+                                                                <Label className="text-xs font-medium text-slate-500 mb-1.5 block">{t('variants.sku')}</Label>
                                                                 <div className="relative">
                                                                     <Input
-                                                                        placeholder="Auto-gen"
+                                                                        placeholder={t('variants.placeholders.autoGen')}
                                                                         value={newVariant.sku}
                                                                         onChange={e => setNewVariant({ ...newVariant, sku: e.target.value })}
                                                                         className={cn(
@@ -673,10 +673,10 @@ export function ProductForm({ onProductCreated, productToEdit, open: controlledO
                                                                 </div>
                                                             </div>
                                                             <div className="flex-1 min-w-[140px]">
-                                                                <Label className="text-xs font-medium text-slate-500 mb-1.5 block">Barcode</Label>
+                                                                <Label className="text-xs font-medium text-slate-500 mb-1.5 block">{t('variants.barcode')}</Label>
                                                                 <div className="relative">
                                                                     <Input
-                                                                        placeholder="Scan..."
+                                                                        placeholder={t('variants.placeholders.scan')}
                                                                         value={newVariant.barcode}
                                                                         onChange={e => setNewVariant({ ...newVariant, barcode: e.target.value })}
                                                                         className="h-9 pr-9 rounded-lg border-slate-200 bg-white"
@@ -697,7 +697,7 @@ export function ProductForm({ onProductCreated, productToEdit, open: controlledO
 
                                                         {/* Row 3: Images (3 slots) */}
                                                         <div className="space-y-2">
-                                                            <Label className="text-xs font-medium text-slate-500 block">Images (up to 3)</Label>
+                                                            <Label className="text-xs font-medium text-slate-500 block">{t('variants.images')}</Label>
                                                             <div className="flex gap-2">
                                                                 {[0, 1, 2].map((slotIdx) => {
                                                                     const hasImage = newVariant.images[slotIdx];
@@ -763,7 +763,7 @@ export function ProductForm({ onProductCreated, productToEdit, open: controlledO
                                                                     onCheckedChange={c => setNewVariant({ ...newVariant, track_stock: c === true })}
                                                                     className="rounded"
                                                                 />
-                                                                <Label htmlFor="variant-track-stock" className="text-sm text-slate-600">Track Stock</Label>
+                                                                <Label htmlFor="variant-track-stock" className="text-sm text-slate-600">{t('variants.trackStock')}</Label>
                                                             </div>
                                                             <Button
                                                                 type="button"
@@ -771,7 +771,7 @@ export function ProductForm({ onProductCreated, productToEdit, open: controlledO
                                                                 className="h-9 px-5 bg-amber-500 hover:bg-amber-600 text-white rounded-lg shadow-sm"
                                                             >
                                                                 <Plus className="h-4 w-4 mr-1.5" />
-                                                                Add
+                                                                {t('variants.add')}
                                                             </Button>
                                                         </div>
                                                     </div>
@@ -843,7 +843,7 @@ export function ProductForm({ onProductCreated, productToEdit, open: controlledO
                                                                                 })}
                                                                             </div>
                                                                             <p className="text-[10px] text-slate-400 mt-1.5 text-center font-medium">
-                                                                                {v.images.length} of 3 used
+                                                                                {t('variants.mediaUsed', { count: v.images.length })}
                                                                             </p>
                                                                         </div>
 
@@ -895,8 +895,8 @@ export function ProductForm({ onProductCreated, productToEdit, open: controlledO
                                                     <div className="flex items-center justify-between pt-2 text-sm text-slate-500">
                                                         <span>
                                                             {variants.length > 0
-                                                                ? <><span className="font-semibold text-slate-700">{variants.length}</span> variants • <span className="font-semibold text-slate-700">{variants.reduce((acc, v) => acc + (parseInt(v.stock.toString()) || 0), 0)}</span> total stock</>
-                                                                : <span className="italic">No variants added yet</span>
+                                                                ? <><span className="font-semibold text-slate-700">{t('variants.summary', { count: variants.length, stock: variants.reduce((acc, v) => acc + (parseInt(v.stock.toString()) || 0), 0) })}</span></>
+                                                                : <span className="italic">{t('variants.noVariants')}</span>
                                                             }
                                                         </span>
                                                     </div>
@@ -923,12 +923,12 @@ export function ProductForm({ onProductCreated, productToEdit, open: controlledO
                                                         />
                                                     </div>
                                                     <div className="space-y-2">
-                                                        <Label className="text-sm font-medium text-slate-700">Barcode</Label>
+                                                        <Label className="text-sm font-medium text-slate-700">{t('fields.barcode')}</Label>
                                                         <div className="relative">
                                                             <Input
                                                                 value={formData.barcode}
                                                                 onChange={e => handleChange("barcode", e.target.value)}
-                                                                placeholder="Scan or generate..."
+                                                                placeholder={t('placeholders.scanOrGen')}
                                                                 className="pr-9 rounded-xl input-premium border-slate-200"
                                                             />
                                                             <button
@@ -946,7 +946,7 @@ export function ProductForm({ onProductCreated, productToEdit, open: controlledO
                                                             <Input
                                                                 value={formData.item_code}
                                                                 onChange={e => handleChange("item_code", e.target.value)}
-                                                                placeholder="Generate or enter..."
+                                                                placeholder={t('placeholders.genOrEnter')}
                                                                 className={cn(
                                                                     "pr-9 rounded-xl input-premium border-slate-200",
                                                                     formData.item_code && "border-green-400 bg-green-50/50"
@@ -988,7 +988,7 @@ export function ProductForm({ onProductCreated, productToEdit, open: controlledO
                                         className="min-h-[140px] resize-none rounded-xl input-premium border-slate-200"
                                         placeholder={t('placeholders.enterDescription')}
                                     />
-                                    <p className="text-xs text-slate-400">Provide a detailed product description to help customers make informed decisions.</p>
+                                    <p className="text-xs text-slate-400">{t('help.description')}</p>
                                 </div>
                             </div>
 
@@ -998,11 +998,11 @@ export function ProductForm({ onProductCreated, productToEdit, open: controlledO
                                     <div className="card-elevated p-6 space-y-4 sticky top-0">
                                         <div className="flex items-center gap-2">
                                             <div className="h-8 w-1 rounded-full bg-pink-500" />
-                                            <h3 className="text-lg font-semibold tracking-tight text-slate-800">{t('media')}</h3>
+                                            <h3 className="text-lg font-semibold tracking-tight text-slate-800">{t('media.title')}</h3>
                                         </div>
 
                                         <div className="space-y-4">
-                                            <Label className="text-sm font-medium text-slate-700">Product Gallery (3 Images)</Label>
+                                            <Label className="text-sm font-medium text-slate-700">{t('media.galleryLabel')}</Label>
                                             <div className="grid grid-cols-3 gap-3">
                                                 {[0, 1, 2].map((idx) => {
                                                     const hasImage = formData.images?.[idx];
@@ -1026,7 +1026,7 @@ export function ProductForm({ onProductCreated, productToEdit, open: controlledO
                                                             ) : (
                                                                 <label className="absolute inset-0 rounded-xl border-2 border-dashed border-slate-200 hover:border-accent-blue/50 hover:bg-slate-50 transition-all cursor-pointer flex flex-col items-center justify-center gap-2 text-slate-400 hover:text-accent-blue">
                                                                     <ImageIcon className="h-6 w-6 opacity-50" />
-                                                                    <span className="text-[10px] font-medium uppercase tracking-wider">Slot {idx + 1}</span>
+                                                                    <span className="text-[10px] font-medium uppercase tracking-wider">{t('media.slot')} {idx + 1}</span>
                                                                     <input
                                                                         type="file"
                                                                         accept="image/*"
@@ -1051,7 +1051,7 @@ export function ProductForm({ onProductCreated, productToEdit, open: controlledO
                                                 })}
                                             </div>
                                             <p className="text-xs text-slate-400 leading-relaxed">
-                                                Upload up to 3 high-quality images. These will be displayed when no specific variant is selected.
+                                                {t('media.help')}
                                             </p>
                                         </div>
                                     </div>

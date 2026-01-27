@@ -8,6 +8,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSepara
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Plus, Building2, Mail, Phone, User, Search, SlidersHorizontal, ChevronRight, X, MoreVertical, Edit2, Trash2 } from "lucide-react"
+import { useTranslations } from "next-intl"
 
 // --- Sub-components ---
 
@@ -24,6 +25,8 @@ function SkeletonRow() {
 }
 
 function EmptySearchResults({ query, onClear }: { query: string; onClear: () => void }) {
+    const t = useTranslations('Inventory.suppliers')
+    const tCommon = useTranslations('Inventory.common')
     return (
         <TableRow>
             <TableCell colSpan={5} className="h-48 text-center">
@@ -32,11 +35,11 @@ function EmptySearchResults({ query, onClear }: { query: string; onClear: () => 
                         <Search className="h-7 w-7 text-slate-300" />
                     </div>
                     <div>
-                        <p className="text-sm font-medium text-slate-700">No results found</p>
-                        <p className="text-sm text-slate-500 mt-1">No suppliers match "{query}"</p>
+                        <p className="text-sm font-medium text-slate-700">{tCommon('noResults')}</p>
+                        <p className="text-sm text-slate-500 mt-1">{t('noMatch', { query })}</p>
                     </div>
                     <Button variant="outline" size="sm" onClick={onClear} className="gap-2 rounded-lg btn-tactile">
-                        <X className="h-4 w-4" /> Clear Search
+                        <X className="h-4 w-4" /> {tCommon('clearSearch')}
                     </Button>
                 </div>
             </TableCell>
@@ -47,6 +50,8 @@ function EmptySearchResults({ query, onClear }: { query: string; onClear: () => 
 // --- Main Page ---
 
 export default function SuppliersPage() {
+    const t = useTranslations('Inventory.suppliers')
+    const tCommon = useTranslations('Inventory.common')
     const [suppliers, setSuppliers] = useState<any[]>([])
     const [open, setOpen] = useState(false)
     const [loading, setLoading] = useState(true)
@@ -102,18 +107,18 @@ export default function SuppliersPage() {
 
                 {/* Breadcrumb */}
                 <nav className="flex items-center gap-1.5 text-sm mb-2 animate-slide-up" aria-label="Breadcrumb">
-                    <span className="text-slate-400">Dashboard</span>
+                    <span className="text-slate-400">{tCommon('dashboard')}</span>
                     <ChevronRight className="h-3.5 w-3.5 text-slate-300" aria-hidden="true" />
-                    <span className="text-slate-400">Inventory</span>
+                    <span className="text-slate-400">{tCommon('inventory')}</span>
                     <ChevronRight className="h-3.5 w-3.5 text-slate-300" aria-hidden="true" />
-                    <span className="text-slate-600 font-medium">Suppliers</span>
+                    <span className="text-slate-600 font-medium">{t('title')}</span>
                 </nav>
 
                 {/* Header */}
                 <header className="flex items-center justify-between mb-8 animate-slide-up" style={{ animationDelay: '50ms' }}>
-                    <h1 className="text-2xl font-bold tracking-tight text-slate-900">Suppliers</h1>
+                    <h1 className="text-2xl font-bold tracking-tight text-slate-900">{t('title')}</h1>
                     <Button onClick={() => setOpen(true)} className="gap-2">
-                        <Plus className="h-4 w-4" /> Add Supplier
+                        <Plus className="h-4 w-4" /> {t('add')}
                     </Button>
                 </header>
 
@@ -122,7 +127,7 @@ export default function SuppliersPage() {
                     <div className={`relative search-expandable ${isSearchFocused ? 'max-w-lg' : 'max-w-md'}`} style={{ flex: 1 }}>
                         <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" aria-hidden="true" />
                         <Input
-                            placeholder="Search suppliers..."
+                            placeholder={t('searchPlaceholder')}
                             value={searchQuery}
                             onChange={(e) => setSearchQuery(e.target.value)}
                             onFocus={() => setIsSearchFocused(true)}
@@ -131,13 +136,13 @@ export default function SuppliersPage() {
                             className="pl-10 pr-10 h-10 rounded-lg border-slate-200 bg-white focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all"
                         />
                         {searchQuery && (
-                            <button onClick={() => setSearchQuery("")} aria-label="Clear search" className="absolute right-3 top-1/2 -translate-y-1/2 p-1 rounded-full hover:bg-slate-100 transition-colors">
+                            <button onClick={() => setSearchQuery("")} aria-label={tCommon('clearSearch')} className="absolute right-3 top-1/2 -translate-y-1/2 p-1 rounded-full hover:bg-slate-100 transition-colors">
                                 <X className="h-3.5 w-3.5 text-slate-400" />
                             </button>
                         )}
                     </div>
                     <Button variant="outline" className="h-10 px-4 gap-2 rounded-lg border-slate-200 bg-white text-slate-600 hover:bg-slate-50 hover:text-slate-900 shadow-sm btn-tactile">
-                        <SlidersHorizontal className="h-4 w-4" aria-hidden="true" /> Filter
+                        <SlidersHorizontal className="h-4 w-4" aria-hidden="true" /> {tCommon('filter')}
                     </Button>
                 </section>
 
@@ -146,11 +151,11 @@ export default function SuppliersPage() {
                     <Table aria-label="Suppliers list">
                         <TableHeader>
                             <TableRow className="bg-slate-50/80 border-b border-slate-200">
-                                <TableHead className="w-[60px] py-3.5 px-4 text-xs font-semibold text-slate-500 uppercase tracking-wider">Icon</TableHead>
-                                <TableHead className="py-3.5 px-4 text-xs font-semibold text-slate-500 uppercase tracking-wider">Company</TableHead>
-                                <TableHead className="py-3.5 px-4 text-xs font-semibold text-slate-500 uppercase tracking-wider">Contact</TableHead>
-                                <TableHead className="py-3.5 px-4 text-xs font-semibold text-slate-500 uppercase tracking-wider">Email</TableHead>
-                                <TableHead className="py-3.5 px-4 text-xs font-semibold text-slate-500 uppercase tracking-wider">Phone</TableHead>
+                                <TableHead className="w-[60px] py-3.5 px-4 text-xs font-semibold text-slate-500 uppercase tracking-wider">{t('columns.icon')}</TableHead>
+                                <TableHead className="py-3.5 px-4 text-xs font-semibold text-slate-500 uppercase tracking-wider">{t('columns.company')}</TableHead>
+                                <TableHead className="py-3.5 px-4 text-xs font-semibold text-slate-500 uppercase tracking-wider">{t('columns.contact')}</TableHead>
+                                <TableHead className="py-3.5 px-4 text-xs font-semibold text-slate-500 uppercase tracking-wider">{t('columns.email')}</TableHead>
+                                <TableHead className="py-3.5 px-4 text-xs font-semibold text-slate-500 uppercase tracking-wider">{t('columns.phone')}</TableHead>
                                 <TableHead className="w-[50px] py-3.5 px-4"></TableHead>
                             </TableRow>
                         </TableHeader>
@@ -164,7 +169,7 @@ export default function SuppliersPage() {
                                     <TableCell colSpan={6} className="h-48 text-center text-slate-500">
                                         <div className="flex flex-col items-center gap-3">
                                             <Building2 className="h-12 w-12 text-slate-300" aria-hidden="true" />
-                                            <span className="text-sm">No suppliers found.</span>
+                                            <span className="text-sm">{t('empty')}</span>
                                         </div>
                                     </TableCell>
                                 </TableRow>
@@ -215,11 +220,11 @@ export default function SuppliersPage() {
                                                 </DropdownMenuTrigger>
                                                 <DropdownMenuContent align="end" className="w-44 rounded-lg shadow-lg border-slate-200 animate-scale-in">
                                                     <DropdownMenuItem className="gap-2.5 cursor-pointer py-2">
-                                                        <Edit2 className="h-4 w-4 text-slate-500" /> Edit Supplier
+                                                        <Edit2 className="h-4 w-4 text-slate-500" /> {tCommon('edit')}
                                                     </DropdownMenuItem>
                                                     <DropdownMenuSeparator />
                                                     <DropdownMenuItem onClick={() => handleDelete(s._id)} className="gap-2.5 cursor-pointer py-2 text-red-600 focus:text-red-600 focus:bg-red-50">
-                                                        <Trash2 className="h-4 w-4" /> Delete
+                                                        <Trash2 className="h-4 w-4" /> {tCommon('delete')}
                                                     </DropdownMenuItem>
                                                 </DropdownMenuContent>
                                             </DropdownMenu>
@@ -234,7 +239,7 @@ export default function SuppliersPage() {
                 {/* Footer Stats */}
                 {!loading && filteredSuppliers.length > 0 && (
                     <footer className="flex items-center justify-between mt-4 text-sm text-slate-500 animate-slide-up" style={{ animationDelay: '300ms' }}>
-                        <span>Showing {filteredSuppliers.length} of {suppliers.length} suppliers</span>
+                        <span>{tCommon('showing', { count: filteredSuppliers.length, total: suppliers.length })}</span>
                     </footer>
                 )}
             </div>
@@ -245,42 +250,42 @@ export default function SuppliersPage() {
                     <DialogHeader>
                         <DialogTitle className="flex items-center gap-2">
                             <Building2 className="h-5 w-5 text-blue-500" />
-                            Add Supplier
+                            {t('dialog.title')}
                         </DialogTitle>
                     </DialogHeader>
                     <form onSubmit={handleSubmit} className="space-y-4">
                         <div className="space-y-2">
-                            <Label>Company Name</Label>
+                            <Label>{t('dialog.companyName')}</Label>
                             <Input
                                 value={newSupplier.name}
                                 onChange={e => setNewSupplier({ ...newSupplier, name: e.target.value })}
                                 required
-                                placeholder="e.g. Acme Supplies Inc."
+                                placeholder={t('placeholders.company')}
                                 className="input-premium"
                             />
                         </div>
                         <div className="space-y-2">
-                            <Label>Contact Person</Label>
+                            <Label>{t('dialog.contactPerson')}</Label>
                             <Input
                                 value={newSupplier.contact_name}
                                 onChange={e => setNewSupplier({ ...newSupplier, contact_name: e.target.value })}
-                                placeholder="John Doe"
+                                placeholder={t('placeholders.contact')}
                                 className="input-premium"
                             />
                         </div>
                         <div className="grid grid-cols-2 gap-4">
                             <div className="space-y-2">
-                                <Label>Email</Label>
+                                <Label>{t('dialog.email')}</Label>
                                 <Input
                                     type="email"
                                     value={newSupplier.email}
                                     onChange={e => setNewSupplier({ ...newSupplier, email: e.target.value })}
-                                    placeholder="contact@company.com"
+                                    placeholder={t('placeholders.email')}
                                     className="input-premium"
                                 />
                             </div>
                             <div className="space-y-2">
-                                <Label>Phone</Label>
+                                <Label>{t('dialog.phone')}</Label>
                                 <Input
                                     value={newSupplier.phone}
                                     onChange={e => setNewSupplier({ ...newSupplier, phone: e.target.value })}
@@ -290,8 +295,8 @@ export default function SuppliersPage() {
                             </div>
                         </div>
                         <DialogFooter>
-                            <Button type="button" variant="outline" onClick={() => setOpen(false)}>Cancel</Button>
-                            <Button type="submit">Save Supplier</Button>
+                            <Button type="button" variant="outline" onClick={() => setOpen(false)}>{tCommon('cancel')}</Button>
+                            <Button type="submit">{t('dialog.save')}</Button>
                         </DialogFooter>
                     </form>
                 </DialogContent>

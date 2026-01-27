@@ -1,9 +1,18 @@
 {
     "Sidebar": {
+        "logo": {
+            "brand": "نواة",
+            "plan": "مميز"
+        },
         "dashboard": "لوحة التحكم",
         "orders": "الطلبات",
         "chat": "المحادثات",
+        "inventory": "المخزون",
         "products": "المنتجات",
+        "categories": "التصنيفات",
+        "suppliers": "الموردين",
+        "warehouses": "المستودعات",
+        "procurement": "المشتريات",
         "customers": "العملاء",
         "settings": "الإعدادات",
         "logout": "تسجيل الخروج",
@@ -24,7 +33,12 @@
         "loginButton": "تسجيل الدخول",
         "loggingIn": "جاري الدخول...",
         "footerText": "ليس لديك حساب؟",
-        "registerLink": "سجل مجاناً"
+        "registerLink": "سجل مجاناً",
+        "errors": {
+            "emailNotFound": "البريد الإلكتروني غير موجود",
+            "incorrectPassword": "كلمة المرور غير صحيحة",
+            "general": "فشل تسجيل الدخول. يرجى المحاولة مرة أخرى."
+        }
     },
     "Customers": {
         "title": "العملاء",
@@ -44,7 +58,23 @@
         "revenueOverview": "نظرة عامة على الإيرادات",
         "sinceLastHour": "منذ آخر ساعة",
         "salesTotal": "لقد حققت {count} مبيعات إجمالاً.",
-        "revenueDescription": "أداء إيراداتك اليومية للعام الحالي."
+        "revenueDescription": "أداء إيراداتك اليومية للعام الحالي.",
+        "viewAll": "عرض الكل",
+        "total": "الإجمالي",
+        "months": {
+            "jan": "يناير",
+            "feb": "فبراير",
+            "mar": "مارس",
+            "apr": "أبريل",
+            "may": "مايو",
+            "jun": "يونيو",
+            "jul": "يوليو",
+            "aug": "أغسطس",
+            "sep": "سبتمبر",
+            "oct": "أكتوبر",
+            "nov": "نوفمبر",
+            "dec": "ديسمبر"
+        }
     },
     "Products": {
         "title": "المنتجات",
@@ -62,7 +92,6 @@
             "basicInfo": "المعلومات الأساسية",
             "pricing": "التسعير",
             "inventory": "المخزون والخيارات",
-            "media": "الوسائط",
             "identification": "التعريف",
             "save": "حفظ المنتج",
             "saving": "جاري الحفظ...",
@@ -78,6 +107,7 @@
                 "salePrice": "سعر البيع *",
                 "costPrice": "سعر التكلفة (ر.س)",
                 "taxRate": "معدل الضريبة",
+                "quantity": "الكمية",
                 "totalQuantity": "الكمية الإجمالية",
                 "minQuantity": "الحد الأدنى للكمية",
                 "autoTrack": "تتبع المخزون تلقائيًا",
@@ -95,7 +125,52 @@
                 "ratePerService": "سعر الخدمة",
                 "none": "لا يوجد",
                 "scanBarcode": "مسح الباركود...",
-                "enterDescription": "أدخل وصف المنتج بالكامل..."
+                "scanOrGen": "مسح أو إنشاء...",
+                "genOrEnter": "إنشاء أو إدخال...",
+                "enterDescription": "أدخل وصف المنتج بالكامل...",
+                "nameAr": "اسم المنتج (بالعربية)"
+            },
+            "help": {
+                "description": "قدم وصفًا تفصيليًا للمنتج لمساعدة العملاء على اتخاذ قرارات مستنيرة."
+            },
+            "media": {
+                "title": "الوسائط",
+                "galleryLabel": "معرض المنتج (3 صور)",
+                "slot": "خانة",
+                "help": "قم بتحميل ما يصل إلى 3 صور عالية الجودة. سيتم عرض هذه الصور عند عدم اختيار خيار محدد."
+            },
+            "visibility": {
+                "private": "خاص",
+                "market": "السوق",
+                "storefront": "المتجر"
+            },
+            "variants": {
+                "enable": "تفعيل الخيارات",
+                "add": "إضافة",
+                "size": "المقاس",
+                "color": "اللون",
+                "quantity": "الكمية",
+                "warehouse": "المستودع",
+                "sku": "SKU",
+                "barcode": "الباركود",
+                "images": "الصور (حتى 3)",
+                "trackStock": "تتبع المخزون",
+                "summary": "{count} خيارات • {stock} إجمالي المخزون",
+                "noVariants": "لم يتم إضافة خيارات بعد",
+                "mediaUsed": "{count} من 3 مستخدمة",
+                "placeholders": {
+                    "size": "مثال: متوسط",
+                    "color": "مثال: أحمر",
+                    "quantity": "0",
+                    "select": "اختر...",
+                    "autoGen": "تلقائي",
+                    "scan": "مسح..."
+                },
+                "errors": {
+                    "missingBarcode": "الخيار {variant} ينقصه الباركود.",
+                    "missingImage": "الخيار {variant} يجب أن يحتوي على صورة واحدة على الأقل.",
+                    "missingWarehouse": "الخيار {variant} يجب أن يكون له مستودع معين."
+                }
             }
         },
         "loading": "جاري التحميل...",
@@ -103,8 +178,16 @@
     },
     "Orders": {
         "title": "الطلبات",
+        "currency": "ر.س",
+        "breadcrumbs": {
+            "dashboard": "لوحة التحكم"
+        },
         "loading": "جاري التحميل...",
+        "searchPlaceholder": "بحث في الطلبات...",
+        "filter": "تصفية",
+        "showing": "عرض {count} من أصل {total} طلب",
         "noOrders": "لا توجد طلبات.",
+        "emptyDesc": "لا توجد طلبات تطابق معايير البحث الحالية.",
         "columns": {
             "customer": "العميل",
             "date": "التاريخ",
@@ -154,6 +237,10 @@
         "title": "الإعدادات",
         "subtitle": "إدارة إعدادات متجرك والتطبيقات المتصلة.",
         "items": {
+            "company": {
+                "title": "الشركة",
+                "description": "تكوين تفاصيل عملك وبادئة رمز الصنف"
+            },
             "channels": {
                 "title": "قنوات التواصل",
                 "description": "ربط حسابات التواصل الاجتماعي (واتساب، انستجرام، فيسبوك)."
@@ -170,6 +257,47 @@
                 "title": "الفوترة والباقة",
                 "description": "إدارة اشتراكك وتفاصيل الفواتير."
             }
+        },
+        "company": {
+            "title": "إعدادات الشركة",
+            "subtitle": "إدارة تفاصيل عملك وتكوين رمز الصنف",
+            "identity": {
+                "title": "هوية العمل",
+                "nameEn": "اسم الشركة (إنجليزي)",
+                "nameAr": "اسم الشركة (عربي)",
+                "descEn": "الوصف (إنجليزي)",
+                "descAr": "الوصف (عربي)"
+            },
+            "sku": {
+                "title": "تكوين رمز الصنف (SKU)",
+                "prefix": "بادئة الشركة",
+                "prefixDesc": "سيتصدر هذا الرمز المكون من حرفين جميع أصنافك. مثال:",
+                "tax": "الرقم الضريبي"
+            },
+            "contact": {
+                "title": "معلومات الاتصال",
+                "phone": "الهاتف",
+                "email": "البريد الإلكتروني",
+                "website": "الموقع الإلكتروني",
+                "addrEn": "العنوان (إنجليزي)",
+                "addrAr": "العنوان (عربي)"
+            },
+            "save": "حفظ الإعدادات",
+            "saving": "جاري الحفظ...",
+            "saved": "تم حفظ الإعدادات!",
+            "placeholders": {
+                "name": "شركة نوى للتجارة",
+                "nameAr": "شركة نوى للتجارة (عربي)",
+                "desc": "وصف شركتك...",
+                "descAr": "وصف شركتك بالعربية...",
+                "prefix": "NW",
+                "tax": "الرقم الضريبي",
+                "phone": "+966 12 345 6789",
+                "email": "contact@company.com",
+                "website": "https://company.com",
+                "addr": "123 الشارع الرئيسي، المدينة",
+                "addrAr": "العنوان بالعربية..."
+            }
         }
     },
     "Chat": {
@@ -177,7 +305,43 @@
         "search": "بحث في الرسائل...",
         "loading": "جاري تحميل المحادثات...",
         "select": "اختر محادثة للبدء",
-        "typeReply": "اكتب ردك هنا..."
+        "typeReply": "اكتب ردك هنا...",
+        "header": {
+            "aiHandling": "الرد الذكي",
+            "takeOver": "تولي المحادثة",
+            "orders": "الطلبات"
+        },
+        "status": {
+            "inquiry": "استفسار",
+            "negotiating": "مفاوضة",
+            "conversion": "تحويل",
+            "fulfilled": "مكتمل"
+        },
+        "sources": {
+            "whatsapp": "واتساب",
+            "instagram": "انستجرام",
+            "facebook": "فيسبوك",
+            "storefront": "المتجر",
+            "tiktok": "تيك توك",
+            "unknown": "غير معروف"
+        },
+        "today": "اليوم",
+        "empty": "لا توجد رسائل بعد. ابدأ المحادثة!",
+        "aiAssistant": "مساعد ذكي",
+        "loadingConversations": "جاري تحميل المحادثات...",
+        "noConversations": "لا توجد محادثات.",
+        "needsAttention": "يحتاج انتباه",
+        "aiHandling": "✨ الذكاء الاصطناعي يتولى هذه المحادثة حالياً.",
+        "takeOver": "تولي الأمر",
+        "replyManually": "للرد يدوياً.",
+        "pressEnter": "اضغط <kbd>Enter</kbd> للإرسال",
+        "selectLead": "اختر عميلاً",
+        "connectSources": "قم بربط مصادرك لرؤية استفسارات العملاء الحية هنا.",
+        "time": {
+            "now": "الآن",
+            "m": "د",
+            "h": "س"
+        }
     },
     "Channels": {
         "title": "قنوات التواصل",
@@ -207,6 +371,181 @@
                 "name": "متجر تيك توك",
                 "description": "اربط متجر تيك توك لاستقبال رسائل الطلبات."
             }
+        }
+    },
+    "Inventory": {
+        "common": {
+            "dashboard": "لوحة التحكم",
+            "inventory": "المخزون",
+            "filter": "تصفية",
+            "actions": "إجراءات",
+            "edit": "تعديل",
+            "delete": "حذف",
+            "cancel": "إلغاء",
+            "save": "حفظ",
+            "search": "بحث...",
+            "noResults": "لا توجد نتائج",
+            "clearSearch": "مسح البحث",
+            "showing": "عرض {count} من {total} عنصر"
+        },
+        "categories": {
+            "title": "منظم الكتالوج",
+            "subtitle": "نظم فئاتك ومنتجاتك ومتغيراتك في تدرج هرمي مرئي",
+            "loading": "جاري تحميل الكتالوج...",
+            "search": "بحث في التصنيفات...",
+            "noCategories": "لا توجد تصنيفات",
+            "noMatching": "لا توجد تصنيفات مطابقة",
+            "hints": {
+                "navigate": "تصفح",
+                "expand": "توسيع",
+                "select": "اختار"
+            },
+            "shortcuts": {
+                "save": "للحفظ",
+                "cancel": "للإلغاء",
+                "reorder": "لإعادة الترتيب"
+            }
+        },
+        "suppliers": {
+            "title": "الموردين",
+            "add": "إضافة مورد",
+            "searchPlaceholder": "بحث عن موردين...",
+            "noMatch": "لا يوجد موردين يطابقون \"{query}\"",
+            "empty": "لا يوجد موردين.",
+            "dialog": {
+                "title": "إضافة مورد",
+                "companyName": "اسم الشركة",
+                "contactPerson": "الشخص المسؤول",
+                "email": "البريد الإلكتروني",
+                "phone": "الهاتف",
+                "save": "حفظ المورد"
+            },
+            "columns": {
+                "icon": "أيقونة",
+                "company": "الشركة",
+                "contact": "المسؤول",
+                "email": "البريد",
+                "phone": "الهاتف"
+            },
+            "placeholders": {
+                "company": "مثال: شركة التوريدات المتقدمة",
+                "contact": "محمد أحمد",
+                "email": "contact@company.com"
+            }
+        },
+        "warehouses": {
+            "title": "المستودعات",
+            "add": "إضافة مستودع",
+            "searchPlaceholder": "بحث عن مستودعات...",
+            "noMatch": "لا توجد مستودعات تطابق \"{query}\"",
+            "empty": "لا توجد مستودعات.",
+            "dialog": {
+                "title": "إضافة مستودع",
+                "name": "اسم المستودع",
+                "address": "العنوان (اختياري)",
+                "save": "حفظ المستودع"
+            },
+            "columns": {
+                "icon": "أيقونة",
+                "name": "الاسم",
+                "address": "العنوان",
+                "dateAdded": "تاريخ الإضافة"
+            },
+            "placeholders": {
+                "name": "مثال: المستودع الرئيسي",
+                "address": "123 شارع المخازن، المدينة"
+            }
+        },
+        "procurement": {
+            "title": "المشتريات",
+            "newOrder": "طلب جديد",
+            "searchPlaceholder": "بحث في الطلبات...",
+            "noMatch": "لا توجد طلبات تطابق \"{query}\"",
+            "empty": "لا توجد أوامر شراء.",
+            "deleteConfirm": "هل أنت متأكد من حذف هذا الطلب؟",
+            "columns": {
+                "icon": "أيقونة",
+                "poNumber": "رقم الطلب",
+                "supplier": "المورد",
+                "status": "الحالة",
+                "orderDate": "تاريخ الطلب",
+                "expected": "المتوقع"
+            },
+            "actions": {
+                "viewDetails": "عرض التفاصيل",
+                "editOrder": "تعديل الطلب",
+                "delete": "حذف"
+            },
+            "status": {
+                "pending": "قيد الانتظار",
+                "ordered": "تم الطلب",
+                "shipped": "تم الشحن",
+                "completed": "مكتمل",
+                "cancelled": "ملغي",
+                "draft": "مسودة",
+                "arrived": "وصل"
+            }
+        },
+        "products": {
+            "title": "المنتجات",
+            "add": "إضافة منتج",
+            "searchPlaceholder": "بحث عن منتجات...",
+            "noMatch": "لا توجد منتجات تطابق \"{query}\"",
+            "empty": "لا توجد منتجات.",
+            "columns": {
+                "image": "صورة",
+                "product": "المنتج",
+                "category": "التصنيف",
+                "stock": "المخزون",
+                "price": "السعر"
+            },
+            "actions": {
+                "viewDetails": "عرض التفاصيل",
+                "editProduct": "تعديل المنتج",
+                "duplicate": "تكرار",
+                "delete": "حذف"
+            },
+            "deleteConfirm": "هل أنت متأكد من حذف {name}؟",
+            "uncategorized": "غير مصنف",
+            "stockStatus": {
+                "inStock": "متوفر",
+                "lowStock": "منخفض",
+                "outOfStock": "نفد المخزون"
+            }
+        },
+        "catalog": {
+            "search": "بحث في الكتالوج...",
+            "stats": "{categories} تصنيف • {products} منتج",
+            "expand": "توسيع",
+            "collapse": "طي",
+            "emptyTitle": "لا توجد تصنيفات بعد",
+            "emptyDesc": "أنشئ أول تصنيف لك",
+            "addCategory": "إضافة تصنيف",
+            "addChild": "إضافة تصنيف فرعي",
+            "legend": {
+                "category": "تصنيف",
+                "product": "منتج",
+                "variant": "خيار"
+            },
+            "editPrompt": "تعديل اسم {type}:",
+            "deleteConfirm": "حذف هذا {type}؟",
+            "newSubcategory": "تصنيف فرعي جديد...",
+            "newVariant": "خيار جديد..."
+        },
+        "categoryDialog": {
+            "addTitle": "إضافة تصنيف",
+            "editTitle": "تعديل التصنيف",
+            "addDesc": "إنشاء تصنيف منتج جديد.",
+            "editDesc": "تحديث تفاصيل التصنيف.",
+            "name": "الاسم",
+            "parent": "التصنيف الأب",
+            "selectParent": "اختر الأب",
+            "none": "لا يوجد (مستوى علوي)",
+            "description": "الوصف",
+            "placeholder": "مثال: ملابس رجالية",
+            "saving": "جاري الحفظ...",
+            "save": "حفظ",
+            "cancel": "إلغاء"
         }
     }
 }
