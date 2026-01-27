@@ -11,6 +11,7 @@ class Supplier(Document):
     address: Optional[str] = None
     website: Optional[str] = None
     created_at: datetime = Field(default_factory=datetime.utcnow)
+    owner_id: str  # User ID who owns this supplier
     
     class Settings:
         name = "suppliers"

@@ -28,6 +28,7 @@ class PurchaseOrder(Document):
     notes: Optional[str] = None
     created_at: datetime = Field(default_factory=datetime.utcnow)
     updated_at: datetime = Field(default_factory=datetime.utcnow)
+    owner_id: str  # User ID who owns this purchase order
     
     class Settings:
         name = "purchase_orders"

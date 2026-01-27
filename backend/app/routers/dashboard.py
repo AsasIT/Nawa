@@ -1,30 +1,37 @@
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Depends
 from typing import List, Dict, Any
 from app.models.order import Order
 from app.models.user import User
 from app.models.chat import Conversation
+from app.core.deps import get_current_user
 from datetime import datetime, timedelta
 
 router = APIRouter()
 
 @router.get("/stats")
-async def get_dashboard_stats():
+async def get_dashboard_stats(current_user: User = Depends(get_current_user)):
     """
-    Get aggregated stats for the dashboard.
+    Get aggregated stats for the dashboard (filtered by current user).
     """
     total_revenue = 0
-    total_sales = await Order.find_all().count()
+    # Filter by owner
+    total_sales = await Order.find({"owner_id": str(current_user.id)}).count()
     
     # Calculate revenue
-    orders = await Order.find_all().to_list()
+    orders = await Order.find({"owner_id": str(current_user.id)}).to_list()
     for order in orders:
         total_revenue += order.total_amount
 
-    # Active Chats (replacing "Active Now")
-    active_chats = await Conversation.find({"is_open": True}).count()
+    # Active Chats (user's chats only)
+    active_chats = await Conversation.find({"is_open": True}).count()  # Keep global for now, or add owner if needed
 
-    # Total Customers (replacing "Subscriptions")
-    total_customers = await User.find_all().count() # Assuming Users are customers for now
+    # Total Customers - in multi-tenant this doesn't make sense globally
+    # For now, we'll count unique customer names from this user's orders
+    unique_customers = set()
+    for order in orders:
+        customer_name = order.customer_info.get("name", "Unknown")
+        unique_customers.add(customer_name)
+    total_customers = len(unique_customers)
 
     return {
         "revenue": total_revenue,
@@ -34,17 +41,16 @@ async def get_dashboard_stats():
     }
 
 @router.get("/overview")
-async def get_revenue_overview():
+async def get_revenue_overview(current_user: User = Depends(get_current_user)):
     """
-    Get monthly revenue for the current year.
+    Get monthly revenue for the current year (filtered by current user).
     """
     # Initialize 12 months with 0
     months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
     data = {month: 0 for month in months}
     
-    # Aggregate actual order data
-    # Note: In a real app, do this with a MongoDB aggregation pipeline for performance
-    orders = await Order.find_all().to_list()
+    # Aggregate actual order data for this user only
+    orders = await Order.find({"owner_id": str(current_user.id)}).to_list()
     
     for order in orders:
         # Assuming order.created_at is a datetime object
@@ -55,11 +61,11 @@ async def get_revenue_overview():
     return [{"name": k, "total": v} for k, v in data.items()] 
 
 @router.get("/recent-sales")
-async def get_recent_sales():
+async def get_recent_sales(current_user: User = Depends(get_current_user)):
     """
-    Get the 5 most recent orders.
+    Get the 5 most recent orders (filtered by current user).
     """
-    recent_orders = await Order.find_all().sort("-created_at").limit(5).to_list()
+    recent_orders = await Order.find({"owner_id": str(current_user.id)}).sort("-created_at").limit(5).to_list()
     
     # Format for frontend
     return [
@@ -74,7 +80,7 @@ async def get_recent_sales():
     ]
 
 @router.get("/channels")
-async def get_channels_status():
+async def get_channels_status(current_user: User = Depends(get_current_user)):
     """
     Get the connection status of various channels.
     In a real app, this would check database logic for access tokens.

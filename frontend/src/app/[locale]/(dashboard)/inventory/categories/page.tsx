@@ -15,18 +15,22 @@ export default function CategoriesPage() {
 
     const fetchData = async () => {
         try {
+            const token = localStorage.getItem('token');
+            const headers: HeadersInit = token ? { 'Authorization': `Bearer ${token}` } : {};
             const [catRes, prodRes] = await Promise.all([
-                fetch("http://localhost:8000/categories/"),
-                fetch("http://localhost:8000/products/")
+                fetch("http://localhost:8000/categories/", { headers }),
+                fetch("http://localhost:8000/products/", { headers })
             ])
             const [catData, prodData] = await Promise.all([
                 catRes.json(),
                 prodRes.json()
             ])
-            setCategories(catData)
-            setProducts(prodData)
+            setCategories(Array.isArray(catData) ? catData : [])
+            setProducts(Array.isArray(prodData) ? prodData : [])
         } catch (error) {
             console.error(error)
+            setCategories([])
+            setProducts([])
         } finally {
             setLoading(false)
         }

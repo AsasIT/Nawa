@@ -72,14 +72,26 @@ export default function OrdersPage() {
 
     const fetchOrders = () => {
         setLoading(true);
-        fetch("http://localhost:8000/orders/")
-            .then((res) => res.json())
+        const token = localStorage.getItem('token');
+        const headers: HeadersInit = {};
+        if (token) {
+            headers['Authorization'] = `Bearer ${token}`;
+        }
+
+        fetch("http://localhost:8000/orders/", { headers })
+            .then((res) => {
+                if (!res.ok) {
+                    throw new Error('Failed to fetch orders');
+                }
+                return res.json();
+            })
             .then((data) => {
-                setOrders(data);
+                setOrders(Array.isArray(data) ? data : []);
                 setLoading(false);
             })
             .catch((err) => {
                 console.error("Failed to fetch orders", err);
+                setOrders([]); // Set empty array on error to prevent filter error
                 setLoading(false);
             });
     };

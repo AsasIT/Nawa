@@ -21,6 +21,7 @@ class Conversation(Document):
     is_open: bool = True
     unread_count: int = 0
     messages: List[Message] = [] # Embedding messages for simplicity in this MVP
+    owner_id: str  # User ID who owns this conversation
 
     class Settings:
         name = "conversations"

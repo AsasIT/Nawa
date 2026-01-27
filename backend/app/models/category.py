@@ -7,6 +7,7 @@ class Category(Document):
     parent_id: Optional[str] = None
     description: Optional[str] = None
     image: Optional[str] = None
+    owner_id: str  # User ID who owns this category
     
     class Settings:
         name = "categories"

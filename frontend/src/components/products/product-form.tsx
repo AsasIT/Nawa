@@ -101,18 +101,24 @@ export function ProductForm({ onProductCreated, productToEdit, open: controlledO
     useEffect(() => {
         if (open) {
             // Fetch suppliers
-            fetch("http://localhost:8000/suppliers/")
+            const token = localStorage.getItem('token');
+            const headers: HeadersInit = token ? { 'Authorization': `Bearer ${token}` } : {};
+            fetch("http://localhost:8000/suppliers/", { headers })
                 .then(res => res.json())
                 .then(data => {
-                    setSuppliers(data.map((s: any) => ({ value: s._id, label: s.name })))
+                    if (Array.isArray(data)) {
+                        setSuppliers(data.map((s: any) => ({ value: s._id, label: s.name })))
+                    }
                 })
                 .catch(console.error)
 
             // Fetch warehouses
-            fetch("http://localhost:8000/warehouses/")
+            fetch("http://localhost:8000/warehouses/", { headers })
                 .then(res => res.json())
                 .then(data => {
-                    setWarehouses(data.map((w: any) => ({ value: w._id, label: w.name })))
+                    if (Array.isArray(data)) {
+                        setWarehouses(data.map((w: any) => ({ value: w._id, label: w.name })))
+                    }
                 })
                 .catch(console.error)
 
@@ -333,11 +339,17 @@ export function ProductForm({ onProductCreated, productToEdit, open: controlledO
             const url = productToEdit?._id ? `http://localhost:8000/products/${productToEdit._id}` : "http://localhost:8000/products/";
             const method = productToEdit?._id ? "PUT" : "POST";
 
+            const token = localStorage.getItem('token');
+            const headers: HeadersInit = {
+                "Content-Type": "application/json",
+            };
+            if (token) {
+                headers['Authorization'] = `Bearer ${token}`;
+            }
+
             const res = await fetch(url, {
                 method: method,
-                headers: {
-                    "Content-Type": "application/json",
-                },
+                headers,
                 body: JSON.stringify(payload),
             })
 

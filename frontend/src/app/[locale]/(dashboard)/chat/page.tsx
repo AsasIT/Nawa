@@ -67,16 +67,19 @@ export default function ChatPage() {
     // Load conversations from backend (Template Mode: Data Decoupled)
     useEffect(() => {
         setLoading(true);
-        fetch("http://localhost:8000/chat/conversations")
+        const token = localStorage.getItem('token');
+        const headers: HeadersInit = token ? { 'Authorization': `Bearer ${token}` } : {};
+        fetch("http://localhost:8000/chat/conversations", { headers })
             .then(res => res.json())
             .then(data => {
                 // Ensure data matches new schema (or map it if backend is old)
                 // For now, assume backend sends correct format or we handle graceful fallbacks
-                setConversations(data)
+                setConversations(Array.isArray(data) ? data : [])
                 if (data.length > 0) setSelectedChatId(data[0]._id)
             })
             .catch(err => {
                 console.error("Failed to load chats", err)
+                setConversations([])
             })
             .finally(() => setLoading(false));
     }, [])

@@ -2,6 +2,7 @@ import asyncio
 import os
 import sys
 import random
+import argparse
 from pathlib import Path
 from datetime import datetime, timedelta, timezone
 from motor.motor_asyncio import AsyncIOMotorClient
@@ -26,7 +27,7 @@ from app.models.purchase_order import PurchaseOrder, PurchaseOrderItem, Purchase
 def utc_now():
     return datetime.now(timezone.utc)
 
-async def populate():
+async def populate(user_email: str = "owner@nawa.com"):
     print("Connecting to MongoDB...")
     client = AsyncIOMotorClient(settings.MONGODB_URL)
     db = client[settings.DATABASE_NAME]
@@ -45,19 +46,24 @@ async def populate():
     )
     print("Beanie initialized.")
 
-    # --- 1. Users ---
-    user = await User.find_one(User.email == "owner@nawa.com")
+    # --- 1. Get or Create User ---
+    user = await User.find_one(User.email == user_email)
     if not user:
+        # Create the user if doesn't exist
+        from app.core.security import get_password_hash
         user = User(
-            email="owner@nawa.com",
-            hashed_password="hashed_secret", # In real app use hash function
-            full_name="Nawa Owner",
-            is_superuser=True
+            email=user_email,
+            hashed_password=get_password_hash("password123"),
+            full_name=f"Test User ({user_email})",
+            is_superuser=False
         )
         await user.insert()
-        print("Created sample User.")
+        print(f"Created user: {user_email}")
     else:
-        print("Sample User already exists.")
+        print(f"Using existing user: {user_email}")
+    
+    owner_id = str(user.id)
+    print(f"Populating data for owner_id: {owner_id}")
 
     # --- 2. Warehouses ---
     warehouses_data = [
@@ -67,9 +73,9 @@ async def populate():
     ]
     created_warehouses = []
     for wh_data in warehouses_data:
-        wh = await Warehouse.find_one(Warehouse.name == wh_data["name"])
+        wh = await Warehouse.find_one(Warehouse.name == wh_data["name"], Warehouse.owner_id == owner_id)
         if not wh:
-            wh = Warehouse(created_at=utc_now(), **wh_data)
+            wh = Warehouse(created_at=utc_now(), owner_id=owner_id, **wh_data)
             await wh.insert()
             print(f"Created warehouse: {wh.name}")
         created_warehouses.append(wh)
@@ -103,9 +109,9 @@ async def populate():
     ]
     created_suppliers = []
     for sup_data in suppliers_data:
-        sup = await Supplier.find_one(Supplier.name == sup_data["name"])
+        sup = await Supplier.find_one(Supplier.name == sup_data["name"], Supplier.owner_id == owner_id)
         if not sup:
-            sup = Supplier(created_at=utc_now(), **sup_data)
+            sup = Supplier(created_at=utc_now(), owner_id=owner_id, **sup_data)
             await sup.insert()
             print(f"Created supplier: {sup.name}")
         created_suppliers.append(sup)
@@ -167,15 +173,15 @@ async def populate():
     ]
     created_products = []
     for prod_data in products_data:
-        prod = await Product.find_one(Product.name == prod_data["name"])
+        prod = await Product.find_one(Product.name == prod_data["name"], Product.owner_id == owner_id)
         if not prod:
-            prod = Product(**prod_data) # Beanie handles defaults
+            prod = Product(owner_id=owner_id, **prod_data)
             await prod.insert()
             print(f"Created product: {prod.name}")
         created_products.append(prod)
 
     # --- 5. Orders ---
-    existing_orders = await Order.find_all().count()
+    existing_orders = await Order.find({"owner_id": owner_id}).count()
     if existing_orders < 30:
         print("Seeding robust order data...")
         users_list = [
@@ -226,6 +232,7 @@ async def populate():
                 status = random.choice(["shipped", "delivered", "refused"])
 
             order = Order(
+                owner_id=owner_id,
                 customer_info={
                     "name": customer["name"],
                     "phone": customer["phone"],
@@ -241,15 +248,16 @@ async def populate():
             await order.insert()
         print("Created 50 sample orders.")
     else:
-        print("Orders already exist, skipping.")
+        print("Orders already exist for this user, skipping.")
 
     # --- 6. Conversations (Chat) ---
-    existing_chats = await Conversation.find_all().count()
+    existing_chats = await Conversation.find({"owner_id": owner_id}).count()
     if existing_chats < 5:
         print("Seeding conversations...")
         
-        # Conversat 1: Active Inquiry
+        # Conversation 1: Active Inquiry
         chat1 = Conversation(
+            owner_id=owner_id,
             platform="whatsapp",
             external_id="+964770123456",
             customer_name="Zahra Ahmed",
@@ -268,6 +276,7 @@ async def populate():
 
         # Conversation 2: Complaint
         chat2 = Conversation(
+            owner_id=owner_id,
             platform="instagram",
             external_id="layla_beauty",
             customer_name="Layla Kareem",
@@ -285,6 +294,7 @@ async def populate():
         
         # Conversation 3: Storefront Question
         chat3 = Conversation(
+            owner_id=owner_id,
             platform="facebook",
             external_id="fb_omar",
             customer_name="Omar F.",
@@ -300,10 +310,10 @@ async def populate():
         
         print("Created sample conversations.")
     else:
-        print("Conversations already exist.")
+        print("Conversations already exist for this user.")
 
     # --- 7. Procurement (Purchase Orders) ---
-    existing_pos = await PurchaseOrder.find_all().count()
+    existing_pos = await PurchaseOrder.find({"owner_id": owner_id}).count()
     if existing_pos < 5:
         print("Seeding purchase orders...")
         
@@ -319,6 +329,7 @@ async def populate():
             ))
         
         po1 = PurchaseOrder(
+            owner_id=owner_id,
             supplier_id=str(supplier.id),
             warehouse_id=str(wh.id),
             status=PurchaseOrderStatus.DRAFT,
@@ -340,6 +351,7 @@ async def populate():
             ))
             
         po2 = PurchaseOrder(
+            owner_id=owner_id,
             supplier_id=str(supplier2.id),
             warehouse_id=str(wh.id),
             status=PurchaseOrderStatus.ARRIVED,
@@ -352,7 +364,13 @@ async def populate():
         
         print("Created sample purchase orders.")
 
-    print("Database population complete!")
+    print(f"\nDatabase population complete for {user_email}!")
+    print(f"Owner ID: {owner_id}")
 
 if __name__ == "__main__":
-    asyncio.run(populate())
+    parser = argparse.ArgumentParser(description='Populate database with sample data')
+    parser.add_argument('--user-email', type=str, default='owner@nawa.com',
+                        help='Email of the user to populate data for (default: owner@nawa.com)')
+    args = parser.parse_args()
+    
+    asyncio.run(populate(args.user_email))

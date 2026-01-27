@@ -402,18 +402,22 @@ export function CategoryTreeSelect({
         const shouldFetch = (open || value) && categories.length === 0
         if (shouldFetch) {
             setLoading(true)
-            fetch("http://localhost:8000/categories/")
+            const token = localStorage.getItem('token');
+            const headers: HeadersInit = token ? { 'Authorization': `Bearer ${token}` } : {};
+            fetch("http://localhost:8000/categories/", { headers })
                 .then(res => res.json())
                 .then(data => {
-                    const tree = buildTree(data)
-                    setCategories(tree)
-                    if (value) {
-                        const name = findCategoryName(value, tree)
-                        setSelectedName(name)
-                        const path = buildCategoryPath(value, tree)
-                        if (path) {
-                            setSelectedPath(path)
-                            if (onPathChange) onPathChange(path)
+                    if (Array.isArray(data)) {
+                        const tree = buildTree(data)
+                        setCategories(tree)
+                        if (value) {
+                            const name = findCategoryName(value, tree)
+                            setSelectedName(name)
+                            const path = buildCategoryPath(value, tree)
+                            if (path) {
+                                setSelectedPath(path)
+                                if (onPathChange) onPathChange(path)
+                            }
                         }
                     }
                 })
