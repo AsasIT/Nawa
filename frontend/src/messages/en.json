@@ -302,6 +302,9 @@
   },
   "Chat": {
     "title": "Inbox",
+    "refresh": "Refresh List",
+    "markRead": "Mark all as read",
+    "settings": "Chat Settings",
     "search": "Search messages...",
     "loading": "Loading chats...",
     "select": "Select a conversation to start chatting",

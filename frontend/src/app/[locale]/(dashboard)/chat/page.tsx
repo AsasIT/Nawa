@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect, useMemo } from "react"
+import { useState, useEffect, useMemo, useRef } from "react"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
@@ -8,6 +8,21 @@ import { ScrollArea } from "@/components/ui/scroll-area"
 import { Send, MessageCircle, Paperclip, Smile, MoreVertical, Search } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { useTranslations } from "next-intl"
+import EmojiPicker from 'emoji-picker-react';
+import {
+    Popover,
+    PopoverContent,
+    PopoverTrigger,
+} from "@/components/ui/popover"
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuLabel,
+    DropdownMenuSeparator,
+    DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
+import { RefreshCw, CheckCheck, Settings } from "lucide-react"
 
 // Modular Components
 import { ChatHeader, type LeadStatus } from "@/components/chat/chat-header"
@@ -94,6 +109,42 @@ export default function ChatPage() {
         setNewMessage("")
     }
 
+    const fileInputRef = useRef<HTMLInputElement>(null);
+
+    const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+        if (!e.target.files || e.target.files.length === 0 || !selectedChatId) return;
+
+        const file = e.target.files[0];
+        const msg: Message = {
+            sender: "agent",
+            content: `Sent a file: ${file.name}`,
+            timestamp: new Date().toISOString(),
+            attachments: [{
+                name: file.name,
+                url: URL.createObjectURL(file), // Temporary local preview
+                type: file.type.startsWith('image/') ? 'image' : file.type.startsWith('video/') ? 'video' : 'file'
+            }]
+        };
+
+        const updatedConversations = conversations.map(c => {
+            if (c._id === selectedChatId) {
+                return {
+                    ...c,
+                    messages: [...c.messages, msg],
+                    last_message: `📎 ${file.name}`,
+                    last_message_at: new Date().toISOString(),
+                    ai_handling: false
+                }
+            }
+            return c
+        })
+
+        setConversations(updatedConversations);
+
+        // Reset input
+        if (fileInputRef.current) fileInputRef.current.value = "";
+    }
+
     const handleTakeOver = () => {
         if (!selectedConversation) return;
 
@@ -163,9 +214,31 @@ export default function ChatPage() {
                     <div className="p-5 border-b border-slate-100">
                         <div className="flex items-center justify-between mb-4">
                             <h2 className="text-xl font-bold tracking-tight text-slate-900">{t('title')}</h2>
-                            <Button size="icon" variant="ghost" className="h-8 w-8 text-slate-400">
-                                <MoreVertical className="h-4 w-4" />
-                            </Button>
+                            <DropdownMenu>
+                                <DropdownMenuTrigger asChild>
+                                    <Button size="icon" variant="ghost" className="h-8 w-8 text-slate-400">
+                                        <MoreVertical className="h-4 w-4" />
+                                    </Button>
+                                </DropdownMenuTrigger>
+                                <DropdownMenuContent align="end">
+                                    <DropdownMenuItem onClick={() => window.location.reload()}>
+                                        <RefreshCw className="mr-2 h-4 w-4" />
+                                        <span>{t('refresh')}</span>
+                                    </DropdownMenuItem>
+                                    <DropdownMenuItem onClick={() => {
+                                        const updated = conversations.map(c => ({ ...c, unread_count: 0 }));
+                                        setConversations(updated);
+                                    }}>
+                                        <CheckCheck className="mr-2 h-4 w-4" />
+                                        <span>{t('markRead')}</span>
+                                    </DropdownMenuItem>
+                                    <DropdownMenuSeparator />
+                                    <DropdownMenuItem onClick={() => window.location.href = '/settings'}>
+                                        <Settings className="mr-2 h-4 w-4" />
+                                        <span>{t('settings')}</span>
+                                    </DropdownMenuItem>
+                                </DropdownMenuContent>
+                            </DropdownMenu>
                         </div>
                         <div className="relative">
                             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
@@ -290,7 +363,14 @@ export default function ChatPage() {
                             ) : (
                                 <>
                                     <div className="relative flex items-end gap-2 bg-white border border-slate-200 rounded-xl p-2 shadow-sm focus-within:border-blue-300 focus-within:ring-2 focus-within:ring-blue-100 transition-all">
-                                        <Button size="icon" variant="ghost" className="h-9 w-9 text-slate-400 hover:text-slate-600 rounded-lg shrink-0">
+                                        <input
+                                            type="file"
+                                            ref={fileInputRef}
+                                            className="hidden"
+                                            accept="image/*,video/*"
+                                            onChange={handleFileUpload}
+                                        />
+                                        <Button size="icon" variant="ghost" className="h-9 w-9 text-slate-400 hover:text-slate-600 rounded-lg shrink-0" onClick={() => fileInputRef.current?.click()}>
                                             <Paperclip className="h-5 w-5" />
                                         </Button>
                                         <Input
@@ -302,9 +382,16 @@ export default function ChatPage() {
                                             autoFocus
                                         />
                                         <div className="flex gap-1 shrink-0">
-                                            <Button size="icon" variant="ghost" className="h-9 w-9 text-slate-400 hover:text-yellow-500 rounded-lg">
-                                                <Smile className="h-5 w-5" />
-                                            </Button>
+                                            <Popover>
+                                                <PopoverTrigger asChild>
+                                                    <Button size="icon" variant="ghost" className="h-9 w-9 text-slate-400 hover:text-yellow-500 rounded-lg">
+                                                        <Smile className="h-5 w-5" />
+                                                    </Button>
+                                                </PopoverTrigger>
+                                                <PopoverContent className="w-auto p-0 border-none shadow-none bg-transparent" side="top" align="end">
+                                                    <EmojiPicker onEmojiClick={(emojiData) => setNewMessage(prev => prev + emojiData.emoji)} />
+                                                </PopoverContent>
+                                            </Popover>
                                             <Button onClick={handleSendMessage} size="icon" className="h-9 w-9 bg-blue-600 hover:bg-blue-700 text-white rounded-lg shadow-md transition-all hover:scale-105 active:scale-95">
                                                 <Send className="h-4 w-4 ml-0.5" />
                                             </Button>

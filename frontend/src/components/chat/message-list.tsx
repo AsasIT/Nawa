@@ -12,6 +12,11 @@ export interface Message {
     content: string;
     timestamp: string;
     status?: "sent" | "delivered" | "read";
+    attachments?: {
+        name: string;
+        url: string;
+        type: 'image' | 'video' | 'file';
+    }[];
 }
 
 interface MessageListProps {
@@ -79,6 +84,15 @@ export function MessageList({ messages, customerInitials, className }: MessageLi
                                         )}
                                     >
                                         {msg.content}
+                                        {msg.attachments && msg.attachments.length > 0 && (
+                                            <div className="mt-2 space-y-1">
+                                                {msg.attachments.map((att, i) => (
+                                                    <div key={i} className="flex items-center gap-2 bg-black/5 p-2 rounded-lg text-xs">
+                                                        <span className="font-medium opacity-70 underline truncate max-w-[150px]">{att.name}</span>
+                                                    </div>
+                                                ))}
+                                            </div>
+                                        )}
                                     </div>
                                     <span className={cn(
                                         "text-[9px] font-medium opacity-60 px-1",
