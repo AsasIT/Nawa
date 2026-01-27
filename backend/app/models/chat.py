@@ -20,6 +20,7 @@ class Conversation(Document):
     last_message_at: datetime = Field(default_factory=datetime.utcnow)
     is_open: bool = True
     unread_count: int = 0
+    status: Literal["inquiry", "negotiating", "conversion", "fulfilled"] = "inquiry"
     messages: List[Message] = [] # Embedding messages for simplicity in this MVP
 
     class Settings:

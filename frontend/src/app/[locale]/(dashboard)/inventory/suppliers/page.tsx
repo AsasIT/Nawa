@@ -10,6 +10,8 @@ import { Label } from "@/components/ui/label"
 import { Plus, Building2, Mail, Phone, User, Search, SlidersHorizontal, ChevronRight, X, MoreVertical, Edit2, Trash2 } from "lucide-react"
 import { useTranslations } from "next-intl"
 
+import { SupplierForm } from "@/components/suppliers/supplier-form"
+
 // --- Sub-components ---
 
 function SkeletonRow() {
@@ -57,7 +59,7 @@ export default function SuppliersPage() {
     const [loading, setLoading] = useState(true)
     const [searchQuery, setSearchQuery] = useState("")
     const [isSearchFocused, setIsSearchFocused] = useState(false)
-    const [newSupplier, setNewSupplier] = useState({ name: "", contact_name: "", email: "", phone: "" })
+    const [supplierToEdit, setSupplierToEdit] = useState<any>(null)
 
     const fetchSuppliers = async () => {
         setLoading(true)
@@ -74,22 +76,20 @@ export default function SuppliersPage() {
         fetchSuppliers()
     }, [])
 
-    const handleSubmit = async (e: React.FormEvent) => {
-        e.preventDefault()
-        await fetch("http://localhost:8000/suppliers/", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(newSupplier)
-        })
-        setOpen(false)
-        setNewSupplier({ name: "", contact_name: "", email: "", phone: "" })
-        fetchSuppliers()
-    }
-
     const handleDelete = async (id: string) => {
         if (!confirm("Are you sure you want to delete this supplier?")) return
         await fetch(`http://localhost:8000/suppliers/${id}`, { method: "DELETE" })
         fetchSuppliers()
+    }
+
+    const openAdd = () => {
+        setSupplierToEdit(null)
+        setOpen(true)
+    }
+
+    const openEdit = (supplier: any) => {
+        setSupplierToEdit(supplier)
+        setOpen(true)
     }
 
     const filteredSuppliers = useMemo(() => {
@@ -117,7 +117,7 @@ export default function SuppliersPage() {
                 {/* Header */}
                 <header className="flex items-center justify-between mb-8 animate-slide-up" style={{ animationDelay: '50ms' }}>
                     <h1 className="text-2xl font-bold tracking-tight text-slate-900">{t('title')}</h1>
-                    <Button onClick={() => setOpen(true)} className="gap-2">
+                    <Button onClick={openAdd} className="gap-2">
                         <Plus className="h-4 w-4" /> {t('add')}
                     </Button>
                 </header>
@@ -187,6 +187,7 @@ export default function SuppliersPage() {
                                         </TableCell>
                                         <TableCell className="py-4 px-4">
                                             <span className="font-semibold text-slate-900 text-sm">{s.name}</span>
+                                            {s.name_ar && <div className="text-xs text-slate-400 mt-0.5">{s.name_ar}</div>}
                                         </TableCell>
                                         <TableCell className="py-4 px-4">
                                             <div className="flex items-center gap-2 text-slate-600 text-sm">
@@ -219,7 +220,7 @@ export default function SuppliersPage() {
                                                     </Button>
                                                 </DropdownMenuTrigger>
                                                 <DropdownMenuContent align="end" className="w-44 rounded-lg shadow-lg border-slate-200 animate-scale-in">
-                                                    <DropdownMenuItem className="gap-2.5 cursor-pointer py-2">
+                                                    <DropdownMenuItem className="gap-2.5 cursor-pointer py-2" onClick={() => openEdit(s)}>
                                                         <Edit2 className="h-4 w-4 text-slate-500" /> {tCommon('edit')}
                                                     </DropdownMenuItem>
                                                     <DropdownMenuSeparator />
@@ -244,63 +245,16 @@ export default function SuppliersPage() {
                 )}
             </div>
 
-            {/* Add Dialog */}
-            <Dialog open={open} onOpenChange={setOpen}>
-                <DialogContent className="sm:max-w-md">
-                    <DialogHeader>
-                        <DialogTitle className="flex items-center gap-2">
-                            <Building2 className="h-5 w-5 text-blue-500" />
-                            {t('dialog.title')}
-                        </DialogTitle>
-                    </DialogHeader>
-                    <form onSubmit={handleSubmit} className="space-y-4">
-                        <div className="space-y-2">
-                            <Label>{t('dialog.companyName')}</Label>
-                            <Input
-                                value={newSupplier.name}
-                                onChange={e => setNewSupplier({ ...newSupplier, name: e.target.value })}
-                                required
-                                placeholder={t('placeholders.company')}
-                                className="input-premium"
-                            />
-                        </div>
-                        <div className="space-y-2">
-                            <Label>{t('dialog.contactPerson')}</Label>
-                            <Input
-                                value={newSupplier.contact_name}
-                                onChange={e => setNewSupplier({ ...newSupplier, contact_name: e.target.value })}
-                                placeholder={t('placeholders.contact')}
-                                className="input-premium"
-                            />
-                        </div>
-                        <div className="grid grid-cols-2 gap-4">
-                            <div className="space-y-2">
-                                <Label>{t('dialog.email')}</Label>
-                                <Input
-                                    type="email"
-                                    value={newSupplier.email}
-                                    onChange={e => setNewSupplier({ ...newSupplier, email: e.target.value })}
-                                    placeholder={t('placeholders.email')}
-                                    className="input-premium"
-                                />
-                            </div>
-                            <div className="space-y-2">
-                                <Label>{t('dialog.phone')}</Label>
-                                <Input
-                                    value={newSupplier.phone}
-                                    onChange={e => setNewSupplier({ ...newSupplier, phone: e.target.value })}
-                                    placeholder="+1 234 567 890"
-                                    className="input-premium"
-                                />
-                            </div>
-                        </div>
-                        <DialogFooter>
-                            <Button type="button" variant="outline" onClick={() => setOpen(false)}>{tCommon('cancel')}</Button>
-                            <Button type="submit">{t('dialog.save')}</Button>
-                        </DialogFooter>
-                    </form>
-                </DialogContent>
-            </Dialog>
+            {/* Add/Edit Dialog using Premium Form */}
+            <SupplierForm
+                open={open}
+                onOpenChange={setOpen}
+                onSuccess={() => {
+                    fetchSuppliers();
+                }}
+                supplierToEdit={supplierToEdit}
+            />
         </div>
     )
 }
+

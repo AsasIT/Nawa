@@ -71,9 +71,13 @@ export default function ChatPage() {
             .then(res => res.json())
             .then(data => {
                 // Ensure data matches new schema (or map it if backend is old)
-                // For now, assume backend sends correct format or we handle graceful fallbacks
-                setConversations(data)
-                if (data.length > 0) setSelectedChatId(data[0]._id)
+                const safeData = data.map((c: any) => ({
+                    ...c,
+                    status: c.status || 'inquiry', // Default to inquiry if missing
+                    ai_handling: c.ai_handling ?? false
+                }))
+                setConversations(safeData)
+                if (safeData.length > 0) setSelectedChatId(safeData[0]._id)
             })
             .catch(err => {
                 console.error("Failed to load chats", err)
