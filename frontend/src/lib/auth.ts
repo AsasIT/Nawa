@@ -77,4 +77,35 @@ export const authApi = {
     toggle2FA: (enable: boolean) => apiFetch(`/users/me/2fa?enable=${enable}`, {
         method: 'POST',
     }),
+    uploadAvatar: async (file: File) => {
+        const formData = new FormData();
+        formData.append('file', file);
+
+        const token = getToken();
+        const headers: HeadersInit = {};
+        if (token) {
+            headers['Authorization'] = `Bearer ${token}`;
+        }
+
+        // Note: Content-Type is set automatically by browser for FormData
+
+        const response = await fetch(`${API_URL}/users/me/avatar`, {
+            method: 'POST',
+            headers,
+            body: formData,
+        });
+
+        if (!response.ok) {
+            if (response.status === 401) {
+                removeToken();
+                if (typeof window !== 'undefined') {
+                    window.location.href = '/login';
+                }
+            }
+            const error = await response.json();
+            throw new Error(error.detail || 'Upload failed');
+        }
+
+        return response.json();
+    }
 };

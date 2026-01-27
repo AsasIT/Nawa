@@ -77,9 +77,14 @@ export default function ProcurementPage() {
     const fetchOrders = async () => {
         setLoading(true)
         try {
-            const res = await fetch("http://localhost:8000/procurement/")
+            const token = localStorage.getItem('token');
+            const headers: HeadersInit = token ? { 'Authorization': `Bearer ${token}` } : {};
+            const res = await fetch("http://localhost:8000/procurement/", { headers })
             const data = await res.json()
-            setOrders(data)
+            setOrders(Array.isArray(data) ? data : [])
+        } catch (error) {
+            console.error('Failed to fetch procurement orders', error)
+            setOrders([])
         } finally {
             setLoading(false)
         }
@@ -91,7 +96,9 @@ export default function ProcurementPage() {
 
     const handleDelete = async (id: string) => {
         if (!confirm(t('deleteConfirm'))) return
-        await fetch(`http://localhost:8000/procurement/${id}`, { method: "DELETE" })
+        const token = localStorage.getItem('token');
+        const headers: HeadersInit = token ? { 'Authorization': `Bearer ${token}` } : {};
+        await fetch(`http://localhost:8000/procurement/${id}`, { method: "DELETE", headers })
         fetchOrders()
     }
 

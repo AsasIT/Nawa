@@ -101,9 +101,13 @@ export function SupplierForm({ open, onOpenChange, onSuccess, supplierToEdit }: 
                 location: formData.location ? { ...formData.location, address: formData.address } : (formData.address ? { address: formData.address } : null)
             }
 
+            const token = localStorage.getItem('token');
+            const headers: HeadersInit = { "Content-Type": "application/json" };
+            if (token) headers['Authorization'] = `Bearer ${token}`;
+
             const res = await fetch(url, {
                 method,
-                headers: { "Content-Type": "application/json" },
+                headers,
                 body: JSON.stringify(payload)
             })
 

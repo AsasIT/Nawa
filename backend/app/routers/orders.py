@@ -1,7 +1,9 @@
-from fastapi import APIRouter, HTTPException, Body, Path
+from fastapi import APIRouter, HTTPException, Body, Path, Depends
 from typing import List, Optional
 from app.models.order import Order, OrderCreate
 from app.core.database import db
+from app.core.deps import get_current_user
+from app.models.user import User
 from bson import ObjectId
 from pydantic import BaseModel
 
@@ -12,25 +14,25 @@ class OrderStatusUpdate(BaseModel):
     reason: Optional[str] = None
 
 @router.get("/", response_model=List[Order])
-async def get_orders(status: Optional[str] = None):
-    query = {}
+async def get_orders(status: Optional[str] = None, current_user: User = Depends(get_current_user)):
+    query = {"owner_id": str(current_user.id)}
     if status:
         query["status"] = status
     orders = await db.get_db().orders.find(query).sort("created_at", -1).to_list(1000)
     return [Order(**o) for o in orders]
 
 @router.get("/{order_id}", response_model=Order)
-async def get_order(order_id: str):
+async def get_order(order_id: str, current_user: User = Depends(get_current_user)):
     if not ObjectId.is_valid(order_id):
         raise HTTPException(status_code=400, detail="Invalid order ID")
     
-    order = await db.get_db().orders.find_one({"_id": ObjectId(order_id)})
+    order = await db.get_db().orders.find_one({"_id": ObjectId(order_id), "owner_id": str(current_user.id)})
     if not order:
-        raise HTTPException(status_code=404, detail="Order not found")
+        raise HTTPException(status_code=404, detail="Order not found or access denied")
     return Order(**order)
 
 @router.put("/{order_id}/status", response_model=Order)
-async def update_order_status(order_id: str = Path(...), update: OrderStatusUpdate = Body(...)):
+async def update_order_status(order_id: str = Path(...), update: OrderStatusUpdate = Body(...), current_user: User = Depends(get_current_user)):
     if not ObjectId.is_valid(order_id):
         raise HTTPException(status_code=400, detail="Invalid order ID")
 
@@ -38,8 +40,8 @@ async def update_order_status(order_id: str = Path(...), update: OrderStatusUpda
     if update.status not in valid_statuses:
         raise HTTPException(status_code=400, detail="Invalid status")
 
-    # Fetch original order to check current status
-    order = await db.get_db().orders.find_one({"_id": ObjectId(order_id)})
+    # Fetch original order to check current status (verify ownership)
+    order = await db.get_db().orders.find_one({"_id": ObjectId(order_id), "owner_id": str(current_user.id)})
     if not order:
         raise HTTPException(status_code=404, detail="Order not found")
     

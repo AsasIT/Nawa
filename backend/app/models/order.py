@@ -18,6 +18,7 @@ class Order(Document):
     created_at: datetime = Field(default_factory=datetime.utcnow)
     source: Optional[str] = None # Facebook, Instagram, etc.
     note: Optional[str] = None
+    owner_id: str  # User ID who owns this order
 
     class Settings:
         name = "orders"

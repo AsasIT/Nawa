@@ -45,10 +45,17 @@ export default function DashboardClient() {
     useEffect(() => {
         const fetchData = async () => {
             try {
+                // Get auth token from localStorage
+                const token = localStorage.getItem('token');
+                const headers: HeadersInit = {};
+                if (token) {
+                    headers['Authorization'] = `Bearer ${token}`;
+                }
+
                 const [statsRes, overviewRes, salesRes] = await Promise.all([
-                    fetch("http://localhost:8000/dashboard/stats"),
-                    fetch("http://localhost:8000/dashboard/overview"),
-                    fetch("http://localhost:8000/dashboard/recent-sales")
+                    fetch("http://localhost:8000/dashboard/stats", { headers }),
+                    fetch("http://localhost:8000/dashboard/overview", { headers }),
+                    fetch("http://localhost:8000/dashboard/recent-sales", { headers })
                 ])
 
                 if (statsRes.ok && overviewRes.ok && salesRes.ok) {

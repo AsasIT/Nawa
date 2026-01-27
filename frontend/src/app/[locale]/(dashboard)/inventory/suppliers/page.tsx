@@ -64,9 +64,14 @@ export default function SuppliersPage() {
     const fetchSuppliers = async () => {
         setLoading(true)
         try {
-            const res = await fetch("http://localhost:8000/suppliers/")
+            const token = localStorage.getItem('token');
+            const headers: HeadersInit = token ? { 'Authorization': `Bearer ${token}` } : {};
+            const res = await fetch("http://localhost:8000/suppliers/", { headers })
             const data = await res.json()
-            setSuppliers(data)
+            setSuppliers(Array.isArray(data) ? data : [])
+        } catch (error) {
+            console.error('Failed to fetch suppliers', error)
+            setSuppliers([])
         } finally {
             setLoading(false)
         }
@@ -76,9 +81,12 @@ export default function SuppliersPage() {
         fetchSuppliers()
     }, [])
 
+
     const handleDelete = async (id: string) => {
         if (!confirm("Are you sure you want to delete this supplier?")) return
-        await fetch(`http://localhost:8000/suppliers/${id}`, { method: "DELETE" })
+        const token = localStorage.getItem('token');
+        const headers: HeadersInit = token ? { 'Authorization': `Bearer ${token}` } : {};
+        await fetch(`http://localhost:8000/suppliers/${id}`, { method: "DELETE", headers })
         fetchSuppliers()
     }
 

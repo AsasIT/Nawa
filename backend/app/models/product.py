@@ -51,6 +51,7 @@ class Product(Document):
     images: List[str] = []
     variants: List[Variant] = []
     created_at: datetime = Field(default_factory=datetime.utcnow)
+    owner_id: str  # User ID who owns this product
 
     class Settings:
         name = "products"

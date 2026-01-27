@@ -9,24 +9,28 @@ import { useTranslations } from "next-intl"
 export default function CategoriesPage() {
     const t = useTranslations('Inventory.categories')
     const tCommon = useTranslations('Inventory.common')
-    const [categories, setCategories] = useState([])
-    const [products, setProducts] = useState([])
+    const [categories, setCategories] = useState<any[]>([])
+    const [products, setProducts] = useState<any[]>([])
     const [loading, setLoading] = useState(true)
 
     const fetchData = async () => {
         try {
+            const token = localStorage.getItem('token');
+            const headers: HeadersInit = token ? { 'Authorization': `Bearer ${token}` } : {};
             const [catRes, prodRes] = await Promise.all([
-                fetch("http://localhost:8000/categories/"),
-                fetch("http://localhost:8000/products/")
+                fetch("http://localhost:8000/categories/", { headers }),
+                fetch("http://localhost:8000/products/", { headers })
             ])
             const [catData, prodData] = await Promise.all([
                 catRes.json(),
                 prodRes.json()
             ])
-            setCategories(catData)
-            setProducts(prodData)
+            setCategories(Array.isArray(catData) ? catData : [])
+            setProducts(Array.isArray(prodData) ? prodData : [])
         } catch (error) {
             console.error(error)
+            setCategories([])
+            setProducts([])
         } finally {
             setLoading(false)
         }

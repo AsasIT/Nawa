@@ -7,6 +7,7 @@ class Warehouse(Document):
     name: str
     address: Optional[str] = None
     created_at: datetime = Field(default_factory=datetime.utcnow)
+    owner_id: str  # User ID who owns this warehouse
     
     class Settings:
         name = "warehouses"

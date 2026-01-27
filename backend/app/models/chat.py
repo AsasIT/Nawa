@@ -22,6 +22,7 @@ class Conversation(Document):
     unread_count: int = 0
     status: Literal["inquiry", "negotiating", "conversion", "fulfilled"] = "inquiry"
     messages: List[Message] = [] # Embedding messages for simplicity in this MVP
+    owner_id: str  # User ID who owns this conversation
 
     class Settings:
         name = "conversations"

@@ -244,9 +244,17 @@ export default function ProductsPage() {
 
     const fetchCategories = useCallback(async () => {
         try {
-            const res = await fetch("http://localhost:8000/categories/");
+            const token = localStorage.getItem('token');
+            const headers: HeadersInit = token ? { 'Authorization': `Bearer ${token}` } : {};
+            const res = await fetch("http://localhost:8000/categories/", { headers });
+            if (!res.ok) {
+                console.error('Categories fetch failed:', res.status);
+                return;
+            }
             const data = await res.json();
-            setCategoryMap(buildCategoryMap(data));
+            if (Array.isArray(data)) {
+                setCategoryMap(buildCategoryMap(data));
+            }
         } catch (error) {
             console.error("Failed to fetch categories", error);
         }
@@ -254,14 +262,20 @@ export default function ProductsPage() {
 
     const fetchProducts = useCallback(() => {
         setLoading(true);
-        fetch("http://localhost:8000/products/")
-            .then((res) => res.json())
+        const token = localStorage.getItem('token');
+        const headers: HeadersInit = token ? { 'Authorization': `Bearer ${token}` } : {};
+        fetch("http://localhost:8000/products/", { headers })
+            .then((res) => {
+                if (!res.ok) throw new Error('Failed to fetch');
+                return res.json();
+            })
             .then((data) => {
-                setProducts(data);
+                setProducts(Array.isArray(data) ? data : []);
                 setLoading(false);
             })
             .catch((err) => {
                 console.error("Failed to fetch products", err);
+                setProducts([]);
                 setLoading(false);
             });
     }, []);
