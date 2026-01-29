@@ -4,6 +4,9 @@ from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
 from app.core.security import verify_password, create_access_token, create_refresh_token, get_password_hash
 from app.models.user import User, UserCreate
 from datetime import timedelta
+import logging
+
+logger = logging.getLogger(__name__)
 from app.core.config import settings
 
 router = APIRouter()
@@ -27,6 +30,7 @@ class ResendVerificationRequest(BaseModel):
     email: str
 
 from jose import jwt
+from app.services.instagram import InstagramService
 
 def generate_otp(length=6):
     return ''.join(random.choices(string.digits, k=length))
@@ -320,13 +324,14 @@ async def instagram_callback(code: str, state: Optional[str] = None):
         long_lived_token = llt_data.get("access_token")
         expires_in = llt_data.get("expires_in") # seconds
         
-        # Step C: Fetch User Profile Information (ID and Username)
-        # GET /me?fields=id,username
+        # Step C: Initial Identity Fetch (Hybrid Identity Path)
+        # Fetch account_id and username for immediate display.
+        # channel_id remains None until confirmed by authoritative webhook.
         me_url = "https://graph.instagram.com/v24.0/me"
         me_resp = await client.get(me_url, params={"fields": "id,username", "access_token": long_lived_token})
         
         username = "Instagram Business"
-        ig_user_id = llt_data.get("user_id") # Fallback from previous step if /me fails
+        ig_user_id = None
         
         if me_resp.status_code == 200:
             me_data = me_resp.json()
@@ -353,9 +358,12 @@ async def instagram_callback(code: str, state: Optional[str] = None):
         if expires_in:
             token_expires_at = datetime.utcnow() + timedelta(seconds=expires_in)
         
+        # Create a "pending" channel record with public account_id
+        # channel_id is NOT set yet; it will be filled by the first confirmed webhook event
         new_channel = Organization.SocialChannel(
             platform="instagram",
-            account_id=str(ig_user_id),
+            channel_id=None,
+            account_id=str(ig_user_id) if ig_user_id else None,
             encrypted_access_token=encrypted_token,
             name=username,
             status="connected",
@@ -370,6 +378,19 @@ async def instagram_callback(code: str, state: Optional[str] = None):
             org.channels.append(new_channel)
             
         await org.save()
+
+        # Step D: Automated Identity Ping
+        # Sending a message to the target SID triggers a webhook back to us.
+        # We embed the Org ID in the text to reliably promote the channel regardless of Meta's ID mismatches.
+        try:
+            target_sid = "1454192596272562"
+            ping_text = f"Nawa Identity Handshake [ORG:{org.id}]"
+            
+            # Use ig_user_id (from /me) as the channel_id for the POST endpoint /{id}/messages
+            await InstagramService.send_message(long_lived_token, str(ig_user_id), target_sid, ping_text)
+            logger.info(f"Automated Identity Ping sent to {target_sid} for Org {org.id}")
+        except Exception as e:
+            logger.error(f"Failed to send Automated Identity Ping: {e}")
 
     # 6. Redirect back to settings with success
     return RedirectResponse(url=f"https://nawaiq.com/settings/channels?success=instagram&username={username}")

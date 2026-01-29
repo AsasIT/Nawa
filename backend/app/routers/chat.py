@@ -125,7 +125,6 @@ async def send_message(
     conversation.messages.append(new_message)
     conversation.last_message = request.content
     conversation.last_message_at = datetime.utcnow()
-    conversation.ai_handling = False
     
     # Send via Instagram Service
     if conversation.platform == "instagram":
@@ -140,8 +139,12 @@ async def send_message(
                 # 3. Decrypt Token
                 token = OrganizationVault.decrypt(str(org.id), channel.encrypted_access_token)
                 
-                # 4. Send API Call
-                resp = await InstagramService.send_message(token, channel.account_id, conversation.external_id, request.content)
+                # 4. Send API Call using channel_id (authoritative) or account_id (fallback)
+                target_id = channel.channel_id or channel.account_id
+                if not target_id:
+                     raise ValueError("No valid ID (channel_id or account_id) found for message sending.")
+                     
+                resp = await InstagramService.send_message(token, target_id, conversation.external_id, request.content)
                 # If we wanted to store IG Message ID, we could: new_message.external_id = resp['message_id']
                 
             except Exception as e:

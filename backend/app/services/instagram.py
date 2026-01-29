@@ -60,15 +60,16 @@ class InstagramService:
             raise HTTPException(status_code=403, detail="Signature mismatch")
 
     @staticmethod
-    async def send_message(access_token: str, page_id: str, recipient_id: str, text: str):
+    async def send_message(access_token: str, channel_id: str, recipient_id: str, text: str):
         """
         Sends a text message to an Instagram user.
-        Requires decrypted access_token and page_id.
+        Requires decrypted access_token and channel_id (authoritative entry_id).
         """
         if not text:
             return None
 
-        url = f"{InstagramService.BASE_URL}/{page_id}/messages"
+        # channel_id is the authoritative identifier (entry[0].id)
+        url = f"{InstagramService.BASE_URL}/{channel_id}/messages"
         
         headers = {
             "Authorization": f"Bearer {access_token}",

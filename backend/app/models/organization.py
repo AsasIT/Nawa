@@ -10,12 +10,13 @@ class Organization(Document):
     created_at: datetime = Field(default_factory=datetime.utcnow)
     
     class SocialChannel(BaseModel):
-        platform: str # "instagram", "facebook", "whatsapp", "tiktok"
-        account_id: str
+        platform: str  # "instagram", "facebook", "whatsapp", "tiktok"
+        channel_id: Optional[str] = None  # Authoritative ID (from webhook entry[0].id)
+        account_id: Optional[str] = None  # Public/API ID (from /me API)
         encrypted_access_token: str
         name: str
         connected_at: datetime = Field(default_factory=datetime.utcnow)
-        status: str = "active" # active, disconnected, expired
+        status: str = "active"  # active, disconnected, expired
         token_expires_at: Optional[datetime] = None
 
     channels: list[SocialChannel] = Field(default_factory=list) # Stores linked accounts like Instagram, etc.
