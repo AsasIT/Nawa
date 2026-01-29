@@ -12,6 +12,7 @@ export type LeadStatus = "inquiry" | "negotiating" | "conversion" | "fulfilled";
 
 interface ChatHeaderProps {
     customerName: string;
+    customerUsername?: string;
     customerInitials: string;
     customerAvatar?: string;
     source: MessageSource;
@@ -23,6 +24,7 @@ interface ChatHeaderProps {
 
 export function ChatHeader({
     customerName,
+    customerUsername,
     customerInitials,
     customerAvatar,
     source,
@@ -66,6 +68,9 @@ export function ChatHeader({
                 <div>
                     <div className="flex items-center gap-2">
                         <h2 className="font-semibold text-slate-900">{customerName}</h2>
+                        {customerUsername && (
+                            <span className="text-xs text-slate-400 font-normal">@{customerUsername}</span>
+                        )}
                         {aiHandling && (
                             <Badge variant="secondary" className="bg-purple-50 text-purple-700 border-purple-100 gap-1 h-5 px-1.5">
                                 <Sparkles className="h-3 w-3" /> {t('header.aiHandling')}

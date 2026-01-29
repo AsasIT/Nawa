@@ -12,6 +12,10 @@ export interface Message {
     content: string;
     timestamp: string;
     status?: "sent" | "delivered" | "read";
+    platform_message_id?: string;
+    reactions?: { emoji: string; sender_id: string; timestamp: string }[];
+    media_url?: string;
+    thumbnail_url?: string;
     attachments?: {
         name: string;
         url: string;
@@ -83,7 +87,18 @@ export function MessageList({ messages, customerInitials, className }: MessageLi
                                                 : "bg-white text-slate-800 border border-slate-100 rounded-2xl rounded-tl-sm"
                                         )}
                                     >
-                                        {msg.content}
+                                        {msg.media_url ? (
+                                            <div className="mb-2">
+                                                {msg.media_url.includes(".mp4") || msg.thumbnail_url ? (
+                                                    <video src={msg.media_url} poster={msg.thumbnail_url} controls className="rounded-lg max-w-full max-h-[300px]" />
+                                                ) : (
+                                                    <img src={msg.media_url} alt="Media" className="rounded-lg max-w-full max-h-[300px] object-cover" />
+                                                )}
+                                            </div>
+                                        ) : null}
+
+                                        {msg.content !== "[Media Attachment]" && msg.content}
+
                                         {msg.attachments && msg.attachments.length > 0 && (
                                             <div className="mt-2 space-y-1">
                                                 {msg.attachments.map((att, i) => (
@@ -93,12 +108,27 @@ export function MessageList({ messages, customerInitials, className }: MessageLi
                                                 ))}
                                             </div>
                                         )}
+
+                                        {/* Reactions Overlay */}
+                                        {msg.reactions && msg.reactions.length > 0 && (
+                                            <div className={cn(
+                                                "absolute -bottom-3 flex items-center gap-1 bg-white border border-slate-100 shadow-sm rounded-full px-1.5 py-0.5 z-20",
+                                                isAgent ? "right-0" : "left-0"
+                                            )}>
+                                                {Array.from(new Set(msg.reactions.map(r => r.emoji))).map((emoji, i) => (
+                                                    <span key={i} className="text-xs">{emoji}</span>
+                                                ))}
+                                                {msg.reactions.length > 1 && (
+                                                    <span className="text-[9px] text-slate-500 font-bold ml-0.5">{msg.reactions.length}</span>
+                                                )}
+                                            </div>
+                                        )}
                                     </div>
                                     <span className={cn(
-                                        "text-[9px] font-medium opacity-60 px-1",
+                                        "text-[9px] font-medium opacity-60 px-1 mt-1",
                                         isAgent ? "text-end" : "text-start"
                                     )}>
-                                        {new Date(msg.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                                        {new Date(msg.timestamp).toLocaleString([], { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true })}
                                     </span>
                                 </div>
                             </div>

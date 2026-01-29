@@ -43,7 +43,6 @@ async def websocket_endpoint(websocket: WebSocket, token: str): # We pass token 
     # Verify Token manually since WebSocket doesn't support Depends(get_current_user) header auth easily in all clients
     # For now, simplistic check or assume trusted if valid JWT.
     # To properly auth, we decode JWT.
-    from app.core.security import verify_token_data # Hypothetical helper or inline
     from jose import jwt, JWTError
     from app.core.config import settings
 
@@ -163,6 +162,61 @@ async def send_message(
     })
     
     return new_message
+ 
+@router.post("/conversations/{conversation_id}/messages/{message_id}/reaction")
+async def send_reaction(
+    conversation_id: str,
+    message_id: str, # platform_message_id
+    request: dict, # {"emoji": "❤️"}
+    current_user: User = Depends(get_current_user)
+):
+    emoji = request.get("emoji")
+    if not emoji:
+        raise HTTPException(status_code=400, detail="Emoji is required")
+
+    conversation = await Conversation.find_one(
+        Conversation.id == ObjectId(conversation_id),
+        Conversation.owner_id == str(current_user.id)
+    )
+    if not conversation:
+        raise HTTPException(status_code=404, detail="Conversation not found")
+
+    # 1. Update DB Local Message list
+    msg = next((m for m in conversation.messages if m.platform_message_id == message_id), None)
+    if not msg:
+        raise HTTPException(status_code=404, detail="Message not found")
+
+    # Add or update agent reaction
+    existing = next((r for r in msg.reactions if r.get("sender_id") == str(current_user.id)), None)
+    if existing:
+        existing["emoji"] = emoji
+    else:
+        msg.reactions.append({"emoji": emoji, "sender_id": str(current_user.id), "timestamp": datetime.utcnow()})
+
+    await conversation.save()
+
+    # 2. External Sync if Instagram
+    if conversation.platform == "instagram":
+        org = await Organization.find_one(Organization.owner_id == str(current_user.id))
+        channel = next((c for c in org.channels if c.platform == "instagram"), None)
+        
+        if channel and channel.encrypted_access_token:
+            try:
+                token = OrganizationVault.decrypt(str(org.id), channel.encrypted_access_token)
+                target_bot_id = channel.channel_id or channel.account_id
+                await InstagramService.send_reaction(token, target_bot_id, conversation.external_id, message_id, emoji)
+            except Exception as e:
+                print(f"Failed to send reaction to Instagram: {e}")
+
+    # 3. Broadcast
+    await manager.broadcast_user(str(current_user.id), {
+        "event": "reaction_updated",
+        "conversation_id": str(conversation.id),
+        "message_id": message_id,
+        "reactions": [r for r in msg.reactions]
+    })
+
+    return {"status": "ok", "reactions": msg.reactions}
 
 
 @router.post("/seed", status_code=201)

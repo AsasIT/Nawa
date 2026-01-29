@@ -10,11 +10,16 @@ class Message(BaseModel):
     timestamp: datetime = Field(default_factory=datetime.utcnow)
     platform_message_id: Optional[str] = None # ID from the external platform
     attachments: List[str] = [] # URLs to images/files
+    media_url: Optional[str] = None # Direct URL for IG media (images/videos)
+    thumbnail_url: Optional[str] = None # Thumbnail for IG videos
+    reactions: List[dict] = [] # Stores [{emoji, sender_id, timestamp}]
+    is_read: bool = False
 
 class Conversation(Document):
     platform: Literal["whatsapp", "instagram", "facebook", "tiktok"]
     external_id: str # The ID of the chat/user on the platform (e.g. PSID, WA Phone)
     customer_name: Optional[str] = "Unknown Customer"
+    customer_username: Optional[str] = None # Instagram username
     customer_avatar: Optional[str] = None
     last_message: Optional[str] = None
     last_message_at: datetime = Field(default_factory=datetime.utcnow)

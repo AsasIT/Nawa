@@ -1,4 +1,4 @@
-from fastapi import APIRouter, HTTPException, status, Depends, Response, Cookie, Request
+from fastapi import APIRouter, HTTPException, status, Depends, Response, Cookie, Request, BackgroundTasks
 from fastapi.responses import JSONResponse
 from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
 from app.core.security import verify_password, create_access_token, create_refresh_token, get_password_hash
@@ -283,7 +283,7 @@ import httpx
 # For now, let's assume we can get the user OR we store it provisionally.
 
 @router.get("/instagram/callback")
-async def instagram_callback(code: str, state: Optional[str] = None):
+async def instagram_callback(background_tasks: BackgroundTasks, code: str, state: Optional[str] = None):
     """
     Exchanges OAuth code for Short-Lived Token, then Long-Lived Token,
     and saves it to the Organization.
@@ -391,6 +391,10 @@ async def instagram_callback(code: str, state: Optional[str] = None):
             logger.info(f"Automated Identity Ping sent to {target_sid} for Org {org.id}")
         except Exception as e:
             logger.error(f"Failed to send Automated Identity Ping: {e}")
+
+        # Step E: Background Historical Sync
+        # Warm start the dashboard with the top 100 conversation headers.
+        background_tasks.add_task(InstagramService.backfill_headers, str(org.owner_id), str(ig_user_id), long_lived_token)
 
     # 6. Redirect back to settings with success
     return RedirectResponse(url=f"https://nawaiq.com/settings/channels?success=instagram&username={username}")

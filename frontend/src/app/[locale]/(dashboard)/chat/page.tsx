@@ -39,6 +39,7 @@ interface Conversation {
 
     // Customer Info
     customer_name: string;
+    customer_username?: string;
     customer_initials: string;
     customer_avatar?: string;
 
@@ -100,7 +101,9 @@ export default function ChatPage() {
 
         // Connect to Backend WebSocket
         // Using direct port 8000 for local dev to avoid Next.js proxy issues with WS
-        const wsUrl = `ws://localhost:8000/api/chat/ws?token=${token}`;
+        const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+        const host = window.location.host; // Uses current host (e.g., localhost:3000 or production domain)
+        const wsUrl = `${protocol}//${host}/api/chat/ws?token=${token}`;
 
         const socket = new WebSocket(wsUrl);
 
@@ -113,6 +116,21 @@ export default function ChatPage() {
                 const data = JSON.parse(event.data);
                 console.log("WS Data:", data);
 
+                if (data.event === "reaction_updated") {
+                    const { conversation_id, message_id, reactions } = data;
+                    setConversations(prev => prev.map(c => {
+                        if (c._id === conversation_id) {
+                            return {
+                                ...c,
+                                messages: c.messages.map(m =>
+                                    m.platform_message_id === message_id ? { ...m, reactions } : m
+                                )
+                            };
+                        }
+                        return c;
+                    }));
+                }
+
                 if (data.event === "message_received" || data.event === "message_sent") {
                     const { conversation_id, message } = data;
 
@@ -121,9 +139,10 @@ export default function ChatPage() {
                         if (exists) {
                             return prev.map(c => {
                                 if (c._id === conversation_id) {
-                                    // Avoid duplicates
+                                    // Avoid duplicates using platform_message_id if available
                                     const msgExists = c.messages.some(m =>
-                                        m.timestamp === message.timestamp && m.content === message.content
+                                        (message.platform_message_id && m.platform_message_id === message.platform_message_id) ||
+                                        (m.timestamp === message.timestamp && m.content === message.content)
                                     );
                                     if (msgExists) return c;
 
@@ -434,6 +453,7 @@ export default function ChatPage() {
 
                         <ChatHeader
                             customerName={selectedConversation.customer_name}
+                            customerUsername={selectedConversation.customer_username}
                             customerInitials={selectedConversation.customer_initials}
                             customerAvatar={selectedConversation.customer_avatar}
                             source={selectedConversation.platform}
