@@ -3,7 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from beanie import init_beanie
 from app.core.database import db
 from app.models.chat import Conversation
-from app.models import User, Product, Order, Category, Supplier, Warehouse, PurchaseOrder
+from app.models import User, Product, Order, Category, Supplier, Warehouse, PurchaseOrder, Organization
 from app.routers import auth, products, chat, orders, webhooks, dashboard, categories, suppliers, warehouses, purchase_orders, users
 
 app = FastAPI(title="Nawa API")
@@ -36,7 +36,8 @@ async def startup():
             Category,
             Supplier,
             Warehouse,
-            PurchaseOrder
+            PurchaseOrder,
+            Organization
         ],
     )
 

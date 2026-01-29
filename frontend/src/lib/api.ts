@@ -1,5 +1,5 @@
 // Centralized API fetch utility with automatic JWT authentication
-const API_URL = 'http://localhost:8000';
+const API_URL = '/api';
 
 export interface ApiOptions extends RequestInit {
     skipAuth?: boolean;

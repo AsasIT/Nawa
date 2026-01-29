@@ -1,0 +1,9 @@
+tunnel: a49292a4-569d-4347-a8fd-0402ca86d4e1
+credentials-file: C:\Users\User\.cloudflared\a49292a4-569d-4347-a8fd-0402ca86d4e1.json
+
+ingress:
+  - hostname: nawaiq.com
+    service: http://localhost:3000
+  - hostname: api.nawaiq.com
+    service: http://localhost:8000
+  - service: http_status:404

@@ -5,5 +5,6 @@ from app.models.order import Order
 from app.models.supplier import Supplier
 from app.models.warehouse import Warehouse
 from app.models.purchase_order import PurchaseOrder
+from app.models.organization import Organization
 
-__all__ = ["User", "Product", "Order", "Category", "Supplier", "Warehouse", "PurchaseOrder"]
+__all__ = ["User", "Product", "Order", "Category", "Supplier", "Warehouse", "PurchaseOrder", "Organization"]

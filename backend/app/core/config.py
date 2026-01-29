@@ -8,6 +8,15 @@ class Settings(BaseSettings):
     ALGORITHM: str = "HS256"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 60 * 24 # 24 hours
 
+    # Email Settings
+    MAIL_USERNAME: str = "support@nawaiq.com"
+    MAIL_PASSWORD: str = "xFj!nP#k8hqNN85t"
+    MAIL_FROM: str = "support@nawaiq.com"
+    MAIL_PORT: int = 465 # SSL
+    MAIL_SERVER: str = "mail.privateemail.com"
+    MAIL_FROM_NAME: str = "Nawa Support"
+    SUPPRESS_SEND: int = 0 # 0 = Send real email, 1 = Console only
+
     class Config:
         env_file = ".env"
 

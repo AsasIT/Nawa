@@ -16,7 +16,7 @@ export default function middleware(request: NextRequest) {
 
     // Define public paths that don't require authentication
     // Note: We need to account for locales in the path e.g., /en/login, /ar/login
-    const publicPages = ['/login', '/register', '/auth'];
+    const publicPages = ['/login', '/register', '/auth', '/verify'];
 
     // Check if the current path is a public page (ignoring locale prefix)
     const isPublicPage = publicPages.some(page =>
