@@ -82,39 +82,59 @@ async def get_recent_sales(current_user: User = Depends(get_current_user)):
 @router.get("/channels")
 async def get_channels_status(current_user: User = Depends(get_current_user)):
     """
-    Get the connection status of various channels.
-    In a real app, this would check database logic for access tokens.
+    Get the connection status of various channels from the Organization model.
     """
-    # For now, we simulate the state that was previously hardcoded in frontend
-    # But ideally this comes from DB "Integration" models
-    return [
-        {
-            "id": "1",
-            "name": "Facebook Page",
-            "platform": "facebook",
-            "connected": True,
-            "description": "Connect your Facebook Page to receive messages and comments."
-        },
-        {
-            "id": "2",
-            "name": "Instagram Business",
-            "platform": "instagram",
-            "connected": False,
-            "description": "Connect your Instagram Business account for DMs and story replies."
-        },
-        {
-            "id": "3",
-            "name": "WhatsApp Business",
-            "platform": "whatsapp",
-            "connected": False,
-            "description": "Connect your WhatsApp Business API number."
-        },
-        {
-            "id": "4",
-            "name": "TikTok Shop",
-            "platform": "tiktok",
-            "connected": False,
-            "description": "Connect your TikTok Shop for order messages."
-        }
+    from app.models.organization import Organization
+    org = await Organization.find_one({"owner_id": str(current_user.id)})
+    
+    if not org:
+        return []
+
+    # Map database channels to frontend format
+    db_channels = {c.platform: c for c in org.channels}
+    
+    platforms = [
+        ("1", "facebook", "Facebook Page", "Connect your Facebook Page to receive messages and comments."),
+        ("2", "instagram", "Instagram Business", "Connect your Instagram Business account for DMs and story replies."),
+        ("3", "whatsapp", "WhatsApp Business", "Connect your WhatsApp Business API number."),
+        ("4", "tiktok", "TikTok Shop", "Connect your TikTok Shop for order messages.")
     ]
+
+    result = []
+    for pid, platform_key, default_name, description in platforms:
+        db_chan = db_channels.get(platform_key)
+        result.append({
+            "id": pid,
+            "name": db_chan.name if db_chan else default_name,
+            "platform": platform_key,
+            "connected": db_chan.status == "connected" if db_chan else False,
+            "description": description
+        })
+
+    return {
+        "organization_id": str(org.id),
+        "channels": result
+    }
+
+@router.delete("/channels/{platform}")
+async def delete_channel(platform: str, current_user: User = Depends(get_current_user)):
+    """
+    Disconnects and removes a channel from the organization.
+    """
+    from app.models.organization import Organization
+    org = await Organization.find_one({"owner_id": str(current_user.id)})
+    
+    if not org:
+        raise HTTPException(status_code=404, detail="Organization not found")
+
+    # Remove the channel
+    original_count = len(org.channels)
+    org.channels = [c for c in org.channels if c.platform != platform]
+    
+    if len(org.channels) == original_count:
+        raise HTTPException(status_code=404, detail="Channel not found")
+        
+    await org.save()
+    return {"message": f"Channel {platform} disconnected successfully"}
+
 

@@ -24,6 +24,8 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { RefreshCw, CheckCheck, Settings } from "lucide-react"
 
+import { apiFetch, getToken } from "@/lib/auth"
+
 // Modular Components
 import { ChatHeader, type LeadStatus } from "@/components/chat/chat-header"
 import { MessageList, type Message } from "@/components/chat/message-list"
@@ -64,15 +66,14 @@ export default function ChatPage() {
     const [loading, setLoading] = useState(true)
     const [searchQuery, setSearchQuery] = useState("")
 
-    // Load conversations from backend (Template Mode: Data Decoupled)
+    // WebSocket Ref
+    const ws = useRef<WebSocket | null>(null);
+
+    // Load conversations
     useEffect(() => {
         setLoading(true);
-        const token = localStorage.getItem('token');
-        const headers: HeadersInit = token ? { 'Authorization': `Bearer ${token}` } : {};
-        fetch("http://localhost:8000/chat/conversations", { headers })
-            .then(res => res.json())
+        apiFetch("/chat/conversations")
             .then(data => {
-                // Ensure data matches new schema (or map it if backend is old)
                 if (Array.isArray(data)) {
                     const safeData = data.map((c: any) => ({
                         ...c,
@@ -80,7 +81,7 @@ export default function ChatPage() {
                         ai_handling: c.ai_handling ?? false
                     }))
                     setConversations(safeData)
-                    if (safeData.length > 0) setSelectedChatId(safeData[0]._id)
+                    if (safeData.length > 0 && !selectedChatId) setSelectedChatId(safeData[0]._id)
                 } else {
                     setConversations([])
                 }
@@ -92,32 +93,119 @@ export default function ChatPage() {
             .finally(() => setLoading(false));
     }, [])
 
+    // WebSocket Logic
+    useEffect(() => {
+        const token = getToken();
+        if (!token) return;
+
+        // Connect to Backend WebSocket
+        // Using direct port 8000 for local dev to avoid Next.js proxy issues with WS
+        const wsUrl = `ws://localhost:8000/api/chat/ws?token=${token}`;
+
+        const socket = new WebSocket(wsUrl);
+
+        socket.onopen = () => {
+            console.log("WebSocket Connected");
+        };
+
+        socket.onmessage = (event) => {
+            try {
+                const data = JSON.parse(event.data);
+                console.log("WS Data:", data);
+
+                if (data.event === "message_received" || data.event === "message_sent") {
+                    const { conversation_id, message } = data;
+
+                    setConversations(prev => {
+                        const exists = prev.find(c => c._id === conversation_id);
+                        if (exists) {
+                            return prev.map(c => {
+                                if (c._id === conversation_id) {
+                                    // Avoid duplicates
+                                    const msgExists = c.messages.some(m =>
+                                        m.timestamp === message.timestamp && m.content === message.content
+                                    );
+                                    if (msgExists) return c;
+
+                                    return {
+                                        ...c,
+                                        messages: [...c.messages, message],
+                                        last_message: message.content,
+                                        last_message_at: message.timestamp,
+                                        unread_count: data.event === "message_received" ? c.unread_count + 1 : c.unread_count,
+                                        // Update customer name/avatar if payload has it (optional enhancement)
+                                    };
+                                }
+                                return c;
+                            });
+                        } else {
+                            // New Conversation - Ideally we fetch it or construct it.
+                            // For now, trigger a reload or optimistic add if we had full convo data
+                            // Simplest: Reload list briefly
+                            apiFetch(`/chat/conversations/${conversation_id}`).then(newConv => {
+                                setConversations(old => [newConv, ...old]);
+                            });
+                            return prev;
+                        }
+                    });
+                }
+
+            } catch (e) {
+                console.error("WS Parse Error", e);
+            }
+        };
+
+        socket.onclose = () => {
+            console.log("WebSocket Disconnected");
+        };
+
+        ws.current = socket;
+
+        return () => {
+            socket.close();
+        };
+    }, []);
+
     const selectedConversation = conversations.find(c => c._id === selectedChatId)
 
-    const handleSendMessage = () => {
+    const handleSendMessage = async () => {
         if (!newMessage.trim() || !selectedChatId) return
 
-        const msg: Message = {
-            sender: "agent", // Manual override
-            content: newMessage,
+        const content = newMessage;
+        setNewMessage("")
+
+        // Optimistic Update is handled by WS "message_sent" event now?
+        // Actually, to make it instant, keep optimistic update.
+        // But backend sends "message_sent" event too, so we need to dedupe in WS handler.
+        // See 'msgExists' check above.
+
+        const tempMsg: Message = {
+            sender: "agent",
+            content: content,
             timestamp: new Date().toISOString()
         }
 
-        const updatedConversations = conversations.map(c => {
+        setConversations(prev => prev.map(c => {
             if (c._id === selectedChatId) {
                 return {
                     ...c,
-                    messages: [...c.messages, msg],
-                    last_message: newMessage,
+                    messages: [...c.messages, tempMsg],
+                    last_message: content,
                     last_message_at: new Date().toISOString(),
-                    ai_handling: false // Manual message disables AI
+                    ai_handling: false
                 }
             }
             return c
-        })
+        }))
 
-        setConversations(updatedConversations)
-        setNewMessage("")
+        try {
+            await apiFetch(`/chat/conversations/${selectedChatId}/messages`, {
+                method: "POST",
+                body: JSON.stringify({ content })
+            });
+        } catch (error) {
+            console.error("Failed to send message", error);
+        }
     }
 
     const fileInputRef = useRef<HTMLInputElement>(null);

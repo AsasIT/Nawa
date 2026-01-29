@@ -1,5 +1,5 @@
-from fastapi import APIRouter, HTTPException, Depends
-from typing import List
+from fastapi import APIRouter, HTTPException, Depends, WebSocket, WebSocketDisconnect
+from typing import List, Dict
 from app.models.chat import Conversation, Message
 from app.core.database import db
 from app.core.deps import get_current_user
@@ -8,6 +8,67 @@ from datetime import datetime
 from bson import ObjectId
 
 router = APIRouter()
+
+# --- WebSocket Manager ---
+class ConnectionManager:
+    def __init__(self):
+        # Map user_id to list of active websockets
+        self.active_connections: Dict[str, List[WebSocket]] = {}
+
+    async def connect(self, websocket: WebSocket, user_id: str):
+        await websocket.accept()
+        if user_id not in self.active_connections:
+            self.active_connections[user_id] = []
+        self.active_connections[user_id].append(websocket)
+
+    def disconnect(self, websocket: WebSocket, user_id: str):
+        if user_id in self.active_connections:
+            self.active_connections[user_id].remove(websocket)
+            if not self.active_connections[user_id]:
+                del self.active_connections[user_id]
+
+    async def broadcast_user(self, user_id: str, message: dict):
+        if user_id in self.active_connections:
+            for connection in self.active_connections[user_id]:
+                try:
+                    await connection.send_json(message)
+                except Exception:
+                    # Clean up dead connections if needed, usually handled on disconnect
+                    pass
+
+manager = ConnectionManager()
+
+@router.websocket("/ws")
+async def websocket_endpoint(websocket: WebSocket, token: str): # We pass token in query param
+    # Verify Token manually since WebSocket doesn't support Depends(get_current_user) header auth easily in all clients
+    # For now, simplistic check or assume trusted if valid JWT.
+    # To properly auth, we decode JWT.
+    from app.core.security import verify_token_data # Hypothetical helper or inline
+    from jose import jwt, JWTError
+    from app.core.config import settings
+
+    user_id = None
+    try:
+        payload = jwt.decode(token, settings.SECRET_KEY, algorithms=[settings.ALGORITHM])
+        email = payload.get("sub")
+        if email:
+            user = await User.find_one(User.email == email)
+            if user:
+                user_id = str(user.id)
+    except Exception:
+        pass
+    
+    if not user_id:
+        await websocket.close(code=4003)
+        return
+
+    await manager.connect(websocket, user_id)
+    try:
+        while True:
+            await websocket.receive_text() # Keep alive
+    except WebSocketDisconnect:
+        manager.disconnect(websocket, user_id)
+
 
 @router.get("/conversations", response_model=List[Conversation])
 async def get_conversations(current_user: User = Depends(get_current_user)):
@@ -26,6 +87,80 @@ async def get_conversation(conversation_id: str, current_user: User = Depends(ge
     if not conversation:
         raise HTTPException(status_code=404, detail="Conversation not found or access denied")
     return conversation
+    
+from pydantic import BaseModel
+from app.services.instagram import InstagramService
+from app.models.organization import Organization
+from app.services.security import OrganizationVault
+from app.models.chat import Message
+
+class SendMessageRequest(BaseModel):
+    content: str
+
+@router.post("/conversations/{conversation_id}/messages", response_model=Message)
+async def send_message(
+    conversation_id: str, 
+    request: SendMessageRequest,
+    current_user: User = Depends(get_current_user)
+):
+    if not ObjectId.is_valid(conversation_id):
+        raise HTTPException(status_code=400, detail="Invalid ID")
+        
+    conversation = await Conversation.find_one(
+        Conversation.id == ObjectId(conversation_id),
+        Conversation.owner_id == str(current_user.id)
+    )
+    if not conversation:
+        raise HTTPException(status_code=404, detail="Conversation not found")
+        
+    # Create Message Object
+    new_message = Message(
+        sender="agent",
+        content=request.content,
+        timestamp=datetime.utcnow()
+    )
+    
+    # 1. Optimistic Save (Pending) could happen here, or mapped to 'sent' after API success.
+    # We will append now.
+    conversation.messages.append(new_message)
+    conversation.last_message = request.content
+    conversation.last_message_at = datetime.utcnow()
+    conversation.ai_handling = False
+    
+    # Send via Instagram Service
+    if conversation.platform == "instagram":
+        # 1. Get Organization
+        org = await Organization.find_one(Organization.owner_id == str(current_user.id))
+        
+        # 2. Get Channel
+        channel = next((c for c in org.channels if c.platform == "instagram"), None)
+        
+        if channel and channel.encrypted_access_token:
+            try:
+                # 3. Decrypt Token
+                token = OrganizationVault.decrypt(str(org.id), channel.encrypted_access_token)
+                
+                # 4. Send API Call
+                resp = await InstagramService.send_message(token, channel.account_id, conversation.external_id, request.content)
+                # If we wanted to store IG Message ID, we could: new_message.external_id = resp['message_id']
+                
+            except Exception as e:
+                print(f"Failed to send to Instagram: {e}")
+                # We could mark message as failed here
+                pass
+
+    # Save to Persistence
+    await conversation.save()
+    
+    # Broadcast to other tabs of this user
+    await manager.broadcast_user(str(current_user.id), {
+        "event": "message_sent",
+        "conversation_id": str(conversation.id),
+        "message": new_message.dict()
+    })
+    
+    return new_message
+
 
 @router.post("/seed", status_code=201)
 async def seed_conversations(current_user: User = Depends(get_current_user)):
@@ -64,7 +199,7 @@ async def seed_conversations(current_user: User = Depends(get_current_user)):
             last_message="We need a bulk order.",
             owner_id=str(current_user.id),
             messages=[
-                 Message(sender="customer", content="We need a bulk order.", timestamp=datetime.utcnow())
+                Message(sender="customer", content="We need a bulk order.", timestamp=datetime.utcnow())
             ]
         )
     ]

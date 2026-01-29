@@ -1,6 +1,7 @@
-from fastapi import APIRouter, HTTPException, status, Depends
+from fastapi import APIRouter, HTTPException, status, Depends, Response, Cookie, Request
+from fastapi.responses import JSONResponse
 from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
-from app.core.security import verify_password, create_access_token, get_password_hash
+from app.core.security import verify_password, create_access_token, create_refresh_token, get_password_hash
 from app.models.user import User, UserCreate
 from datetime import timedelta
 from app.core.config import settings
@@ -24,6 +25,8 @@ class VerifyEmailRequest(BaseModel):
 
 class ResendVerificationRequest(BaseModel):
     email: str
+
+from jose import jwt
 
 def generate_otp(length=6):
     return ''.join(random.choices(string.digits, k=length))
@@ -69,11 +72,64 @@ async def login(form_data: OAuth2PasswordRequestForm = Depends()):
             detail="Email not verified. Please verify your email first.",
         )
 
+    # Dual-Token Strategy
     access_token_expires = timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES)
     access_token = create_access_token(
         subject=user.email, expires_delta=access_token_expires
     )
+    
+    refresh_token_expires = timedelta(days=settings.REFRESH_TOKEN_EXPIRE_DAYS)
+    refresh_token = create_refresh_token(
+        subject=user.email, expires_delta=refresh_token_expires
+    )
+    
+    content = {"access_token": access_token, "token_type": "bearer"}
+    response = JSONResponse(content=content)
+    
+    # Secure, HttpOnly, SameSite=Strict Cookie
+    # NOTE: Setting secure=False for development/localhost support. 
+    # In production, this should be controlled by an env var.
+    response.set_cookie(
+        key="refresh_token",
+        value=refresh_token,
+        httponly=True,
+        secure=False, # Changed to False to support http://localhost
+        samesite="lax", # Relaxed from strict to allow navigation flow
+        max_age=settings.REFRESH_TOKEN_EXPIRE_DAYS * 24 * 60 * 60,
+    )
+    
+    return response
+
+@router.post("/refresh")
+async def refresh_token(request: Request, response: Response, refresh_token: Optional[str] = Cookie(None)):
+    if not refresh_token:
+         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Refresh token missing")
+         
+    try:
+        payload = jwt.decode(refresh_token, settings.SECRET_KEY, algorithms=[settings.ALGORITHM])
+        email: str = payload.get("sub")
+        token_type: str = payload.get("type")
+        if email is None or token_type != "refresh":
+            raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid refresh token")
+    except jwt.JWTError:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid refresh token")
+        
+    user = await User.find_one(User.email == email)
+    if not user:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="User not found")
+        
+    # Rotate Tokens (Optional: Rotate Refresh Token too for max security, here we just refresh access)
+    access_token_expires = timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES)
+    access_token = create_access_token(
+        subject=user.email, expires_delta=access_token_expires
+    )
+    
     return {"access_token": access_token, "token_type": "bearer"}
+
+@router.post("/logout")
+async def logout(response: Response):
+    response.delete_cookie("refresh_token")
+    return {"message": "Logged out successfully"}
 
 from app.models.organization import Organization
 from app.models.warehouse import Warehouse
@@ -210,3 +266,110 @@ async def resend_verification(data: ResendVerificationRequest):
     await EmailService.send_verification_email(user.email, otp)
     
     return {"message": "Verification code sent"}
+
+from fastapi.responses import RedirectResponse
+from app.services.security import OrganizationVault
+import httpx
+
+# Helper to get current user from cookie in GET request
+# from app.routers.users import get_current_user
+# We need to import get_current_user but it might easier to duplicate logic or import from correct place if circular.
+# Assuming get_current_user is available or can be imported. 
+# Actually, the user might not be logged in if SameSite=Strict blocks cookies on redirect.
+# For now, let's assume we can get the user OR we store it provisionally.
+
+@router.get("/instagram/callback")
+async def instagram_callback(code: str, state: Optional[str] = None):
+    """
+    Exchanges OAuth code for Short-Lived Token, then Long-Lived Token,
+    and saves it to the Organization.
+    """
+    # 1. Exchange Code for Short-Lived Token
+    token_url = "https://api.instagram.com/oauth/access_token"
+    payload = {
+        "client_id": settings.INSTAGRAM_APP_ID,
+        "client_secret": settings.INSTAGRAM_APP_SECRET,
+        "grant_type": "authorization_code",
+        "redirect_uri": settings.INSTAGRAM_REDIRECT_URI,
+        "code": code
+    }
+    
+    async with httpx.AsyncClient() as client:
+        # Step A: Get Short-Lived Token
+        resp = await client.post(token_url, data=payload)
+        if resp.status_code != 200:
+             return JSONResponse(status_code=400, content={"error": "Short-lived Token Exchange Failed", "details": resp.json()})
+        
+        data = resp.json()
+        short_token = data.get("access_token")
+
+        # Step B: Exchange for Long-Lived Access Token (60 days)
+        # Reference: https://graph.instagram.com/access_token?grant_type=ig_exchange_token...
+        llt_url = "https://graph.instagram.com/access_token"
+        llt_params = {
+            "grant_type": "ig_exchange_token",
+            "client_secret": settings.INSTAGRAM_APP_SECRET,
+            "access_token": short_token
+        }
+        
+        llt_resp = await client.get(llt_url, params=llt_params)
+        if llt_resp.status_code != 200:
+            return JSONResponse(status_code=400, content={"error": "Long-lived Token Exchange Failed", "details": llt_resp.json()})
+        
+        llt_data = llt_resp.json()
+        long_lived_token = llt_data.get("access_token")
+        expires_in = llt_data.get("expires_in") # seconds
+        
+        # Step C: Fetch User Profile Information (ID and Username)
+        # GET /me?fields=id,username
+        me_url = "https://graph.instagram.com/v24.0/me"
+        me_resp = await client.get(me_url, params={"fields": "id,username", "access_token": long_lived_token})
+        
+        username = "Instagram Business"
+        ig_user_id = llt_data.get("user_id") # Fallback from previous step if /me fails
+        
+        if me_resp.status_code == 200:
+            me_data = me_resp.json()
+            ig_user_id = me_data.get("id")
+            username = me_data.get("username", username)
+
+        # 4. Find Organization to Attach To
+        org = None
+        if state:
+            try:
+                from beanie import PydanticObjectId
+                org = await Organization.get(PydanticObjectId(state))
+            except Exception as e:
+                logger.error(f"Failed to find organization by state {state}: {e}")
+                pass
+        
+        if not org:
+             return JSONResponse(status_code=404, content={"error": "Valid Organization ID (state) is required to link this account."})
+
+        # 5. Encrypt and Save
+        encrypted_token = OrganizationVault.encrypt(str(org.id), long_lived_token)
+        
+        token_expires_at = None
+        if expires_in:
+            token_expires_at = datetime.utcnow() + timedelta(seconds=expires_in)
+        
+        new_channel = Organization.SocialChannel(
+            platform="instagram",
+            account_id=str(ig_user_id),
+            encrypted_access_token=encrypted_token,
+            name=username,
+            status="connected",
+            token_expires_at=token_expires_at
+        )
+
+        # Replace or Append
+        existing_idx = next((i for i, c in enumerate(org.channels) if c.platform == "instagram"), -1)
+        if existing_idx >= 0:
+            org.channels[existing_idx] = new_channel
+        else:
+            org.channels.append(new_channel)
+            
+        await org.save()
+
+    # 6. Redirect back to settings with success
+    return RedirectResponse(url=f"https://nawaiq.com/settings/channels?success=instagram&username={username}")

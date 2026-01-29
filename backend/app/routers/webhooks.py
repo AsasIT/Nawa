@@ -1,13 +1,15 @@
-from fastapi import APIRouter, Request, HTTPException, Query, Response
-from typing import Dict, Any, Optional
+from fastapi import APIRouter, Request, HTTPException, Query, Response, BackgroundTasks
+from typing import Dict, Any
 import logging
 from app.core.config import settings
+from app.services.instagram import InstagramService
+from app.models.organization import Organization
+from app.services.security import OrganizationVault
 
 router = APIRouter()
 logger = logging.getLogger(__name__)
 
-# This should be in your environment variables
-VERIFY_TOKEN = settings.SECRET_KEY # Using secret key for now, or use a dedicated WEBHOOK_VERIFY_TOKEN
+VERIFY_TOKEN = settings.INSTAGRAM_VERIFY_TOKEN
 
 @router.get("/meta")
 async def verify_meta_webhook(
@@ -15,79 +17,82 @@ async def verify_meta_webhook(
     token: str = Query(..., alias="hub.verify_token"),
     challenge: str = Query(..., alias="hub.challenge"),
 ):
-    """
-    Meta Webhook Verification Endpoint.
-    Responds to the 'hub.challenge' if the verify token matches.
-    """
     if mode == "subscribe" and token == VERIFY_TOKEN:
-        logger.info("Meta Webhook Verified")
+        logger.info("Meta Webhook Handshake Successful")
         return Response(content=challenge, media_type="text/plain")
     
-    logger.warning(f"Webhook verification failed. Mode: {mode}, Token: {token}")
+    logger.warning(f"Webhook Verification Failed. Token: {token}")
     raise HTTPException(status_code=403, detail="Verification failed")
 
 @router.post("/meta")
-async def handle_meta_event(request: Request):
+async def handle_meta_event(request: Request, background_tasks: BackgroundTasks):
     """
-    Receive incoming events from Meta (Messenger, Instagram, WhatsApp).
+    Secure Webhook Listener for Meta Events.
     """
-    body = await request.json()
-    logger.info(f"Received Meta Event: {body}")
-
-    # Process events based on 'object' type
-    object_type = body.get("object")
+    # 1. Security: Verify Signature
+    body_bytes = await request.body()
+    await InstagramService.verify_signature(request, body_bytes)
     
-    if object_type == "page":
-        # Handle Messenger/Facebook Page events
-        for entry in body.get("entry", []):
-            messaging_events = entry.get("messaging", [])
-            for event in messaging_events:
-                await process_messaging_event(event, platform="facebook")
-                
-    elif object_type == "instagram":
-        # Handle Instagram events
-        for entry in body.get("entry", []):
-            messaging_events = entry.get("messaging", [])
-            for event in messaging_events:
-                 await process_messaging_event(event, platform="instagram")
-                 
-    elif object_type == "whatsapp_business_account":
-        # Handle WhatsApp events
-        for entry in body.get("entry", []):
-            changes = entry.get("changes", [])
-            for change in changes:
-                if change.get("field") == "messages":
-                     await process_whatsapp_event(change.get("value"))
+    # 2. Parse Body
+    try:
+        body = await request.json()
+    except Exception:
+        raise HTTPException(status_code=400, detail="Invalid JSON")
 
+    # 3. Process Events
+    object_type = body.get("object")
+    if object_type == "instagram":
+        for entry in body.get("entry", []):
+            background_tasks.add_task(process_entry_background, entry)
+            
     return {"status": "ok"}
 
-from app.services.ai_agent import process_message
-
-async def process_messaging_event(event: Dict[str, Any], platform: str):
-    sender_id = event.get("sender", {}).get("id")
-    recipient_id = event.get("recipient", {}).get("id")
-    message = event.get("message")
-    
-    if message and "text" in message:
-        incoming_text = message['text']
-        print(f"[{platform}] Message from {sender_id}: {incoming_text}")
+async def process_entry_background(entry: Dict):
+    async for event in InstagramService.process_webhook_event(entry):
+        sender_id = event["sender_id"]
+        recipient_id = event["recipient_id"]
+        message_data = event["message"]
+        incoming_text = message_data.get("text")
         
-        # 1. TODO: Save User Message to DB
+        # 1. Lookup Organization by Channel (recipient_id = Account ID)
+        org = await Organization.find_one({"channels": {"$elemMatch": {"account_id": recipient_id}}})
+        if not org:
+            logger.warning(f"Unknown Channel {recipient_id}. Ignoring event.")
+            continue
+            
+        # 2. Decrypt Token (if needed for profile fetching, optional here)
+        # We need to identity the channel to check 'is_self'
+        channel = next((c for c in org.channels if c.account_id == recipient_id), None)
         
-        # 2. AI Processing
-        reply = await process_message(incoming_text, sender_id, platform)
-        if reply:
-            print(f"[AI AGENT] Auto-replying to {sender_id}: {reply}")
-            # 3. TODO: Send Reply via Platform API
-            # 4. TODO: Save Agent Reply to DB
+        # 3. Echo Check
+        # If sender_id matches the Channel's Account ID, it's an Echo/Self message
+        if sender_id == recipient_id: # or check is_echo in message_data
+             logger.info(f"Ignoring Echo from {sender_id}")
+             continue
+             
+        if message_data.get("is_echo"):
+             continue
 
-async def process_whatsapp_event(value: Dict[str, Any]):
-    # WhatsApp structure is different
-    contacts = value.get("contacts", [])
-    messages = value.get("messages", [])
-    
-    if messages:
-        for msg in messages:
-            sender = msg.get("from")
-            text = msg.get("text", {}).get("body")
-            print(f"[whatsapp] Message from {sender}: {text}")
+        # 4. Decrypt Token for Profile Fetching
+        access_token = None
+        if channel and channel.encrypted_access_token:
+            try:
+                access_token = OrganizationVault.decrypt(str(org.id), channel.encrypted_access_token)
+            except Exception as e:
+                logger.error(f"Failed to decrypt token for profile fetch: {e}")
+
+        # 5. Sync to DB
+        conv = await InstagramService.sync_message_to_db(sender_id, incoming_text, str(org.owner_id), access_token=access_token)
+        
+        # 6. Real-Time Broadcast
+        try:
+            from app.routers.chat import manager
+            message_obj = conv.messages[-1]
+            await manager.broadcast_user(str(org.owner_id), {
+                "event": "message_received",
+                "conversation_id": str(conv.id),
+                "message": message_obj.dict()
+            })
+        except Exception as e:
+            logger.error(f"Failed to broadcast websocket: {e}")
+

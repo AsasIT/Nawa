@@ -15,7 +15,8 @@ export interface AuthResponse {
 export const setToken = (token: string) => {
     if (typeof window !== 'undefined') {
         localStorage.setItem('token', token);
-        document.cookie = `token=${token}; path=/; max-age=86400; SameSite=Strict`;
+        // We do NOT set a cookie here anymore. 
+        // The 'refresh_token' HttpOnly cookie is handled by the backend.
     }
 };
 
@@ -29,7 +30,8 @@ export const getToken = () => {
 export const removeToken = () => {
     if (typeof window !== 'undefined') {
         localStorage.removeItem('token');
-        document.cookie = 'token=; path=/; expires=Thu, 01 Jan 1970 00:00:01 GMT;';
+        // We calling the logout endpoint to clear the HttpOnly cookie
+        fetch(`${API_URL}/auth/logout`, { method: 'POST' });
     }
 };
 
@@ -37,18 +39,51 @@ export const isAuthenticated = () => {
     return !!getToken();
 };
 
-const apiFetch = async (endpoint: string, options: RequestInit = {}) => {
-    const token = getToken();
-    const headers = {
+const refreshToken = async (): Promise<string | null> => {
+    try {
+        const res = await fetch(`${API_URL}/auth/refresh`, {
+            method: 'POST',
+        });
+        if (res.ok) {
+            const data = await res.json();
+            setToken(data.access_token);
+            return data.access_token;
+        }
+    } catch (e) {
+        console.error("Failed to refresh token", e);
+    }
+    return null;
+};
+
+export const apiFetch = async (endpoint: string, options: RequestInit = {}) => {
+    let token = getToken();
+    let headers = {
         'Content-Type': 'application/json',
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
         ...options.headers,
-    };
+    } as HeadersInit;
 
-    const response = await fetch(`${API_URL}${endpoint}`, {
+    let response = await fetch(`${API_URL}${endpoint}`, {
         ...options,
         headers,
     });
+
+    // Intercept 401 to try refresh
+    if (response.status === 401) {
+        token = await refreshToken();
+        if (token) {
+            // Retry request with new token
+            headers = {
+                ...headers,
+                'Authorization': `Bearer ${token}`,
+            } as HeadersInit;
+
+            response = await fetch(`${API_URL}${endpoint}`, {
+                ...options,
+                headers,
+            });
+        }
+    }
 
     if (!response.ok) {
         if (response.status === 401) {

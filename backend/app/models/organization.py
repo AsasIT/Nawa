@@ -1,5 +1,5 @@
 from beanie import Document
-from pydantic import Field
+from pydantic import Field, BaseModel
 from typing import Optional
 from datetime import datetime
 
@@ -8,6 +8,17 @@ class Organization(Document):
     owner_id: str  # User ID who owns this organization
     category: Optional[str] = None # e.g. "Electronics", "FMCG" 
     created_at: datetime = Field(default_factory=datetime.utcnow)
+    
+    class SocialChannel(BaseModel):
+        platform: str # "instagram", "facebook", "whatsapp", "tiktok"
+        account_id: str
+        encrypted_access_token: str
+        name: str
+        connected_at: datetime = Field(default_factory=datetime.utcnow)
+        status: str = "active" # active, disconnected, expired
+        token_expires_at: Optional[datetime] = None
+
+    channels: list[SocialChannel] = Field(default_factory=list) # Stores linked accounts like Instagram, etc.
     
     class Settings:
         name = "organizations"
