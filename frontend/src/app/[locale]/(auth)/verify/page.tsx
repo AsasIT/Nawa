@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { EliteLayout } from "@/components/auth/elite-layout";
 import { EliteInput } from "@/components/ui/elite-input";
 import { CheckCircle2, KeyRound, Loader2, ArrowRight } from "lucide-react";
-import { API_URL } from "@/lib/auth";
+import { API_URL, setToken } from "@/lib/auth";
 
 export default function VerifyPage() {
     const router = useRouter();
@@ -44,6 +44,36 @@ export default function VerifyPage() {
             }
 
             setSuccess(true);
+
+            // Attempt Auto-Login
+            try {
+                const tempPassword = sessionStorage.getItem('temp_password');
+
+                if (tempPassword) {
+                    const loginRes = await fetch(`${API_URL}/auth/login`, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+                        body: new URLSearchParams({
+                            username: email,
+                            password: tempPassword,
+                        }),
+                    });
+
+                    if (loginRes.ok) {
+                        const loginData = await loginRes.json();
+                        setToken(loginData.access_token);
+                        sessionStorage.removeItem('temp_password');
+
+                        setTimeout(() => {
+                            router.push("/en/dashboard");
+                        }, 2000);
+                        return;
+                    }
+                }
+            } catch (loginErr) {
+                console.error("Auto-login failed", loginErr);
+            }
+
             setTimeout(() => {
                 router.push("/en/login");
             }, 2000);

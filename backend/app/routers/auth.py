@@ -5,6 +5,8 @@ from app.core.security import verify_password, create_access_token, create_refre
 from app.models.user import User, UserCreate
 from datetime import timedelta
 import logging
+import asyncio
+import threading
 
 logger = logging.getLogger(__name__)
 from app.core.config import settings
@@ -143,6 +145,7 @@ class EliteRegisterRequest(BaseModel):
     email: Optional[EmailStr] = None
     phone_number: Optional[str] = None
     password: str
+    password_confirm: str
     full_name: str
     
     # Step 2: Business DNA
@@ -157,6 +160,9 @@ class EliteRegisterRequest(BaseModel):
 @router.post("/register", response_model=User)
 async def register(data: EliteRegisterRequest):
     try:
+        if data.password != data.password_confirm:
+            raise HTTPException(status_code=400, detail="Passwords do not match")
+
         if not data.email and not data.phone_number:
             raise HTTPException(status_code=400, detail="Email or Phone Number is required")
 
@@ -212,7 +218,13 @@ async def register(data: EliteRegisterRequest):
         
         # 5. Send Verification Email
         if new_user.email:
-            await EmailService.send_verification_email(new_user.email, otp)
+            def send_email_wrapper(email_to, code):
+                 try:
+                     asyncio.run(EmailService.send_verification_email(email_to, code))
+                 except Exception as e:
+                     logger.error(f"Failed to send email in background thread: {e}")
+
+            threading.Thread(target=send_email_wrapper, args=(new_user.email, otp)).start()
         else:
             # TODO: Implement SMS Service
             print(f"DEBUG: SMS Verification Code for {new_user.phone_number}: {otp}")

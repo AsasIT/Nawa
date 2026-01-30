@@ -19,9 +19,11 @@ class Settings(BaseSettings):
     MAIL_USERNAME: str = "support@nawaiq.com"
     MAIL_PASSWORD: str = "xFj!nP#k8hqNN85t"
     MAIL_FROM: str = "support@nawaiq.com"
-    MAIL_PORT: int = 465 # SSL
+    MAIL_PORT: int = 587 # STARTTLS
     MAIL_SERVER: str = "mail.privateemail.com"
     MAIL_FROM_NAME: str = "Nawa Support"
+    MAIL_STARTTLS: bool = True
+    MAIL_SSL_TLS: bool = False
     SUPPRESS_SEND: int = 0 # 0 = Send real email, 1 = Console only
 
     class Config:

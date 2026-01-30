@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
-import { API_URL } from "@/lib/auth";
+import { API_URL, setToken } from "@/lib/auth";
 import { EliteLayout } from "@/components/auth/elite-layout";
 import { EliteInput } from "@/components/ui/elite-input";
 import { User, Mail, Lock, Building2, MapPin, ArrowRight, ArrowLeft, Loader2, CheckCircle } from "lucide-react";
@@ -30,6 +30,7 @@ export default function RegisterPage() {
         name: "",
         email: "",
         password: "",
+        password_confirm: "",
         phone_number: "",
         // Step 2
         organization_name: "",
@@ -99,6 +100,7 @@ export default function RegisterPage() {
                 // Profile
                 full_name: formData.name,
                 password: formData.password,
+                password_confirm: formData.password_confirm,
                 // Send only the selected contact method
                 email: contactMethod === 'email' ? formData.email : undefined,
                 phone_number: contactMethod === 'phone' ? formData.phone_number : undefined,
@@ -121,6 +123,9 @@ export default function RegisterPage() {
             }
 
             // Redirect to Verify Page
+            if (typeof window !== 'undefined') {
+                sessionStorage.setItem('temp_password', formData.password);
+            }
             router.push(`/verify?email=${encodeURIComponent(formData.email)}`);
 
         } catch (err: any) {
@@ -240,6 +245,24 @@ export default function RegisterPage() {
                             required
                             suppressHydrationWarning
                         />
+
+                        <EliteInput
+                            label="Confirm Password"
+                            icon={Lock}
+                            type="password"
+                            placeholder="••••••••"
+                            value={formData.password_confirm}
+                            onChange={(e) => setFormData({ ...formData, password_confirm: e.target.value })}
+                            required
+                            suppressHydrationWarning
+                            className={`transition-colors duration-300 ${formData.password_confirm && formData.password !== formData.password_confirm
+                                ? "border-red-500/50 focus:border-red-500"
+                                : ""
+                                }`}
+                        />
+                        {formData.password_confirm && formData.password !== formData.password_confirm && (
+                            <p className="text-red-400 text-xs mt-1">Passwords do not match</p>
+                        )}
                     </div>
                 )}
 
