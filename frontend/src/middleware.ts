@@ -13,6 +13,7 @@ const intlMiddleware = createMiddleware({
 
 export default function middleware(request: NextRequest) {
     const { pathname } = request.nextUrl;
+    console.log(`[Middleware] Checking path: ${pathname}`);
 
     // Define public paths that don't require authentication
     // Note: We need to account for locales in the path e.g., /en/login, /ar/login
@@ -37,9 +38,11 @@ export default function middleware(request: NextRequest) {
 
     // Check for refresh_token in cookies (HttpOnly, set by backend)
     const token = request.cookies.get('refresh_token')?.value;
+    console.log(`[Middleware] Token found: ${!!token}`);
 
     // If user is NOT authenticated and trying to access a protected page
     if (!token && !isPublicPage) {
+        console.log('[Middleware] Redirecting to login...');
         // Redirect to login page
         const locale = request.nextUrl.pathname.split('/')[1];
         const targetLocale = ['en', 'ar'].includes(locale) ? locale : 'en';

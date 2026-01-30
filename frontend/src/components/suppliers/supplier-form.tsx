@@ -20,6 +20,7 @@ import { useTranslations } from "next-intl"
 import { cn } from "@/lib/utils"
 import { SocialRepeater, SocialLink } from "./social-repeater"
 import { LocationPicker, Coordinates } from "./location-picker"
+import { API_BASE_URL } from "@/lib/api-config";
 
 interface SupplierFormProps {
     open: boolean
@@ -92,7 +93,7 @@ export function SupplierForm({ open, onOpenChange, onSuccess, supplierToEdit }: 
         setLoading(true)
 
         try {
-            const url = supplierToEdit ? `http://localhost:8000/suppliers/${supplierToEdit._id}` : "http://localhost:8000/suppliers/"
+            const url = supplierToEdit ? `${API_BASE_URL}/suppliers/${supplierToEdit._id}` : API_BASE_URL + "/suppliers/"
             const method = supplierToEdit ? "PUT" : "POST"
 
             // Construct payload matching new backend model

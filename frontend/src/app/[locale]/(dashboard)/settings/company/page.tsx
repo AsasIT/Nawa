@@ -8,6 +8,7 @@ import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { Building2, Save, Sparkles, Globe, Phone, Mail, MapPin, Hash } from "lucide-react"
 import { useTranslations } from "next-intl"
+import { API_BASE_URL } from "@/lib/api-config";
 
 interface CompanySettings {
     name: string

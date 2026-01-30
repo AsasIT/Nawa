@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Plus, Warehouse, MapPin, Calendar, Search, SlidersHorizontal, ChevronRight, X, MoreVertical, Edit2, Trash2 } from "lucide-react"
 import { useTranslations } from "next-intl"
+import { API_BASE_URL } from "@/lib/api-config";
 
 // --- Sub-components ---
 
@@ -64,7 +65,7 @@ export default function WarehousesPage() {
         try {
             const token = localStorage.getItem('token');
             const headers: HeadersInit = token ? { 'Authorization': `Bearer ${token}` } : {};
-            const res = await fetch("http://localhost:8000/warehouses/", { headers })
+            const res = await fetch(API_BASE_URL + "/warehouses/", { headers })
             const data = await res.json()
             setWarehouses(Array.isArray(data) ? data : [])
         } catch (error) {
@@ -84,7 +85,7 @@ export default function WarehousesPage() {
         const token = localStorage.getItem('token');
         const headers: HeadersInit = { "Content-Type": "application/json" };
         if (token) headers['Authorization'] = `Bearer ${token}`;
-        await fetch("http://localhost:8000/warehouses/", {
+        await fetch(API_BASE_URL + "/warehouses/", {
             method: "POST",
             headers,
             body: JSON.stringify(newWarehouse)
@@ -98,7 +99,7 @@ export default function WarehousesPage() {
         if (!confirm("Are you sure you want to delete this warehouse?")) return
         const token = localStorage.getItem('token');
         const headers: HeadersInit = token ? { 'Authorization': `Bearer ${token}` } : {};
-        await fetch(`http://localhost:8000/warehouses/${id}`, { method: "DELETE", headers })
+        await fetch(`${API_BASE_URL}/warehouses/${id}`, { method: "DELETE", headers })
         fetchWarehouses()
     }
 

@@ -37,6 +37,7 @@ import {
 import { motion, AnimatePresence } from "framer-motion"
 import { cn } from "@/lib/utils"
 import { useTranslations } from "next-intl"
+import { API_BASE_URL } from "@/lib/api-config";
 
 // ===== TYPES =====
 
@@ -383,7 +384,7 @@ export function CatalogTree({ categories, products = [], onRefresh }: CatalogTre
 
     const handleAddChild = async (parentId: string, name: string, type: ItemType) => {
         if (type === "category") {
-            await fetch("http://localhost:8000/categories/", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name, parent_id: parentId }) })
+            await fetch(API_BASE_URL + "/categories/", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name, parent_id: parentId }) })
         }
         setExpanded((prev) => ({ ...prev, [parentId]: true }))
         onRefresh()
@@ -391,20 +392,20 @@ export function CatalogTree({ categories, products = [], onRefresh }: CatalogTre
 
     const handleAddRoot = async () => {
         if (!newRootName.trim()) return
-        await fetch("http://localhost:8000/categories/", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: newRootName.trim() }) })
+        await fetch(API_BASE_URL + "/categories/", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: newRootName.trim() }) })
         setNewRootName(""); setIsAddingRoot(false); onRefresh()
     }
 
     const handleDelete = async (id: string, type: ItemType) => {
         if (!confirm(t('deleteConfirm', { type }))) return
-        await fetch(type === "category" ? `http://localhost:8000/categories/${id}` : `http://localhost:8000/products/${id}`, { method: "DELETE" })
+        await fetch(type === "category" ? `${API_BASE_URL}/categories/${id}` : `${API_BASE_URL}/products/${id}`, { method: "DELETE" })
         onRefresh()
     }
 
     const handleEdit = (item: CatalogItem) => {
         const newName = prompt(t('editPrompt', { type: item.type }), item.name)
         if (newName && newName !== item.name) {
-            fetch(item.type === "category" ? `http://localhost:8000/categories/${item._id}` : `http://localhost:8000/products/${item._id}`,
+            fetch(item.type === "category" ? `${API_BASE_URL}/categories/${item._id}` : `${API_BASE_URL}/products/${item._id}`,
                 { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: newName }) }
             ).then(() => onRefresh())
         }

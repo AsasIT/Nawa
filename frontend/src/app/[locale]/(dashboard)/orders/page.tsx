@@ -29,6 +29,7 @@ import { OrderDetails } from "@/components/orders/order-details"
 import { ShipmentLabelPreview } from "@/components/orders/shipment-label-preview"
 import { Printer } from "lucide-react"
 import { STORE_CURRENCY } from "@/config/store"
+import { API_BASE_URL } from "@/lib/api-config";
 
 interface OrderItem {
     product_id: string;
@@ -78,7 +79,7 @@ export default function OrdersPage() {
             headers['Authorization'] = `Bearer ${token}`;
         }
 
-        fetch("http://localhost:8000/orders/", { headers })
+        fetch(API_BASE_URL + "/orders/", { headers })
             .then((res) => {
                 if (!res.ok) {
                     throw new Error('Failed to fetch orders');
@@ -102,7 +103,7 @@ export default function OrdersPage() {
 
     const handleApprove = async (id: string) => {
         try {
-            await fetch(`http://localhost:8000/orders/${id}/status`, {
+            await fetch(`${API_BASE_URL}/orders/${id}/status`, {
                 method: "PUT",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ status: "approved" }),
@@ -133,7 +134,7 @@ export default function OrdersPage() {
     const handleRefuse = async () => {
         if (!selectedOrderId) return;
         try {
-            await fetch(`http://localhost:8000/orders/${selectedOrderId}/status`, {
+            await fetch(`${API_BASE_URL}/orders/${selectedOrderId}/status`, {
                 method: "PUT",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ status: "refused", reason: refusalReason }),

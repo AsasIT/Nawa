@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/popover"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { API_BASE_URL } from "@/lib/api-config";
 
 // ============================================================================
 // TYPES
@@ -404,7 +405,7 @@ export function CategoryTreeSelect({
             setLoading(true)
             const token = localStorage.getItem('token');
             const headers: HeadersInit = token ? { 'Authorization': `Bearer ${token}` } : {};
-            fetch("http://localhost:8000/categories/", { headers })
+            fetch(API_BASE_URL + "/categories/", { headers })
                 .then(res => res.json())
                 .then(data => {
                     if (Array.isArray(data)) {

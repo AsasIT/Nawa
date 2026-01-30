@@ -7,6 +7,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSepara
 import { Input } from "@/components/ui/input"
 import { Plus, ShoppingCart, Calendar, Truck, Search, SlidersHorizontal, ChevronRight, X, MoreVertical, Edit2, Trash2, Eye } from "lucide-react"
 import { useTranslations } from "next-intl"
+import { API_BASE_URL } from "@/lib/api-config";
 
 // --- Sub-components ---
 
@@ -79,7 +80,7 @@ export default function ProcurementPage() {
         try {
             const token = localStorage.getItem('token');
             const headers: HeadersInit = token ? { 'Authorization': `Bearer ${token}` } : {};
-            const res = await fetch("http://localhost:8000/procurement/", { headers })
+            const res = await fetch(API_BASE_URL + "/procurement/", { headers })
             const data = await res.json()
             setOrders(Array.isArray(data) ? data : [])
         } catch (error) {
@@ -98,7 +99,7 @@ export default function ProcurementPage() {
         if (!confirm(t('deleteConfirm'))) return
         const token = localStorage.getItem('token');
         const headers: HeadersInit = token ? { 'Authorization': `Bearer ${token}` } : {};
-        await fetch(`http://localhost:8000/procurement/${id}`, { method: "DELETE", headers })
+        await fetch(`${API_BASE_URL}/procurement/${id}`, { method: "DELETE", headers })
         fetchOrders()
     }
 

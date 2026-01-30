@@ -7,6 +7,7 @@ import { RecentSales } from "@/components/dashboard/recent-sales"
 import { DollarSign, Users, CreditCard, Activity, TrendingUp } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { motion, useSpring, useTransform } from "framer-motion"
+import { API_BASE_URL } from "@/lib/api-config";
 
 // Animated Number Component with count-up effect
 function AnimatedNumber({ value, prefix = "", suffix = "", decimals = 0 }: {
@@ -53,9 +54,9 @@ export default function DashboardClient() {
                 }
 
                 const [statsRes, overviewRes, salesRes] = await Promise.all([
-                    fetch("http://localhost:8000/dashboard/stats", { headers }),
-                    fetch("http://localhost:8000/dashboard/overview", { headers }),
-                    fetch("http://localhost:8000/dashboard/recent-sales", { headers })
+                    fetch(API_BASE_URL + "/dashboard/stats", { headers }),
+                    fetch(API_BASE_URL + "/dashboard/overview", { headers }),
+                    fetch(API_BASE_URL + "/dashboard/recent-sales", { headers })
                 ])
 
                 if (statsRes.ok && overviewRes.ok && salesRes.ok) {

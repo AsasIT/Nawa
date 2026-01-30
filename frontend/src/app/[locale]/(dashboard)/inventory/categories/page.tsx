@@ -5,6 +5,7 @@ import { CatalogTree } from "@/components/inventory/catalog-tree"
 import { ChevronRight } from "lucide-react"
 import { motion } from "framer-motion"
 import { useTranslations } from "next-intl"
+import { API_BASE_URL } from "@/lib/api-config";
 
 export default function CategoriesPage() {
     const t = useTranslations('Inventory.categories')
@@ -18,8 +19,8 @@ export default function CategoriesPage() {
             const token = localStorage.getItem('token');
             const headers: HeadersInit = token ? { 'Authorization': `Bearer ${token}` } : {};
             const [catRes, prodRes] = await Promise.all([
-                fetch("http://localhost:8000/categories/", { headers }),
-                fetch("http://localhost:8000/products/", { headers })
+                fetch(API_BASE_URL + "/categories/", { headers }),
+                fetch(API_BASE_URL + "/products/", { headers })
             ])
             const [catData, prodData] = await Promise.all([
                 catRes.json(),

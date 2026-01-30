@@ -23,6 +23,7 @@ import { ProductForm } from "@/components/products/product-form"
 import { useTranslations } from "next-intl"
 import { Search, MoreVertical, Edit2, Copy, Trash2, Package, SlidersHorizontal, Shirt, ChevronRight, X } from "lucide-react"
 import type { Product } from "@/types"
+import { API_BASE_URL } from "@/lib/api-config";
 
 // --- Helper Functions ---
 
@@ -246,7 +247,7 @@ export default function ProductsPage() {
         try {
             const token = localStorage.getItem('token');
             const headers: HeadersInit = token ? { 'Authorization': `Bearer ${token}` } : {};
-            const res = await fetch("http://localhost:8000/categories/", { headers });
+            const res = await fetch(API_BASE_URL + "/categories/", { headers });
             if (!res.ok) {
                 console.error('Categories fetch failed:', res.status);
                 return;
@@ -264,7 +265,7 @@ export default function ProductsPage() {
         setLoading(true);
         const token = localStorage.getItem('token');
         const headers: HeadersInit = token ? { 'Authorization': `Bearer ${token}` } : {};
-        fetch("http://localhost:8000/products/", { headers })
+        fetch(API_BASE_URL + "/products/", { headers })
             .then((res) => {
                 if (!res.ok) throw new Error('Failed to fetch');
                 return res.json();
@@ -303,7 +304,7 @@ export default function ProductsPage() {
         if (!confirm(t('deleteConfirm', { name: product.name }))) return;
 
         try {
-            const res = await fetch(`http://localhost:8000/products/${product._id}`, {
+            const res = await fetch(`${API_BASE_URL}/products/${product._id}`, {
                 method: "DELETE"
             });
             if (res.ok) {

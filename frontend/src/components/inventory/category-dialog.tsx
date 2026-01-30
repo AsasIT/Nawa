@@ -16,6 +16,7 @@ import { Textarea } from "@/components/ui/textarea"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 
 import { useTranslations } from "next-intl"
+import { API_BASE_URL } from "@/lib/api-config";
 
 interface Category {
     _id: string;
@@ -66,8 +67,8 @@ export function CategoryDialog({ open, onOpenChange, category, parent, categorie
 
         try {
             const url = category
-                ? `http://localhost:8000/categories/${category._id}`
-                : "http://localhost:8000/categories/";
+                ? `${API_BASE_URL}/categories/${category._id}`
+                : API_BASE_URL + "/categories/";
 
             const method = category ? "PUT" : "POST";
 

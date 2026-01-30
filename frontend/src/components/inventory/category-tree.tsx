@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input"
 import { ChevronRight, Plus, Edit2, Trash2, Folder, FolderOpen, GripVertical, Check, X } from "lucide-react"
 import { motion, AnimatePresence } from "framer-motion"
 import { cn } from "@/lib/utils"
+import { API_BASE_URL } from "@/lib/api-config";
 
 interface Category {
     _id: string
@@ -305,7 +306,7 @@ export function CategoryTree({ categories, onRefresh }: CategoryTreeProps) {
     }
 
     const handleAddChild = async (parentId: string, name: string) => {
-        await fetch("http://localhost:8000/categories/", {
+        await fetch(API_BASE_URL + "/categories/", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ name, parent_id: parentId })
@@ -317,7 +318,7 @@ export function CategoryTree({ categories, onRefresh }: CategoryTreeProps) {
 
     const handleAddRoot = async () => {
         if (!newRootName.trim()) return
-        await fetch("http://localhost:8000/categories/", {
+        await fetch(API_BASE_URL + "/categories/", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ name: newRootName.trim() })
@@ -329,14 +330,14 @@ export function CategoryTree({ categories, onRefresh }: CategoryTreeProps) {
 
     const handleDelete = async (id: string) => {
         if (!confirm("Delete this category? All children will also be deleted.")) return
-        await fetch(`http://localhost:8000/categories/${id}`, { method: "DELETE" })
+        await fetch(`${API_BASE_URL}/categories/${id}`, { method: "DELETE" })
         onRefresh()
     }
 
     const handleEdit = (cat: Category) => {
         const newName = prompt("Edit category name:", cat.name)
         if (newName && newName !== cat.name) {
-            fetch(`http://localhost:8000/categories/${cat._id}`, {
+            fetch(`${API_BASE_URL}/categories/${cat._id}`, {
                 method: "PUT",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ name: newName })

@@ -36,6 +36,7 @@ import { CategoryTreeSelect } from "@/components/products/category-tree-select"
 import { generateNawaSKU, getCategoryCode } from "@/lib/sku-engine"
 import { SkuDisplay } from "@/components/products/sku-display"
 import { MiniLabel } from "@/components/products/sticker-preview"
+import { API_BASE_URL } from "@/lib/api-config";
 
 interface ProductFormProps {
     onProductCreated: () => void;
@@ -103,7 +104,7 @@ export function ProductForm({ onProductCreated, productToEdit, open: controlledO
             // Fetch suppliers
             const token = localStorage.getItem('token');
             const headers: HeadersInit = token ? { 'Authorization': `Bearer ${token}` } : {};
-            fetch("http://localhost:8000/suppliers/", { headers })
+            fetch(API_BASE_URL + "/suppliers/", { headers })
                 .then(res => res.json())
                 .then(data => {
                     if (Array.isArray(data)) {
@@ -113,7 +114,7 @@ export function ProductForm({ onProductCreated, productToEdit, open: controlledO
                 .catch(console.error)
 
             // Fetch warehouses
-            fetch("http://localhost:8000/warehouses/", { headers })
+            fetch(API_BASE_URL + "/warehouses/", { headers })
                 .then(res => res.json())
                 .then(data => {
                     if (Array.isArray(data)) {
@@ -197,7 +198,7 @@ export function ProductForm({ onProductCreated, productToEdit, open: controlledO
 
     const checkAvailability = async (type: 'sku' | 'barcode', value: string) => {
         try {
-            const res = await fetch(`http://localhost:8000/products/check-availability?${type}=${value}`);
+            const res = await fetch(`${API_BASE_URL}/products/check-availability?${type}=${value}`);
             const data = await res.json();
             return data.available;
         } catch (e) {
@@ -336,7 +337,7 @@ export function ProductForm({ onProductCreated, productToEdit, open: controlledO
                 images: formData.images.filter(img => !!img) // Send only valid images
             }
 
-            const url = productToEdit?._id ? `http://localhost:8000/products/${productToEdit._id}` : "http://localhost:8000/products/";
+            const url = productToEdit?._id ? `${API_BASE_URL}/products/${productToEdit._id}` : API_BASE_URL + "/products/";
             const method = productToEdit?._id ? "PUT" : "POST";
 
             const token = localStorage.getItem('token');

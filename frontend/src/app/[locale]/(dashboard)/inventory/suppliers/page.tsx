@@ -11,6 +11,7 @@ import { Plus, Building2, Mail, Phone, User, Search, SlidersHorizontal, ChevronR
 import { useTranslations } from "next-intl"
 
 import { SupplierForm } from "@/components/suppliers/supplier-form"
+import { API_BASE_URL } from "@/lib/api-config";
 
 // --- Sub-components ---
 
@@ -66,7 +67,7 @@ export default function SuppliersPage() {
         try {
             const token = localStorage.getItem('token');
             const headers: HeadersInit = token ? { 'Authorization': `Bearer ${token}` } : {};
-            const res = await fetch("http://localhost:8000/suppliers/", { headers })
+            const res = await fetch(API_BASE_URL + "/suppliers/", { headers })
             const data = await res.json()
             setSuppliers(Array.isArray(data) ? data : [])
         } catch (error) {
@@ -86,7 +87,7 @@ export default function SuppliersPage() {
         if (!confirm("Are you sure you want to delete this supplier?")) return
         const token = localStorage.getItem('token');
         const headers: HeadersInit = token ? { 'Authorization': `Bearer ${token}` } : {};
-        await fetch(`http://localhost:8000/suppliers/${id}`, { method: "DELETE", headers })
+        await fetch(`${API_BASE_URL}/suppliers/${id}`, { method: "DELETE", headers })
         fetchSuppliers()
     }
 
